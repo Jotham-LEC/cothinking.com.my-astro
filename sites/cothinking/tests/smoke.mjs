@@ -1,9 +1,12 @@
-// cothink.ing's smoke steps (tests/smoke.mjs runs them): the rooms (terminal
+// cothink.ing's smoke steps (`npm run smoke`, against `astro preview` on PREVIEW_URL, else :4332): the rooms (terminal
 // ground, no rail, the drawer at every width), the panels starting open and reader mode,
 // the wiki's categories and its section-wide graph, the series pager, the
 // Pagefind palette and the 404's suggestions, with screenshots of rooms and
 // garden pages in light and dark.
-export const ignoreError = (url, text) => text.includes('404') && url.includes('/wiki/dmarc');
+import { fileURLToPath } from 'node:url';
+import { smoke } from '../../../packages/garden/tests/smoke.mjs';
+
+const ignoreError = (url, text) => text.includes('404') && url.includes('/wiki/dmarc');
 
 async function both(page, shots, name) {
   for (const theme of ['light', 'dark']) {
@@ -13,7 +16,7 @@ async function both(page, shots, name) {
   }
 }
 
-export async function run({ page, BASE, check, shots }) {
+async function run({ page, BASE, check, shots }) {
   // A room: the home page.
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   check('home h1', (await page.locator('main h1').textContent())?.includes('Web, IT and marketing'));
@@ -121,3 +124,10 @@ export async function run({ page, BASE, check, shots }) {
   check('drawer opens on mobile', await page.evaluate(() => document.body.classList.contains('nav-open')));
   await page.screenshot({ path: `${shots}/mobile-drawer.png` });
 }
+
+await smoke({
+  base: process.env.PREVIEW_URL ?? 'http://localhost:4332',
+  shots: fileURLToPath(new URL('../../../DEV_FILES/cothinking/screenshots', import.meta.url)),
+  run,
+  ignoreError,
+});

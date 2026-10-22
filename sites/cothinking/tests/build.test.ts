@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const dist = path.resolve(__dirname, '../sites/cothinking/dist');
+const dist = path.resolve(__dirname, '../dist');
 const built = fs.existsSync(path.join(dist, 'index.html'));
 if (!built)
   console.warn('sites/cothinking/dist is missing: run `npm run build:cothinking`; its build tests are skipped.');

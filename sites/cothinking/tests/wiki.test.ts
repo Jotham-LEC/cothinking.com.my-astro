@@ -6,15 +6,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { check } from '../scripts/check-content.ts';
-import { loadProject } from '../garden/lib/files.ts';
-import { explorerRows, panels } from '../garden/lib/explorer.ts';
-import { pageInfo } from '../garden/lib/entry.ts';
-import { pager } from '../garden/lib/pager.ts';
-import { byUrl, published } from '../garden/lib/pages.ts';
-import { head, inSitemap } from '../garden/lib/seo.ts';
+import { check } from '../../../scripts/check-content.ts';
+import { loadProject } from '../../../packages/garden/lib/files.ts';
+import { explorerRows, panels } from '../../../packages/garden/lib/explorer.ts';
+import { pageInfo } from '../../../packages/garden/lib/entry.ts';
+import { pager } from '../../../packages/garden/lib/pager.ts';
+import { byUrl, published } from '../../../packages/garden/lib/pages.ts';
+import { head, inSitemap } from '../../../packages/garden/lib/seo.ts';
 
-const root = path.resolve(__dirname, '../sites/cothinking');
+const root = path.resolve(__dirname, '..');
 const present = fs.existsSync(path.join(root, 'src/data/site.yaml'));
 const project = loadProject(root);
 const { pages, collections, site, authors } = project;
@@ -22,7 +22,7 @@ const live = published(pages);
 const urls = byUrl(live);
 const page = (url: string) => urls.get(url)!;
 // The Laravel site's pages (`npm run golden:cothinking`, git-ignored): the tests that compare with them skip without it.
-const golden = path.resolve(__dirname, '../DEV_FILES/cothinking/golden/pages');
+const golden = path.resolve(__dirname, '../../../DEV_FILES/cothinking/golden/pages');
 const hasGolden = fs.existsSync(golden);
 
 describe.skipIf(!present)('cothink.ing: explorer and panels', () => {
