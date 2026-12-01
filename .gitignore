@@ -31,3 +31,9 @@ DEV_FILES/
 
 # agent shell transcripts
 .agent-shell/
+
+# Machine-local Claude Code permissions
+.claude/settings.local.json
+
+# Marketing projects: kept local while the repo is public (see projects/*/README.org)
+projects/
