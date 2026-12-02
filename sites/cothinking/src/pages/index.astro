@@ -14,7 +14,7 @@ import { problemsInOrder } from '@site/lib/problems.ts';
 import { testimonialOf, workEntries } from '@site/lib/work.ts';
 import { prices } from '@site/site.config.ts';
 import AboutMe from '@site/components/AboutMe.astro';
-import Email from '@site/components/Email.astro';
+import EnquiryButton from '@site/components/EnquiryButton.astro';
 import Enquiry from '@site/components/Enquiry.astro';
 import ProblemList from '@site/components/ProblemList.astro';
 import QuoteBy from '@site/components/QuoteBy.astro';
@@ -50,7 +50,7 @@ const testimonial = testimonialOf(work);
             you can focus on running your core business.
           </p>
           <p class="flex flex-wrap gap-3">
-            <Email>Get in touch</Email>
+            <EnquiryButton onPage>Get a quote</EnquiryButton>
             <Whatsapp />
           </p>
         </Prose>
@@ -129,6 +129,6 @@ const testimonial = testimonialOf(work);
 
     <AboutMe heading="About me" id="about" class="mt-24" />
 
-    <Enquiry />
+    <Enquiry path={urlOf(home)} />
   </div>
 </Layout>

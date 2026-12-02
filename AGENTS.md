@@ -4,7 +4,8 @@ Two static Astro 7 sites in one npm workspace: the owner's digital gardens,
 Markdown content collections with a garden layer on top (Explorer, `[[wiki
 links]]`, backlinks, graph, ⌘K search, feeds, sitemap, JSON-LD, share cards).
 No CMS, no server: content is Markdown edited by hand, reviewed with `astro
-preview`, served by two Cloudflare Workers of static assets. Everything else
+preview`, served by two Cloudflare Workers of static assets (cothink.ing's
+also runs one script, for `/api/*`: its enquiry form). Everything else
 is what Astro ships; the custom parts are listed under "What is custom".
 
 ## Map
@@ -33,7 +34,8 @@ sites/<site>/          one Astro root each: jothamlim, cothinking
   src/pages/           the site's own routes: one file per view, [slug].astro for the plain pages (the shared ones are injected)
   src/components/      the site's own views; src/styles/site.css imports the garden's and adds its @source folders
   src/lib/             the site's own helpers on Astro entries (jothamlim: listing.ts, the archives' order; cothinking: problems and work in order, related (reference fields), contact (the email and phone, written once))
-  tests/               build.test.ts (reads dist/), smoke.mjs (Playwright against the preview)
+  tests/               build.test.ts (reads dist/), smoke.mjs (Playwright against the preview); cothinking: enquiry.test.ts
+  worker/              cothinking only: the Worker's script (index.ts) for /api/*, and enquiry.ts, the form's back end (see Deploy)
 scripts/               snapshot.mjs and diff-snapshot.mjs: compare two builds page by page
 ```
 
@@ -279,7 +281,17 @@ when that page is next saved (or on restart), as its render is cached too.
 Each site is a Worker of static assets (`wrangler.jsonc`: `dist/`,
 `not_found_handling: "404-page"`, `html_handling: "drop-trailing-slash"`),
 a Custom Domain at jothamlim.com and cothink.ing, both in the owner's
-account (`account_id`). **Every push to `main` deploys both**, and a
+account (`account_id`). cothink.ing's Worker also has a script,
+`worker/index.ts`, which `run_worker_first: ["/api/*"]` runs for `/api/*`
+only (every other request stays a free static asset): `POST /api/enquiry`
+takes the enquiry form (`components/QuoteForm.astro`, on `<Enquiry>` and
+`/contact`), checks it (`worker/enquiry.ts`: a honeypot, the fill time, the
+fields) and emails it to the owner through Resend, from
+`enquiries@cothink.ing` with the visitor as Reply-To, then answers
+`/thanks` (or JSON, for the form's script). Its key is the Worker secret
+`RESEND_API_KEY` (`wrangler secret put`; deploys keep it; `wrangler dev`
+reads `.dev.vars`, which git ignores); `astro preview` has no Worker, so
+the form is tested by `tests/enquiry.test.ts`. **Every push to `main` deploys both**, and a
 schedule every 6 hours deploys jothamlim alone, for its notes
 (`.github/workflows/deploy.yml`: check, a forced build, the garden's tests
 (after the build, so the test that every entry has its page in `dist/` runs),

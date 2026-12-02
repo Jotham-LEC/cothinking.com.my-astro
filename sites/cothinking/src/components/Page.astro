@@ -6,7 +6,6 @@ import { urlOf } from '@garden/lib/load.ts';
 import Layout from '@garden/layouts/Layout.astro';
 import PageHeader from '@garden/components/PageHeader.astro';
 import Prose from '@garden/components/Prose.astro';
-import { emailHref } from '@site/lib/contact.ts';
 type Props = { entry: CollectionEntry<'pages'> };
 const { entry } = Astro.props;
 const { Content } = await render(entry);
@@ -19,7 +18,7 @@ const { Content } = await render(entry);
       <Content />
     </Prose>
     <p class="border-rule text-muted mt-10 border-t pt-5 font-sans text-sm">
-      <a class="text-accent" href={emailHref(entry.data.title)}>
+      <a class="text-accent" href={`/contact?about=${encodeURIComponent(entry.data.title)}`}>
         Work with me →
       </a>
     </p>

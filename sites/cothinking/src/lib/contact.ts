@@ -1,5 +1,5 @@
 // How to get in touch, written once: the email address and the phone number,
-// and the links built from them. Both sites' site.config.ts import this for
+// and the WhatsApp link built from them. Both sites' site.config.ts import this for
 // the footer (and cothink.ing's for its navigation and JSON-LD), and the views
 // for their buttons, so it imports nothing from the site.
 
@@ -11,12 +11,6 @@ export const businessLine = `Thinkers Collective Enterprise (trading as CoThinki
 
 /** The number as written abroad: Malaysia's 60 for the leading 0 (`+60 17-642 1337`). */
 export const telephone = `+60 ${contact.phone.slice(1)}`;
-
-/** A mailto: link with the subject `Enquiry: {about}`, else `Enquiry from cothink.ing`; `subject` overrides both. */
-export function emailHref(about: string | null = null, subject?: string): string {
-  const s = subject ?? (about ? `Enquiry: ${about}` : 'Enquiry from cothink.ing');
-  return `mailto:${contact.email}?subject=${encodeURIComponent(s)}`;
-}
 
 /** A wa.me link (the number in digits, with 60) whose message names the page (`about`), else the site. */
 export function whatsappHref(about: string | null = null): string {
