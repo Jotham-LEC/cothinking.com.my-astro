@@ -1,12 +1,12 @@
 ---
 title: Thanks, your message is on its way
-description: Your enquiry reached me. I reply within one working day.
-updated: 2026-12-01T12:00:00+00:00
+description: Thanks for the message! I will reach out within 3 business days.
+updated: 2026-12-02T12:00:00+00:00
 order: 8
 seo:
   noindex: true
 ---
-Your enquiry reached me. I will reply within one working day, by email or on WhatsApp, whichever you gave me.
+Thanks for the message! I will reach out within 3 business days.
 
 If it is urgent, message me on [WhatsApp](https://wa.me/60176421337?text=Hi%20Jotham%2C%20I%20just%20sent%20an%20enquiry%20on%20cothink.ing.) as well.
 

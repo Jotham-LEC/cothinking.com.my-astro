@@ -25,24 +25,29 @@ const label = 'text-heading block font-sans text-sm font-semibold';
   </div>
 
   <label class={`${label} sm:col-span-2`}>
-    Your name
+    Your name{' '}
+    <span class="text-danger" aria-hidden="true">
+      *
+    </span>
     <input class={field} type="text" name="name" required maxlength="100" autocomplete="name" />
   </label>
   <label class={label}>
-    Email
-    <input class={field} type="email" name="email" maxlength="200" autocomplete="email" />
+    Email{' '}
+    <span class="text-danger" aria-hidden="true">
+      *
+    </span>
+    <input class={field} type="email" name="email" required maxlength="200" autocomplete="email" />
   </label>
   <label class={label}>
-    WhatsApp number
+    WhatsApp number <span class="text-subtle font-normal">optional</span>
     <input class={field} type="tel" name="whatsapp" maxlength="30" autocomplete="tel" placeholder="012-345 6789" />
   </label>
-  <p class="text-muted -mt-3 font-sans text-sm sm:col-span-2">An email or a WhatsApp number, so I can reply.</p>
   <label class={`${label} sm:col-span-2`}>
-    Your website, if you have one
+    Your website <span class="text-subtle font-normal">optional</span>
     <input class={field} type="text" name="website" maxlength="200" inputmode="url" placeholder="example.com.my" />
   </label>
   <label class={`${label} sm:col-span-2`}>
-    What is happening?
+    What is happening? <span class="text-subtle font-normal">optional</span>
     <textarea
       class={`${field} min-h-32`}
       name="message"

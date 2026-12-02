@@ -3,8 +3,8 @@
 // - the visitor's first UTM tags (kept for the session by rememberUtm, which NextStep runs too) and the time the
 //   form loaded go into the hidden fields, so the email names the source and the Worker can spot a bot;
 // - a link with data-enquiry-about (a package's button), or ?about= on /contact, says what the enquiry is about;
-// - the form sends in place: an error shows above the button, and success goes to /thanks, the page analytics
-//   count as a lead.
+// - the form sends in place: an error shows above the button until the visitor edits a field, and success goes
+//   to /thanks, the page analytics count as a lead.
 
 const UTM_KEY = 'cothinking:utm';
 const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
@@ -89,6 +89,7 @@ export function initQuoteForms(): void {
     for (const [k, v] of Object.entries(utm)) setField(form, k, v);
     if (aboutParam) setField(form, 'about', aboutParam.slice(0, 120));
     form.addEventListener('submit', send);
+    form.addEventListener('input', () => showError(form, null));
   }
   document.addEventListener('click', followAbout);
 }
