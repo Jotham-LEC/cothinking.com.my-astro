@@ -287,8 +287,10 @@ only (every other request stays a free static asset): `POST /api/enquiry`
 takes the enquiry form (`components/QuoteForm.astro`, on `<Enquiry>` and
 `/contact`), checks it (`worker/enquiry.ts`: a honeypot, the fill time, the
 fields) and emails it to the owner through Resend, from
-`enquiries@cothink.ing` with the visitor as Reply-To, then answers
-`/thanks` (or JSON, for the form's script). Its key is the Worker secret
+`enquiries@cothink.ing` with the visitor as Reply-To, then a
+confirmation to the visitor if they gave an email (fixed words, sent in
+`ctx.waitUntil` after the answer, so the form can't relay a message to a
+stranger), and answers `/thanks` (or JSON, for the form's script). Its key is the Worker secret
 `RESEND_API_KEY` (`wrangler secret put`; deploys keep it; `wrangler dev`
 reads `.dev.vars`, which git ignores); `astro preview` has no Worker, so
 the form is tested by `tests/enquiry.test.ts`. **Every push to `main` deploys both**, and a

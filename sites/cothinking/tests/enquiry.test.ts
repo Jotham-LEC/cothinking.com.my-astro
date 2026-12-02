@@ -1,6 +1,7 @@
 // The enquiry form's back end (worker/enquiry.ts): what it accepts, what it sends to Resend, and how it answers.
 import { describe, expect, it } from 'vitest';
 import {
+  composeConfirmation,
   composeEmail,
   handleEnquiry,
   MIN_FILL_MS,
@@ -69,6 +70,28 @@ describe('composeEmail', () => {
   });
 });
 
+describe('composeConfirmation', () => {
+  const enquiry = (name: string) => {
+    const outcome = parseEnquiry(form({ ...valid, name, message: 'Buy now at spam.example' }), NOW);
+    if (!outcome.ok) throw new Error('expected a valid enquiry');
+    return composeConfirmation(outcome.enquiry);
+  };
+
+  it('thanks the visitor by first name, and replies come to me', () => {
+    const email = enquiry('Aisyah Rahman');
+    expect(email).toMatchObject({ to: ['aisyah@example.com'], reply_to: 'jotham@cothink.ing' });
+    expect(email.text.startsWith('Hi Aisyah,\n')).toBe(true);
+    expect(email.text).toContain('within 3 business days');
+  });
+
+  it('never repeats what was typed, apart from a plain first name', () => {
+    const email = enquiry('http://spam.example/win');
+    expect(email.text.startsWith('Hi,\n')).toBe(true);
+    expect(email.text).not.toContain('spam.example');
+    expect(email.text).not.toContain('kedai.my');
+  });
+});
+
 describe('handleEnquiry', () => {
   const post = (fields: Record<string, string>, headers: Record<string, string> = {}) =>
     new Request('https://cothink.ing/api/enquiry', { method: 'POST', body: form(fields), headers });
@@ -87,8 +110,33 @@ describe('handleEnquiry', () => {
     const response = await handleEnquiry(post(valid), env, { fetcher, now: NOW });
     expect(response.status).toBe(303);
     expect(response.headers.get('location')).toBe('/thanks');
-    expect(calls).toHaveLength(1);
+    expect(calls).toHaveLength(2);
     expect(new Headers(calls[0]!.headers).get('authorization')).toBe('Bearer re_test');
+    expect(JSON.parse(String(calls[0]!.body)).to).toEqual(['jotham@cothink.ing']);
+    expect(JSON.parse(String(calls[1]!.body)).to).toEqual(['aisyah@example.com']);
+  });
+
+  it('sends no confirmation without an email, and none when mine failed', async () => {
+    const noEmail = resend(200);
+    const { email: _, ...withoutEmail } = valid;
+    await handleEnquiry(post({ ...withoutEmail, whatsapp: '012-345 6789' }), env, {
+      fetcher: noEmail.fetcher,
+      now: NOW,
+    });
+    expect(noEmail.calls).toHaveLength(1);
+    const failed = resend(500);
+    await handleEnquiry(post(valid), env, { fetcher: failed.fetcher, now: NOW });
+    expect(failed.calls).toHaveLength(1);
+  });
+
+  it('hands the confirmation to waitUntil, so the visitor isn’t kept waiting', async () => {
+    const { calls, fetcher } = resend(200);
+    const pending: Promise<unknown>[] = [];
+    const response = await handleEnquiry(post(valid), env, { fetcher, now: NOW, waitUntil: (p) => pending.push(p) });
+    expect(response.status).toBe(303);
+    expect(pending).toHaveLength(1);
+    await Promise.all(pending);
+    expect(calls).toHaveLength(2);
   });
 
   it('answers the script in JSON', async () => {

@@ -1,7 +1,7 @@
 ---
 title: Privacy
 description: What I collect when you contact me through cothink.ing, why I use it, who else handles it, how long I keep it, and how to see or correct it.
-updated: 2026-12-01T12:00:00+00:00
+updated: 2026-12-02T12:00:00+00:00
 order: 6
 ---
 This notice explains how I handle personal data on cothink.ing, under the Personal Data Protection Act 2010.
@@ -37,7 +37,7 @@ These services process data on my behalf. Some store it outside Malaysia, and ea
 | Service | What it does |
 | --- | --- |
 | Cloudflare | Hosts and delivers the site, and receives the enquiry form |
-| Resend | Sends me the enquiry form as an email |
+| Resend | Sends me the enquiry form as an email, and you a confirmation |
 | WhatsApp (Meta) | Carries the messages you send me on WhatsApp |
 | Backblaze | Stores the site's encrypted backups |
 | Google and PostHog | Provide the analytics |

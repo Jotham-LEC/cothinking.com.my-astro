@@ -1,8 +1,9 @@
 // The enquiry form's back end: what POST /api/enquiry does with a submission. It reads the form, checks it,
-// emails it to me through Resend (Reply-To: the visitor), and answers the way the form asked: JSON for the
-// form's script, a redirect to /thanks (or a short error page) for a browser without JavaScript.
+// emails it to me through Resend (Reply-To: the visitor), sends the visitor a short confirmation if they gave
+// an email, and answers the way the form asked: JSON for the form's script, a redirect to /thanks (or a short
+// error page) for a browser without JavaScript.
 // Pure apart from `fetcher`, so tests/enquiry.test.ts runs it without a network.
-import { contact } from '../src/lib/contact.ts';
+import { contact, whatsappHref } from '../src/lib/contact.ts';
 
 /** The fields the form sends (components/QuoteForm.astro), each cut to its limit. */
 export type Enquiry = {
@@ -103,6 +104,43 @@ export function composeEmail(e: Enquiry, site = 'https://cothink.ing') {
   };
 }
 
+/** The visitor's first name, if it is only letters (so a bot can't put a link or a pitch in a greeting). */
+const greetingName = (name: string): string => {
+  const first = name.split(/\s+/)[0] ?? '';
+  return /^[\p{L}\p{M}'.-]{1,30}$/u.test(first) ? first : '';
+};
+
+/**
+ * The confirmation to the visitor: fixed words, never what they typed apart from a plain first name, so the
+ * form can't be used to send someone else a message. Replies come to me.
+ */
+export function composeConfirmation(e: Enquiry) {
+  const first = greetingName(e.name);
+  const text = [
+    first ? `Hi ${first},` : 'Hi,',
+    '',
+    'Thanks for the message! I will reach out within 3 business days.',
+    '',
+    `If it is urgent, message me on WhatsApp: ${whatsappHref()}`,
+    'Or reply to this email.',
+    '',
+    'Jotham Lim',
+    'CoThinking · https://cothink.ing',
+    `WhatsApp ${contact.phone}`,
+    '',
+    '--',
+    'You are getting this because this address was entered in the enquiry form on cothink.ing.',
+    'If that was not you, ignore this email: you will not hear from me again.',
+  ].join('\n');
+  return {
+    from: 'Jotham Lim (CoThinking) <enquiries@cothink.ing>',
+    to: [e.email],
+    reply_to: contact.email,
+    subject: 'Thanks for your enquiry · CoThinking',
+    text,
+  };
+}
+
 /** A Malaysian number as wa.me wants it: digits only, 60 for a leading 0. */
 export const toWaNumber = (raw: string): string => {
   const digits = raw.replace(/\D/g, '');
@@ -110,11 +148,12 @@ export const toWaNumber = (raw: string): string => {
 };
 
 type Env = { RESEND_API_KEY?: string };
-type Options = { fetcher?: typeof fetch; now?: number };
+/** `waitUntil` (the Worker's ctx.waitUntil) lets the confirmation send after the answer; without it, it is awaited. */
+type Options = { fetcher?: typeof fetch; now?: number; waitUntil?: (promise: Promise<unknown>) => void };
 
 /** POST /api/enquiry. */
 export async function handleEnquiry(request: Request, env: Env, options: Options = {}): Promise<Response> {
-  const { fetcher = fetch, now = Date.now() } = options;
+  const { fetcher = fetch, now = Date.now(), waitUntil } = options;
   const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
   const answer = (status: number, error: string | null, back = '/') =>
     wantsJson
@@ -138,15 +177,27 @@ export async function handleEnquiry(request: Request, env: Env, options: Options
   // A bot is told it worked, so it learns nothing.
   if (!outcome.ok) return outcome.spam ? answer(200, null) : answer(400, outcome.error, back);
 
-  if (!env.RESEND_API_KEY) return answer(500, unsent(), back);
-  const response = await fetcher('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify(composeEmail(outcome.enquiry, new URL(request.url).origin)),
-  });
-  if (!response.ok) {
-    console.error('Resend answered', response.status, await response.text().catch(() => ''));
+  const key = env.RESEND_API_KEY;
+  if (!key) return answer(500, unsent(), back);
+  const send = async (email: object, what: string): Promise<boolean> => {
+    const response = await fetcher('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify(email),
+    });
+    if (!response.ok)
+      console.error(`Resend answered ${response.status} to the ${what}`, await response.text().catch(() => ''));
+    return response.ok;
+  };
+  if (!(await send(composeEmail(outcome.enquiry, new URL(request.url).origin), 'enquiry')))
     return answer(502, unsent(), back);
+  // The visitor's confirmation only after mine has gone, and its failure is only logged: the enquiry reached me.
+  if (outcome.enquiry.email) {
+    const confirmation = send(composeConfirmation(outcome.enquiry), 'confirmation').catch((error: unknown) => {
+      console.error('The confirmation failed', error);
+    });
+    if (waitUntil) waitUntil(confirmation);
+    else await confirmation;
   }
   return answer(200, null);
 }

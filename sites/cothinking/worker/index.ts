@@ -6,9 +6,9 @@ import { handleEnquiry } from './enquiry.ts';
 type Env = { ASSETS: { fetch(request: Request): Promise<Response> }; RESEND_API_KEY?: string };
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: { waitUntil(promise: Promise<unknown>): void }): Promise<Response> {
     const { pathname } = new URL(request.url);
-    if (pathname === '/api/enquiry') return handleEnquiry(request, env);
+    if (pathname === '/api/enquiry') return handleEnquiry(request, env, { waitUntil: (p) => ctx.waitUntil(p) });
     return env.ASSETS.fetch(request);
   },
 };
