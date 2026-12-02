@@ -1,4 +1,6 @@
-// The cothinking Worker: only static assets, the site's dist/ (npm run build -w sites/cothinking).
+// The cothinking Worker: the site's dist/ (npm run build -w sites/cothinking) as static assets, and a script
+// (worker/index.ts) that runs only for /api/*: the enquiry form, which emails through Resend. Its key is a
+// secret, set once with `wrangler secret put RESEND_API_KEY`; deploys keep it.
 // CI deploys it on every push to main (.github/workflows/deploy.yml). 404.html answers a missing page with a 404;
 // addresses have no trailing slash, as Caddy served them.
 {
@@ -7,10 +9,14 @@
   // The owner's account: wrangler deploys here, whatever other accounts a token can reach.
   "account_id": "f89b94f04c7ad8999c9dcc3afea694eb",
   "compatibility_date": "2026-10-22",
+  "main": "./worker/index.ts",
   // Served at cothink.ing (a Custom Domain: Cloudflare keeps its DNS record and certificate).
   "routes": [{ "pattern": "cothink.ing", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Only these run the script; every other request is a static asset, as before, and free.
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash",
   },

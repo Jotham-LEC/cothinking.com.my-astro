@@ -3,13 +3,14 @@
 // from site.config.ts.
 import { getEntry } from 'astro:content';
 import Entry from '@garden/components/Entry.astro';
+import { urlOf } from '@garden/lib/load.ts';
 import Prose from '@garden/components/Prose.astro';
 import SectionHeading from '@garden/components/SectionHeading.astro';
-import { emailHref, price } from '@site/lib/contact.ts';
+import { price } from '@site/lib/contact.ts';
 import { relatedPages } from '@site/lib/related.ts';
 import { workEntries } from '@site/lib/work.ts';
 import { prices } from '@site/site.config.ts';
-import Email from '@site/components/Email.astro';
+import EnquiryButton from '@site/components/EnquiryButton.astro';
 import Enquiry from '@site/components/Enquiry.astro';
 import Related from '@site/components/Related.astro';
 import Timeline from '@site/components/Timeline.astro';
@@ -66,7 +67,9 @@ const outline = [
             </ul>
           </Prose>
           <p class="mt-6">
-            <Email about="the Starter Website">Ask about the Starter</Email>
+            <EnquiryButton onPage about="the Starter Website">
+              Ask about the Starter
+            </EnquiryButton>
           </p>
         </article>
         <article
@@ -92,7 +95,9 @@ const outline = [
             </ul>
           </Prose>
           <p class="mt-6">
-            <Email about="the Complete Website">Ask about the Complete</Email>
+            <EnquiryButton onPage about="the Complete Website">
+              Ask about the Complete
+            </EnquiryButton>
           </p>
         </article>
       </div>
@@ -157,7 +162,7 @@ const outline = [
       <p class="mt-3">
         If your business needs more than a website, such as customer bookings or stock records your staff can update, I
         can build that too.
-        <a class="text-accent underline underline-offset-2" href={emailHref(null, 'Enquiry: a custom web app')}>
+        <a class="text-accent underline underline-offset-2" href="#get-in-touch" data-enquiry-about="a custom web app">
           Tell me what you have in mind
         </a>
         .
@@ -174,6 +179,7 @@ const outline = [
     <Related keys={entry.data.related_wiki} id="related-wiki" title="Read more on the Wiki" />
 
     <Enquiry
+      path={urlOf(entry)}
       title="Ask about a website"
       intro="Tell me about your business and what the site is for. I will tell you which package fits and what would cost extra."
       about={entry.data.title}

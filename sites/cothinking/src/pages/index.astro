@@ -14,7 +14,7 @@ import { problemsInOrder } from '@site/lib/problems.ts';
 import { testimonialOf, workEntries } from '@site/lib/work.ts';
 import { prices } from '@site/site.config.ts';
 import AboutMe from '@site/components/AboutMe.astro';
-import Email from '@site/components/Email.astro';
+import EnquiryButton from '@site/components/EnquiryButton.astro';
 import Enquiry from '@site/components/Enquiry.astro';
 import ProblemList from '@site/components/ProblemList.astro';
 import QuoteBy from '@site/components/QuoteBy.astro';
@@ -50,23 +50,32 @@ const testimonial = testimonialOf(work);
             you can focus on running your core business.
           </p>
           <p class="flex flex-wrap gap-3">
-            <Email>Get in touch</Email>
-            <Whatsapp secondary />
+            <EnquiryButton onPage>Get a quote</EnquiryButton>
+            <Whatsapp />
           </p>
         </Prose>
       </div>
     </header>
 
-    {problems.length > 0 && (
-      <section class="mt-24 max-w-3xl" aria-labelledby="problems">
-        <SectionHeading id="problems" title="Problems I fix" />
-        <ProblemList problems={problems} />
-        <p class="mt-6 font-sans text-sm">
-          <a class="text-accent" href="/problem-statements">
-            See all problems →
+    {work.length > 0 && (
+      <section class="mt-24" aria-labelledby="websites">
+        <SectionHeading id="websites" title="Websites I have built" />
+        <WorkTiles clients={work.slice(0, 3)} />
+        <p class="mt-8 font-sans text-sm">
+          <a class="text-accent" href="/work">
+            Past projects →
           </a>
         </p>
       </section>
+    )}
+
+    {testimonial && (
+      <figure class="border-accent mt-24 max-w-4xl border-l-4 pl-6 sm:pl-10">
+        <blockquote class="text-heading text-2xl leading-snug sm:text-3xl">
+          <p>“{testimonial.data.quote}”</p>
+        </blockquote>
+        <QuoteBy client={testimonial} class="mt-6" />
+      </figure>
     )}
 
     <section
@@ -106,22 +115,13 @@ const testimonial = testimonialOf(work);
       </p>
     </section>
 
-    {testimonial && (
-      <figure class="border-accent mt-24 max-w-4xl border-l-4 pl-6 sm:pl-10">
-        <blockquote class="text-heading text-2xl leading-snug sm:text-3xl">
-          <p>“{testimonial.data.quote}”</p>
-        </blockquote>
-        <QuoteBy client={testimonial} class="mt-6" />
-      </figure>
-    )}
-
-    {work.length > 0 && (
-      <section class="mt-24" aria-labelledby="websites">
-        <SectionHeading id="websites" title="Websites I have built" />
-        <WorkTiles clients={work.slice(0, 3)} />
-        <p class="mt-8 font-sans text-sm">
-          <a class="text-accent" href="/work">
-            Past projects →
+    {problems.length > 0 && (
+      <section class="mt-24 max-w-3xl" aria-labelledby="problems">
+        <SectionHeading id="problems" title="Problems I fix" />
+        <ProblemList problems={problems} />
+        <p class="mt-6 font-sans text-sm">
+          <a class="text-accent" href="/problem-statements">
+            See all problems →
           </a>
         </p>
       </section>
@@ -129,6 +129,6 @@ const testimonial = testimonialOf(work);
 
     <AboutMe heading="About me" id="about" class="mt-24" />
 
-    <Enquiry />
+    <Enquiry path={urlOf(home)} />
   </div>
 </Layout>

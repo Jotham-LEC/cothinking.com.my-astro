@@ -1,22 +1,36 @@
 ---
-// The "Get in touch" block: a heading, a line, then email and WhatsApp, both naming `about`.
+// The "Get in touch" block (#get-in-touch, where an <EnquiryButton onPage> leads): a heading, a line, the
+// enquiry form, then WhatsApp and the email address for anyone who would rather use those.
 import SectionHeading from '@garden/components/SectionHeading.astro';
-import Email from './Email.astro';
+import { contact } from '@site/lib/contact.ts';
+import QuoteForm from './QuoteForm.astro';
 import Whatsapp from './Whatsapp.astro';
-type Props = { title?: string; intro?: string; about?: string | null };
+type Props = { title?: string; intro?: string; about?: string | null; path: string };
 const {
   title = 'Get in touch',
   intro = 'Tell me what is happening. I will reply with what I think is wrong and a fixed price, before any work starts.',
   about = null,
+  path,
 } = Astro.props;
 ---
 
-<section class="rounded-site border-rule bg-bg-elev mt-20 border p-6 sm:p-10" aria-labelledby="get-in-touch">
+<section
+  id="enquiry"
+  class="rounded-site border-rule bg-bg-elev mt-20 scroll-mt-24 border p-6 sm:p-10"
+  aria-labelledby="get-in-touch"
+>
   <SectionHeading id="get-in-touch" title={title} />
   <p class="text-muted mt-3 max-w-3xl">{intro}</p>
-  <p class="text-muted mt-3 max-w-3xl">I usually reply within a day or two. If it is urgent, WhatsApp is quicker.</p>
-  <p class="mt-5 flex flex-wrap gap-3">
-    <Email about={about} />
-    <Whatsapp about={about} secondary />
-  </p>
+  <p class="text-muted mt-3 max-w-3xl">I reply within one working day.</p>
+  <QuoteForm about={about} path={path} />
+  <div class="border-rule mt-8 flex max-w-3xl flex-col gap-3 border-t pt-6 font-sans sm:flex-row sm:items-center">
+    <p class="text-muted text-sm">Rather message me?</p>
+    <Whatsapp about={about} />
+    <p class="text-muted text-sm">
+      WhatsApp {contact.phone}, or email{' '}
+      <a class="text-accent underline" href={`mailto:${contact.email}`}>
+        {contact.email}
+      </a>
+    </p>
+  </div>
 </section>

@@ -1,8 +1,8 @@
 ---
-// The closing panel: an offer to take care of it, then email and WhatsApp,
-// both naming `about` (the page, unless a view names another).
+// The closing panel: an offer to take care of it, then the enquiry form (/contact) and WhatsApp, both naming
+// `about` (the page, unless a view names another). It keeps the visitor's UTM tags for the form (rememberUtm).
 import LightBulb from '@site/assets/icons/light-bulb.svg';
-import Email from './Email.astro';
+import EnquiryButton from './EnquiryButton.astro';
 import Whatsapp from './Whatsapp.astro';
 type Props = { about: string | null };
 const { about } = Astro.props;
@@ -18,7 +18,12 @@ const { about } = Astro.props;
     If you would rather I took care of this for you, tell me what is happening.
   </p>
   <div class="flex shrink-0 flex-wrap gap-3 self-start sm:self-auto">
-    <Email about={about}>Send a message</Email>
-    <Whatsapp about={about} secondary />
+    <EnquiryButton about={about}>Send a message</EnquiryButton>
+    <Whatsapp about={about} />
   </div>
 </aside>
+
+<script>
+  import { rememberUtm } from '@site/scripts/quote-form.ts';
+  rememberUtm();
+</script>

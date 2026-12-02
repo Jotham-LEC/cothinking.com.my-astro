@@ -1,0 +1,35 @@
+---
+// /contact: the enquiry form on a page of its own, where the header's "Get in touch" and every <EnquiryButton>
+// off a page with a form lead (?about= says what about). Its intro is content/pages/contact.md.
+import { getEntry, render } from 'astro:content';
+import { urlOf } from '@garden/lib/load.ts';
+import Layout from '@garden/layouts/Layout.astro';
+import PageHeader from '@garden/components/PageHeader.astro';
+import Prose from '@garden/components/Prose.astro';
+import { contact } from '@site/lib/contact.ts';
+import QuoteForm from '@site/components/QuoteForm.astro';
+import Whatsapp from '@site/components/Whatsapp.astro';
+const entry = (await getEntry('pages', 'contact'))!;
+const { Content } = await render(entry);
+const path = urlOf(entry);
+---
+
+<Layout entry={entry} path={path} room>
+  <article id="get-in-touch" class="mx-auto max-w-3xl">
+    <PageHeader title={entry.data.title} />
+    <Prose>
+      <Content />
+    </Prose>
+    <QuoteForm path={path} />
+    <div class="border-rule mt-10 flex flex-col gap-3 border-t pt-6 font-sans sm:flex-row sm:items-center">
+      <p class="text-muted text-sm">Rather message me?</p>
+      <Whatsapp />
+      <p class="text-muted text-sm">
+        WhatsApp {contact.phone}, or email{' '}
+        <a class="text-accent underline" href={`mailto:${contact.email}`}>
+          {contact.email}
+        </a>
+      </p>
+    </div>
+  </article>
+</Layout>

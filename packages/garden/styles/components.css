@@ -170,6 +170,11 @@
     @apply border-subtle text-heading! hover:bg-bg border bg-transparent hover:brightness-100;
   }
 
+  /* A WhatsApp link: filled in WhatsApp's green, a call to action beside the yellow one. */
+  .button-whatsapp {
+    @apply bg-whatsapp-bg text-whatsapp-fg!;
+  }
+
   .button + .button {
     @apply ml-2;
   }

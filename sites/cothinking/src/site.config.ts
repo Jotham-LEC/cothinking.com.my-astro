@@ -4,7 +4,7 @@
 // the JSON-LD below build on.
 import type { SiteConfig } from '@garden/lib/site.ts';
 // Relative: astro.config.mjs loads this file before the @site alias exists.
-import { businessLine, contact, emailHref, telephone, whatsappHref } from './lib/contact.ts';
+import { businessLine, contact, telephone, whatsappHref } from './lib/contact.ts';
 
 export const site = {
   name: 'CoThinking',
@@ -64,7 +64,7 @@ export const site = {
       { entry: 'pages/work' },
       { entry: 'pages/wiki' },
       { title: 'WhatsApp', url: whatsappHref() },
-      { title: 'Get in touch', url: emailHref() },
+      { title: 'Get in touch', entry: 'pages/contact' },
     ],
     footer: [
       {
@@ -82,7 +82,7 @@ export const site = {
         title: 'Get in touch',
         children: [
           { title: contact.email, url: `mailto:${contact.email}` },
-          { title: 'Send an enquiry', url: emailHref() },
+          { title: 'Send an enquiry', entry: 'pages/contact' },
           { title: `WhatsApp: ${contact.phone}`, url: whatsappHref() },
         ],
       },

@@ -4,6 +4,7 @@
 import { getEntry } from 'astro:content';
 import { longDate } from '@garden/lib/dates.ts';
 import Entry from '@garden/components/Entry.astro';
+import { urlOf } from '@garden/lib/load.ts';
 import Prose from '@garden/components/Prose.astro';
 import SectionHeading from '@garden/components/SectionHeading.astro';
 import { contact, price, whatsappHref } from '@site/lib/contact.ts';
@@ -11,7 +12,7 @@ import { relatedPages } from '@site/lib/related.ts';
 import { testimonialOf, workEntries } from '@site/lib/work.ts';
 import { prices, terms } from '@site/site.config.ts';
 import AboutMe from '@site/components/AboutMe.astro';
-import Email from '@site/components/Email.astro';
+import EnquiryButton from '@site/components/EnquiryButton.astro';
 import Enquiry from '@site/components/Enquiry.astro';
 import Prices from '@site/components/Prices.astro';
 import QuoteBy from '@site/components/QuoteBy.astro';
@@ -59,7 +60,9 @@ const outline = [
       <SectionHeading id="prices" title="What a job costs" />
       <Prices />
       <p class="mt-6">
-        <Email about={entry.data.title}>Ask for a price</Email>
+        <EnquiryButton onPage about={entry.data.title}>
+          Ask for a price
+        </EnquiryButton>
       </p>
     </section>
 
@@ -196,6 +199,6 @@ const outline = [
       </p>
     </AboutMe>
 
-    <Enquiry about={entry.data.title} />
+    <Enquiry about={entry.data.title} path={urlOf(entry)} />
   </div>
 </Entry>

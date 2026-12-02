@@ -1,12 +1,14 @@
 ---
-// A WhatsApp button whose message names the page (`about`), else the site.
-// `secondary` as on <Button>; the slot replaces the label.
+// A WhatsApp button whose message names the page (`about`), else the site: filled in WhatsApp's green with its
+// logo (`.button-whatsapp`), so it reads as a call to action beside the yellow one. The slot replaces the label.
 import Button from '@garden/components/Button.astro';
+import WhatsappIcon from '@garden/assets/icons/whatsapp.svg';
 import { whatsappHref } from '@site/lib/contact.ts';
-type Props = { about?: string | null; secondary?: boolean };
-const { about = null, secondary = false } = Astro.props;
+type Props = { about?: string | null };
+const { about = null } = Astro.props;
 ---
 
-<Button href={whatsappHref(about)} secondary={secondary}>
+<Button href={whatsappHref(about)} class="button-whatsapp">
+  <WhatsappIcon class="size-4" />
   {Astro.slots.has('default') ? <slot /> : 'Message me on WhatsApp'}
 </Button>

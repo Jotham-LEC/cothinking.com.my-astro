@@ -118,8 +118,17 @@ async function run({ page, BASE, check, shots }) {
   check('problem offer', await page.locator('#i-can-do-this').isVisible());
   check(
     'enquiry links name the page',
-    (await page.locator('#next-step a[href^="mailto:"]').getAttribute('href'))?.includes('Emails%20going%20to%20spam'),
+    (await page
+      .locator('[aria-labelledby="i-can-do-this"] a[data-enquiry-about]')
+      .getAttribute('data-enquiry-about')) === 'Emails going to spam',
   );
+  check('the enquiry form', (await page.locator('form[data-quote-form] [name="started"]').inputValue()) !== '');
+  check('the WhatsApp button', await page.locator('#enquiry a.button-whatsapp').isVisible());
+
+  // /contact: ?about= reaches the form (the Worker behind it isn't in astro preview; tests/enquiry.test.ts covers it).
+  await page.goto(`${BASE}/contact?about=a%20test`, { waitUntil: 'networkidle' });
+  check('contact page form', (await page.locator('form[data-quote-form] [name="about"]').inputValue()) === 'a test');
+  await page.screenshot({ path: `${shots}/contact.png`, fullPage: true });
 
   // Palette on Pagefind.
   await page.keyboard.press('Control+KeyK');
