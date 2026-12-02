@@ -21,6 +21,9 @@
   --brand-ink: #18181b;
   --brand-accent: light-dark(#af3a03, #fad03a);
   --brand-danger: light-dark(#9d0006, #ff6c5c);
+  /* WhatsApp's own green, so its button reads as WhatsApp in both modes;
+       the ink on it clears 4.5:1. */
+  --brand-whatsapp: #25d366;
 
   /* Roles. Links, the active tab and TOC entry, callouts and focus rings
        take the accent; buttons, the active sidebar row and text selection
@@ -35,6 +38,8 @@
   --site-selection: color-mix(in srgb, var(--brand-yellow) 45%, transparent);
   --site-button-bg: var(--brand-yellow);
   --site-button-fg: var(--brand-ink);
+  --site-whatsapp-bg: var(--brand-whatsapp);
+  --site-whatsapp-fg: var(--brand-ink);
   --site-danger: var(--brand-danger);
 
   /* Neutrals (Gruvbox: light0/dark0 grounds, light1/dark1 text). */

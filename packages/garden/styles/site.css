@@ -79,6 +79,8 @@
   --color-selection: var(--site-selection);
   --color-button-bg: var(--site-button-bg);
   --color-button-fg: var(--site-button-fg);
+  --color-whatsapp-bg: var(--site-whatsapp-bg);
+  --color-whatsapp-fg: var(--site-whatsapp-fg);
   --color-danger: var(--site-danger);
 
   /* The fonts (garden/config.mjs `fonts`): Aporetic Sans for the shell and headings, the character of both

@@ -10,9 +10,12 @@ import BookOpen from '../assets/icons/book-open.svg';
 import MagnifyingGlass from '../assets/icons/magnifying-glass.svg';
 import Moon from '../assets/icons/moon.svg';
 import Sun from '../assets/icons/sun.svg';
+import WhatsappIcon from '../assets/icons/whatsapp.svg';
 type Props = { room: boolean; hasExplorer: boolean; hasDrawer: boolean; links: Link[] };
 const { room, hasExplorer, hasDrawer, links } = Astro.props;
 const last = links.length - 1;
+/** A WhatsApp link is a call to action too: WhatsApp's green, its logo at every width, the name from xl. */
+const isWhatsapp = (link: Link) => link.url.startsWith('https://wa.me/');
 const icon =
   'text-muted hover:bg-bg-elev hover:text-fg flex size-9 shrink-0 items-center justify-center rounded-lg pointer-coarse:size-11';
 ---
@@ -74,23 +77,35 @@ const icon =
   <button type="button" class:list={[icon, 'sm:hidden']} aria-label="Search" data-palette-open>
     <MagnifyingGlass class="size-5" aria-hidden="true" />
   </button>
-  {/* The header navigation: the last link is the call to action; the others show from xl, and in the drawer below it. */}
+  {/* The header navigation: the last link is the call to action, and a WhatsApp link a green one beside it; the
+      others show from xl, and in the drawer below it. */}
   <nav class="ml-auto flex items-center gap-1" aria-label="Header">
-    {links.map((link, i) => (
-      <a
-        href={link.url}
-        aria-current={link.isCurrent ? 'page' : undefined}
-        class:list={[
-          'text-sm whitespace-nowrap no-underline',
-          i !== last &&
-            'text-muted hover:bg-bg-elev hover:text-fg aria-[current=page]:text-fg hidden rounded-lg px-3 py-2.5 font-medium xl:inline-block',
-          i === last &&
-            'rounded-site bg-button-bg text-button-fg ml-1 inline-block px-3 py-1.5 font-semibold transition hover:brightness-95 pointer-coarse:py-2.5',
-        ]}
-      >
-        {link.title}
-      </a>
-    ))}
+    {links.map((link, i) =>
+      isWhatsapp(link) ? (
+        <a
+          href={link.url}
+          aria-label={link.title}
+          class="rounded-site bg-whatsapp-bg text-whatsapp-fg ml-1 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap no-underline transition hover:brightness-95 pointer-coarse:py-2.5"
+        >
+          <WhatsappIcon class="size-4" />
+          <span class="hidden xl:inline">{link.title}</span>
+        </a>
+      ) : (
+        <a
+          href={link.url}
+          aria-current={link.isCurrent ? 'page' : undefined}
+          class:list={[
+            'text-sm whitespace-nowrap no-underline',
+            i !== last &&
+              'text-muted hover:bg-bg-elev hover:text-fg aria-[current=page]:text-fg hidden rounded-lg px-3 py-2.5 font-medium xl:inline-block',
+            i === last &&
+              'rounded-site bg-button-bg text-button-fg ml-1 inline-block px-3 py-1.5 font-semibold transition hover:brightness-95 pointer-coarse:py-2.5',
+          ]}
+        >
+          {link.title}
+        </a>
+      ),
+    )}
   </nav>
   {/* Reader mode, from lg: puts the Explorer and the rail away together, pressed while they are. Its label shows from xl. */}
   {!room && (
