@@ -323,7 +323,12 @@ export const QUESTIONS: Question[] = [
     title: 'Do you need granular permissions?',
     help: 'For example, one person drafts, another approves, only the manager publishes.',
     choices: [
-      { value: 'me', label: 'No, one person edits', hint: 'Whoever edits also publishes', weights: { diy: 1, static: 1 } },
+      {
+        value: 'me',
+        label: 'No, one person edits',
+        hint: 'Whoever edits also publishes',
+        weights: { diy: 1, static: 1 },
+      },
       {
         value: 'few',
         label: 'A few editors, the same rights',
