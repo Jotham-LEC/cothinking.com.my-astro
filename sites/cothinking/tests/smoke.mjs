@@ -125,32 +125,57 @@ async function run({ page, BASE, check, shots }) {
   );
   await both(page, shots, 'wiki-entry');
 
-  // The website cost calculator (its old address redirects): one question at a time, a dated Wix site on a small
-  // budget gets the refresh, the market rate for it, and the enquiry form under the result carries the answers.
+  // The website cost calculator (its old address redirects): four steps of checkboxes, radio cards, sliders and
+  // pills; a dated Wix site on a small budget gets the refresh, the market rate for it in tables, and the enquiry
+  // form under the result carries the answers.
   await page.goto(`${BASE}/website-calculator`, { waitUntil: 'networkidle' });
   check('the old calculator address redirects', page.url() === `${BASE}/website-cost-calculator`, page.url());
-  check('calculator shows one question', (await page.locator('[data-step]:visible').count()) === 1);
-  const answer = async (name, value) => {
-    await page.click(`label:has(input[name="${name}"][value="${value}"])`);
-    await page.waitForTimeout(300);
-  };
-  await answer('goal', 'presence');
-  await answer('existing', 'builder');
-  check('calculator asks about the existing site', await page.locator('[data-step="keep"]').isVisible());
+  const visibleSections = () => page.locator('[data-section]:visible').count();
+  check('calculator shows one step', (await visibleSections()) === 1);
+  check(
+    'calculator marks the step',
+    (await page.locator('[data-step-dot="business"]').getAttribute('aria-current')) === 'step',
+  );
+  const tick = (name, value) => page.click(`label:has(input[name="${name}"][value="${value}"])`);
+  const next = () => page.click('[data-calculator-next]');
+  await tick('goal', 'presence');
+  await tick('goal', 'leads');
+  check('goals take more than one answer', (await page.locator('input[name="goal"]:checked').count()) === 2);
+  await tick('goal', 'leads');
+  check('the follow-up waits for a site', await page.locator('[data-question="keep"]').isHidden());
+  await tick('existing', 'builder');
+  check('calculator asks about the existing site', await page.locator('[data-question="keep"]').isVisible());
   await page.fill('input[name="site"]', 'kedai-abc.com.my');
-  await answer('keep', 'refresh');
+  await tick('keep', 'refresh');
+  await next();
+  check('calculator moves to step 2', await page.locator('[data-section="site"]').isVisible());
+  await page.locator('input[name="pages"]').fill('5');
+  check(
+    'the pages slider says its value',
+    (await page.locator('[data-question="pages"] [data-range-output]').textContent())?.trim() === '5 pages' &&
+      (await page.locator('input[name="pages"]').getAttribute('aria-valuetext')) === '5 pages',
+  );
+  await tick('shop', 'none');
   await page.click('[data-calculator-back]');
-  check('calculator goes back', await page.locator('[data-step="keep"]').isVisible());
-  await page.click('[data-calculator-next]');
-  for (const [name, value] of [
-    ['editors', 'developer'],
-    ['roles', 'me'],
-    ['shop', 'none'],
-    ['hosting', 'managed'],
-    ['budget', '1'],
-    ['timing', 'month'],
-  ])
-    await answer(name, value);
+  check('calculator goes back', await page.locator('[data-section="business"]').isVisible());
+  await next();
+  await next();
+  await tick('editors', 'developer');
+  await tick('roles', 'me');
+  await tick('hosting', 'managed');
+  await next();
+  await page.locator('input[name="budget"]').fill('1000');
+  check(
+    'the budget slider says its value',
+    (await page.locator('[data-question="budget"] [data-range-output]').textContent())?.trim() === 'RM1,000',
+  );
+  await tick('timing', 'month');
+  check(
+    'the last step offers the result',
+    (await page.locator('[data-calculator-next]').textContent())?.trim() === 'See my result',
+  );
+  await next();
+  await page.waitForTimeout(400);
   check('calculator result shown', await page.locator('[data-calculator-result]').isVisible());
   check(
     'calculator offers the refresh',
@@ -164,7 +189,14 @@ async function run({ page, BASE, check, shots }) {
   check(
     'calculator shows the market rate',
     /^RM[\d,]+–[\d,]+$/.test((await page.locator('[data-r="market-build"]').textContent()) ?? '') &&
-      (await page.locator('[data-r="market-lines"] tr').count()) >= 5,
+      (await page.locator('[data-r="market-lines"] tr').count()) >= 5 &&
+      (await page.locator('[data-r="market-totals"] tr').count()) === 1,
+  );
+  check('calculator shows the stack, layer by layer', (await page.locator('[data-r="layers"] tr').count()) >= 3);
+  check(
+    'calculator compares three options, the best first',
+    (await page.locator('[data-r="options"] tr').count()) === 3 &&
+      ((await page.locator('[data-r="options"] tr').first().textContent()) ?? '').includes('Best fit'),
   );
   check(
     'calculator says the budget is below the market rate',
@@ -178,7 +210,28 @@ async function run({ page, BASE, check, shots }) {
   check('calculator nudges', (await page.locator('[data-r="cta"]').textContent())?.trim() === 'Refresh my site');
   await both(page, shots, 'calculator-result');
   await page.click('[data-calculator-restart]');
-  check('calculator starts again', await page.locator('[data-step="goal"]').isVisible());
+  await page.waitForTimeout(300);
+  check(
+    'calculator starts again',
+    (await page.locator('[data-section="business"]').isVisible()) &&
+      (await page.locator('input[name="goal"]:checked').count()) === 0,
+  );
+
+  // The calculator on a phone: nothing wider than the screen, and the step list fits.
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto(`${BASE}/website-cost-calculator`, { waitUntil: 'networkidle' });
+  check(
+    'calculator fits a phone',
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+  );
+  check(
+    'no calculator table needs scrolling sideways on a phone',
+    await page.evaluate(() =>
+      [...document.querySelectorAll('main table')].every((t) => t.scrollWidth <= t.parentElement.clientWidth + 1),
+    ),
+  );
+  await page.screenshot({ path: `${shots}/calculator-mobile.png`, fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // A problem page: the offer under the title.
   await page.goto(`${BASE}/emails-going-to-spam`, { waitUntil: 'networkidle' });

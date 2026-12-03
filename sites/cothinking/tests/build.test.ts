@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { builtDir } from '../../../scripts/dist.mjs';
-import { QUESTIONS, STACKS } from '../src/lib/stack.ts';
+import { estimate, LEFT_OUT, RATES, range } from '../src/lib/cost.ts';
+import { QUESTIONS, SECTIONS, STACKS } from '../src/lib/stack.ts';
 
 const dist = builtDir(path.resolve(__dirname, '..'));
 const built = fs.existsSync(path.join(dist, 'index.html'));
@@ -78,20 +79,36 @@ describe.skipIf(!built)('the cothink.ing build', () => {
     // Sessions are off: no KV namespace for Cloudflare to provision.
     expect(worker.kv_namespaces ?? []).toEqual([]);
   });
-  it('prints every question of the website cost calculator, what it can recommend, and the form for its answers', () => {
+  it('prints every question of the website cost calculator as its kind asks, and the form for its answers', () => {
     const html = read('website-cost-calculator.html').replaceAll('&#39;', "'").replaceAll('&amp;', '&');
     expect(html).toContain('<div class="shell" data-room>');
+    for (const s of SECTIONS) expect(html).toContain(`data-section="${s.id}"`);
     for (const q of QUESTIONS) {
       expect(html).toContain(q.title);
-      for (const c of q.choices) expect(html).toContain(`name="${q.id}" value="${c.value}"`);
+      if (q.kind === 'range') {
+        expect(html).toMatch(new RegExp(`type="range" name="${q.id}" min="${q.min}" max="${q.max}"`));
+        continue;
+      }
+      const type = q.kind === 'multi' ? 'checkbox' : 'radio';
+      for (const c of q.choices) expect(html).toContain(`type="${type}" name="${q.id}" value="${c.value}"`);
     }
-    for (const s of Object.values(STACKS)) expect(html).toContain(s.name);
-    expect(html).toContain('id="what-i-build-with"');
+    expect(html).toContain('name="budget-unsure"');
     expect(html).toContain('name="answers"');
     expect(html).toContain('name="stack"');
-    // The market rate to build each platform, in the table, and what quotes leave out.
-    expect(html).toContain('Market rate to build');
-    expect(html).toContain('What quotes often leave out');
+  });
+  it('prints every market rate and every platform’s layers as tables, for readers without JavaScript and crawlers', () => {
+    const html = read('website-cost-calculator.html').replaceAll('&#39;', "'").replaceAll('&amp;', '&');
+    for (const s of Object.values(STACKS)) {
+      expect(html).toContain(s.name);
+      expect(html).toContain(range(estimate(s.id, {}).buildTotal));
+      for (const l of s.layers) expect(html).toContain(l.does.replaceAll('’', '’'));
+    }
+    for (const l of [...Object.values(RATES), ...LEFT_OUT]) expect(html).toContain(l.item);
+    expect(html).toContain('id="market-rates"');
+    const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) =>
+      JSON.parse(m[1]!),
+    );
+    expect(ld.some((d) => d['@type'] === 'WebApplication' && d.offers?.price === '0')).toBe(true);
     expect(read('wiki/which-website-platform-should-my-business-use.md')).toContain(
       '(https://cothink.ing/website-cost-calculator)',
     );

@@ -1,0 +1,49 @@
+---
+// An icon the website cost calculator names (lib/stack.ts `Icon`): Heroicons, outline (src/assets/icons, MIT).
+import type { Icon } from '@site/lib/stack.ts';
+import ArchiveBox from '@site/assets/icons/archive-box.svg';
+import ArrowsRightLeft from '@site/assets/icons/arrows-right-left.svg';
+import Banknotes from '@site/assets/icons/banknotes.svg';
+import BuildingStorefront from '@site/assets/icons/building-storefront.svg';
+import CalendarDays from '@site/assets/icons/calendar-days.svg';
+import CodeBracket from '@site/assets/icons/code-bracket.svg';
+import CreditCard from '@site/assets/icons/credit-card.svg';
+import Envelope from '@site/assets/icons/envelope.svg';
+import GlobeAlt from '@site/assets/icons/globe-alt.svg';
+import InboxArrowDown from '@site/assets/icons/inbox-arrow-down.svg';
+import Language from '@site/assets/icons/language.svg';
+import Newspaper from '@site/assets/icons/newspaper.svg';
+import QuestionMarkCircle from '@site/assets/icons/question-mark-circle.svg';
+import ShoppingCart from '@site/assets/icons/shopping-cart.svg';
+import Sparkles from '@site/assets/icons/sparkles.svg';
+import Squares2x2 from '@site/assets/icons/squares-2x2.svg';
+import UserCircle from '@site/assets/icons/user-circle.svg';
+import UserGroup from '@site/assets/icons/user-group.svg';
+import WindowIcon from '@site/assets/icons/window.svg';
+type Props = { name: Icon; class?: string };
+const { name, class: className = 'size-6' } = Astro.props;
+const ICONS = {
+  'archive-box': ArchiveBox,
+  'arrows-right-left': ArrowsRightLeft,
+  banknotes: Banknotes,
+  'building-storefront': BuildingStorefront,
+  'calendar-days': CalendarDays,
+  'code-bracket': CodeBracket,
+  'credit-card': CreditCard,
+  envelope: Envelope,
+  'globe-alt': GlobeAlt,
+  'inbox-arrow-down': InboxArrowDown,
+  language: Language,
+  newspaper: Newspaper,
+  'question-mark-circle': QuestionMarkCircle,
+  'shopping-cart': ShoppingCart,
+  sparkles: Sparkles,
+  'squares-2x2': Squares2x2,
+  'user-circle': UserCircle,
+  'user-group': UserGroup,
+  window: WindowIcon,
+} satisfies Record<Icon, unknown>;
+const Svg = ICONS[name];
+---
+
+<Svg class={className} aria-hidden="true" />

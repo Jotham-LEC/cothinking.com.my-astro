@@ -1,6 +1,7 @@
 // The website cost calculator's market rates: what a Malaysian agency or freelancer typically charges for the site
 // the answers describe, as ranges in ringgit before SST. lib/stack.ts `recommend` adds the estimate to its result;
-// the page draws it, and says CoThinking builds it for less.
+// the page draws it, says CoThinking builds it for less, and prints every rate as a table for readers without
+// JavaScript and for search engines (`BUILD`, `RATES`, `LEFT_OUT`).
 //
 // The ranges come from prices Malaysian providers published in October 2026 (wiki/how-much-does-a-website-cost-in-
 // malaysia, names withheld) and quotations seen in 2026, also anonymised: a 5–30 page revamp with AI-written copy
@@ -30,8 +31,11 @@ export type Estimate = {
 
 const r = (item: string, low: number, high: number): Line => ({ item, low, high });
 
-/** The build itself, by the platform the calculator chose. */
-const BUILD: Record<StackId, Line> = {
+/** How many pages the build price covers; each one past it is `RATES.page`. */
+export const PAGES_INCLUDED = 10;
+
+/** The build itself, by the platform the calculator chose, up to `PAGES_INCLUDED` pages. */
+export const BUILD: Record<StackId, Line> = {
   diy: r('A website builder site, set up for you', 1500, 3500),
   newsletter: r('A newsletter set up, with a home page', 1500, 3500),
   static: r('A small website: design and build', 2000, 4800),
@@ -41,8 +45,27 @@ const BUILD: Record<StackId, Line> = {
   javascript: r('A custom front end, with a CMS', 20000, 50000),
 };
 
+/** What each answer adds to the build, one-off. */
+export const RATES = {
+  copy: r('Copywriting by a person, not AI', 1500, 4000),
+  page: r(`Each page past ${PAGES_INCLUDED}`, 100, 250),
+  staffContent: r('More kinds of content for staff to edit', 2000, 5000),
+  roles: r('Roles and approvals: CMS licence and set-up', 1600, 4000),
+  languages: r('Other language versions', 1500, 5000),
+  bookings: r('Bookings or appointments', 2000, 8000),
+  logins: r('Customer or member logins', 5000, 15000),
+  integrations: r('Connecting a CRM, accounting or WhatsApp', 1000, 5000),
+  blog: r('A blog or news section', 800, 2000),
+  signups: r('Newsletter sign-ups', 300, 1000),
+  catalogue: r('A product catalogue: templates and loading products', 1500, 4000),
+  checkout: r('An online shop: checkout, payments, stock', 5000, 15000),
+  largeShop: r('A large shop: catalogue, subscriptions or custom pricing', 15000, 40000),
+  takeover: r('Taking over the current site: content, redirects, broken links', 450, 2500),
+  ownServers: r('Set-up on your own servers', 1000, 3000),
+} satisfies Record<string, Line>;
+
 /** Hosting each year, by platform: a builder's subscription, almost nothing for static files, a server for an app. */
-const HOSTING: Record<StackId, Line> = {
+export const HOSTING: Record<StackId, Line> = {
   diy: r('Website builder subscription', 800, 2000),
   newsletter: r('Hosting for the home page', 0, 500),
   static: r('Hosting', 0, 500),
@@ -53,7 +76,7 @@ const HOSTING: Record<StackId, Line> = {
 };
 
 /** Upkeep each year: updates, backups, security, small changes. A builder or Substack you keep up yourself. */
-const MAINTENANCE: Partial<Record<StackId, Line>> = {
+export const MAINTENANCE: Partial<Record<StackId, Line>> = {
   static: r('Maintenance and small changes', 550, 1500),
   blast: r('Maintenance: updates, backups, small changes', 550, 3000),
   wordpress: r('Maintenance: plugin updates, backups, security', 1500, 6600),
@@ -61,8 +84,9 @@ const MAINTENANCE: Partial<Record<StackId, Line>> = {
   javascript: r('Maintenance and support', 3000, 12000),
 };
 
-/** The top of each budget band (lib/stack.ts `budget` question). */
-const BUDGET_MAX: Record<string, number> = { '1': 1500, '2': 5000, '3': 15000, '4': Infinity };
+export const DOMAIN = r('Domain name', 85, 130);
+export const LICENCES = r('Premium theme and plugin licences', 300, 1500);
+export const SEO = r('SEO from an agency, a month, often 12 months minimum', 2500, 5000);
 
 /** Parts of a site that quotes often leave out, and what each costs when it is bought on its own. */
 export const LEFT_OUT: Line[] = [
@@ -72,7 +96,7 @@ export const LEFT_OUT: Line[] = [
   r('Training your staff to update the site', 300, 800),
 ];
 
-const total = (lines: Line[]): Range => ({
+export const total = (lines: Line[]): Range => ({
   low: lines.reduce((sum, l) => sum + l.low, 0),
   high: lines.reduce((sum, l) => sum + l.high, 0),
 });
@@ -81,24 +105,35 @@ const total = (lines: Line[]): Range => ({
 export function estimate(stack: StackId, answers: Answers): Estimate {
   const hasSite = answers.existing !== undefined && answers.existing !== 'none';
   const cms = stack === 'blast' || stack === 'wordpress';
+  const app = stack === 'laravel-app' || stack === 'javascript';
   // New words: for a new site, or a fresh start; not when the content stays (a refresh, or the platform kept).
   const keepsContent = hasSite && (answers.keep === 'refresh' || answers.keep === 'keep');
-  const written = stack !== 'diy' && stack !== 'newsletter' && !keepsContent;
+  const features = new Set(answers.features ?? []);
 
   const build: Line[] = [BUILD[stack]];
-  if (written) build.push(r('Copywriting by a person, not AI', 1500, 4000));
-  if (cms && answers.editors === 'staff') build.push(r('More kinds of content for staff to edit', 2000, 5000));
-  if (answers.roles === 'roles') build.push(r('Roles and approvals: CMS licence and set-up', 1600, 4000));
-  if (answers.shop === 'whatsapp') build.push(r('A product catalogue: templates and loading products', 1500, 4000));
-  if (answers.shop === 'checkout') build.push(r('An online shop: checkout, payments, stock', 5000, 15000));
-  if (answers.shop === 'large') build.push(r('A large shop: catalogue, subscriptions or custom pricing', 15000, 40000));
-  if (hasSite) build.push(r('Taking over the current site: content, redirects, broken links', 450, 2500));
-  if (answers.hosting === 'own') build.push(r('Set-up on your own servers', 1000, 3000));
+  if (stack !== 'diy' && stack !== 'newsletter' && !keepsContent) build.push(RATES.copy);
+  const extraPages = Math.max(0, (answers.pages ?? 0) - PAGES_INCLUDED);
+  if (extraPages && stack !== 'newsletter')
+    build.push(r(`${extraPages} more pages`, extraPages * RATES.page.low, extraPages * RATES.page.high));
+  if (cms && answers.editors === 'staff') build.push(RATES.staffContent);
+  if (answers.roles === 'roles') build.push(RATES.roles);
+  if (features.has('languages')) build.push(RATES.languages);
+  if (features.has('bookings')) build.push(RATES.bookings);
+  // A web app's build already has its logins.
+  if (features.has('logins') && !app) build.push(RATES.logins);
+  if (features.has('integrations')) build.push(RATES.integrations);
+  if (features.has('blog') && stack !== 'newsletter') build.push(RATES.blog);
+  if (features.has('signups')) build.push(RATES.signups);
+  if (answers.shop === 'whatsapp') build.push(RATES.catalogue);
+  if (answers.shop === 'checkout') build.push(RATES.checkout);
+  if (answers.shop === 'large') build.push(RATES.largeShop);
+  if (hasSite) build.push(RATES.takeover);
+  if (answers.hosting === 'own') build.push(RATES.ownServers);
 
-  const yearly: Line[] = [r('Domain name', 85, 130), HOSTING[stack]];
+  const yearly: Line[] = [DOMAIN, HOSTING[stack]];
   const upkeep = MAINTENANCE[stack];
   if (upkeep) yearly.push(upkeep);
-  if (stack === 'wordpress') yearly.push(r('Premium theme and plugin licences', 300, 1500));
+  if (stack === 'wordpress') yearly.push(LICENCES);
 
   const buildTotal = total(build);
   const yearlyTotal = total(yearly);
@@ -108,8 +143,9 @@ export function estimate(stack: StackId, answers: Answers): Estimate {
     yearly,
     yearlyTotal,
     fiveYear: { low: buildTotal.low + 5 * yearlyTotal.low, high: buildTotal.high + 5 * yearlyTotal.high },
-    seo: stack === 'newsletter' ? null : r('SEO from an agency, often 12 months minimum (a month)', 2500, 5000),
-    belowMarket: answers.budget !== undefined && (BUDGET_MAX[answers.budget] ?? Infinity) < buildTotal.low,
+    seo: stack === 'newsletter' ? null : SEO,
+    // The top of the budget slider means "or more": never below the market.
+    belowMarket: answers.budget !== undefined && answers.budget < 30000 && answers.budget < buildTotal.low,
   };
 }
 

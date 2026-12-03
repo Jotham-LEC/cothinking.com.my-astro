@@ -1,0 +1,100 @@
+---
+// One question of the website cost calculator, as its kind asks (lib/stack.ts `Question`):
+// - `multi`: checkbox cards, with an icon, any number ticked;
+// - `single` with `cards`: radio cards; with `pills`: a row of short answers;
+// - `range`: a slider with its value written out above it and its ticks below, and for the budget a "Not sure yet"
+//   box that leaves it out (scripts/calculator.ts keeps the value and the slider's spoken value in step).
+// Every one is a fieldset with a legend, so a screen reader hears the question with each answer; the cards' native
+// inputs stay visible, so a checkbox reads as "any" and a radio as "one".
+import type { Question } from '@site/lib/stack.ts';
+import Icon from './Icon.astro';
+type Props = { question: Question };
+const { question: q } = Astro.props;
+const card =
+  'rounded-site border-rule bg-bg hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-accent relative flex min-h-16 cursor-pointer items-start gap-3 border p-4 font-sans transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2';
+const pill =
+  'rounded-site border-rule bg-bg hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-heading has-[:focus-visible]:outline-accent flex min-h-11 cursor-pointer flex-col justify-center border px-4 py-2 font-sans transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2';
+const id = `q-${q.id}`;
+---
+
+<fieldset class="scroll-mt-28" data-question={q.id} aria-describedby={q.help ? `${id}-help` : undefined}>
+  <legend class="text-heading font-heading text-lg font-extrabold text-balance sm:text-xl">{q.title}</legend>
+  {q.help && (
+    <p id={`${id}-help`} class="text-muted mt-1 font-sans text-sm">
+      {q.help}
+    </p>
+  )}
+  <slot />
+  {q.kind === 'range' ? (
+    <div class="rounded-site border-rule bg-bg mt-4 border p-4 sm:p-5" data-range>
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <output
+          for={id}
+          class="text-heading font-heading text-2xl font-extrabold tabular-nums"
+          aria-live="polite"
+          data-range-output
+        >
+          {q.format(q.start)}
+        </output>
+        {q.unsure && (
+          <label class="text-muted flex min-h-11 cursor-pointer items-center gap-2 font-sans text-sm">
+            <input type="checkbox" name={`${q.id}-unsure`} class="accent-accent size-4" data-range-unsure />
+            Not sure yet
+          </label>
+        )}
+      </div>
+      <input
+        id={id}
+        type="range"
+        name={q.id}
+        min={q.min}
+        max={q.max}
+        step={q.step}
+        value={q.start}
+        aria-valuetext={q.format(q.start)}
+        aria-label={q.title}
+        class="accent-accent mt-3 h-11 w-full cursor-pointer"
+        data-range-input
+      />
+      <div class="text-muted flex justify-between font-sans text-xs tabular-nums" aria-hidden="true">
+        {q.ticks.map((t) => (
+          <span>{q.tick(t)}</span>
+        ))}
+      </div>
+    </div>
+  ) : q.kind === 'single' && q.layout === 'pills' ? (
+    <div class="mt-4 grid gap-2 sm:grid-cols-3">
+      {q.choices.map((c) => (
+        <label class={pill}>
+          <span class="flex items-center gap-2">
+            <input type="radio" name={q.id} value={c.value} class="accent-accent size-4 shrink-0" />
+            <span class="font-semibold">{c.label}</span>
+          </span>
+          <span class="text-muted ml-6 text-xs">{c.hint}</span>
+        </label>
+      ))}
+    </div>
+  ) : (
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      {q.choices.map((c) => (
+        <label class={card}>
+          <input
+            type={q.kind === 'multi' ? 'checkbox' : 'radio'}
+            name={q.id}
+            value={c.value}
+            class="accent-accent mt-1 size-4 shrink-0"
+          />
+          {c.icon && (
+            <span class="bg-accent-soft text-accent flex size-9 shrink-0 items-center justify-center rounded-full">
+              <Icon name={c.icon} class="size-5" />
+            </span>
+          )}
+          <span class="min-w-0">
+            <span class="text-heading block font-semibold">{c.label}</span>
+            <span class="text-muted mt-0.5 block text-sm">{c.hint}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+  )}
+</fieldset>

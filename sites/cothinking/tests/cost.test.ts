@@ -49,11 +49,32 @@ describe('estimate', () => {
     expect(estimate('wordpress', {}).yearly.map((l) => l.item)).toContain('Premium theme and plugin licences');
   });
 
-  it('flags a budget below the market rate to build', () => {
-    expect(estimate('blast', { budget: '2' }).belowMarket).toBe(true);
-    expect(estimate('blast', { budget: '3' }).belowMarket).toBe(false);
-    expect(estimate('static', { budget: '2' }).belowMarket).toBe(false);
+  it('flags a budget below the market rate to build, but never the top of the slider ("or more")', () => {
+    expect(estimate('blast', { budget: 4000 }).belowMarket).toBe(true);
+    expect(estimate('blast', { budget: 10000 }).belowMarket).toBe(false);
+    expect(estimate('static', { budget: 4000 }).belowMarket).toBe(false);
+    expect(estimate('laravel-app', { budget: 30000 }).belowMarket).toBe(false);
     expect(estimate('blast', {}).belowMarket).toBe(false);
+  });
+
+  it('charges each page past the ten the build covers', () => {
+    const pages = (n: number) => estimate('blast', { pages: n }).build.find((l) => l.item.endsWith('more pages'));
+    expect(pages(10)).toBeUndefined();
+    expect(pages(25)).toMatchObject({ item: '15 more pages', low: 1500, high: 3750 });
+  });
+
+  it('adds each feature ticked, and logins only to what isn’t an app already', () => {
+    const items = (stack: Parameters<typeof estimate>[0], features: string[]) =>
+      estimate(stack, { features }).build.map((l) => l.item);
+    expect(items('blast', ['languages', 'integrations', 'blog'])).toEqual(
+      expect.arrayContaining([
+        'Other language versions',
+        'Connecting a CRM, accounting or WhatsApp',
+        'A blog or news section',
+      ]),
+    );
+    expect(items('blast', ['logins'])).toContain('Customer or member logins');
+    expect(items('laravel-app', ['logins'])).not.toContain('Customer or member logins');
   });
 
   it('sells SEO beside every site but a newsletter, outside the totals', () => {

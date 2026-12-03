@@ -1,19 +1,25 @@
 ---
-// /website-cost-calculator, a room: the website cost calculator, a lead funnel. Every question is in the HTML (a
-// readable questionnaire without JavaScript, and text for search engines); scripts/calculator.ts turns the
-// fieldsets into steps, scores them with lib/stack.ts, and fills in the result: the platform that fits, what the
-// market charges for it (lib/cost.ts), and CoThinking's offer below that rate, which leads to the enquiry form, which
-// carries the answers. Under it, what the calculator can recommend and the tools I build with, in plain words.
+// /website-cost-calculator, a room: the website cost calculator, a lead funnel, in two halves.
+// - The calculator: four steps (lib/stack.ts `SECTIONS`), each a card of questions answered with checkboxes, radio
+//   cards, pills or sliders (components/calculator/Question.astro). scripts/calculator.ts shows one step at a time,
+//   scores the answers with lib/stack.ts, and fills in the result: the platform that fits, what the market charges for
+//   it line by line (lib/cost.ts), what it is made of, how it compares with the next two, and CoThinking's offer below
+//   that rate, which leads to the enquiry form, which carries the answers. Without JavaScript every step shows at once.
+// - The reference: every market rate, feature price and platform's layers as tables, built from the same data, so
+//   readers without JavaScript and search engines get the numbers too; then the tools I build with, and questions.
 import { getEntry } from 'astro:content';
 import { urlOf } from '@garden/lib/load.ts';
 import Layout from '@garden/layouts/Layout.astro';
 import Button from '@garden/components/Button.astro';
 import Prose from '@garden/components/Prose.astro';
 import SectionHeading from '@garden/components/SectionHeading.astro';
-import { estimate, LEFT_OUT, range } from '@site/lib/cost.ts';
-import { QUESTIONS, STACKS, TOOLS, toolNames, type Tool } from '@site/lib/stack.ts';
+import { estimate, LEFT_OUT, PAGES_INCLUDED, RATES, range, SEO } from '@site/lib/cost.ts';
+import { QUESTION, SECTIONS, STACKS, TOOLS, toolNames, type Tool } from '@site/lib/stack.ts';
+import { site } from '@site/site.config.ts';
 import Enquiry from '@site/components/Enquiry.astro';
 import Related from '@site/components/Related.astro';
+import Icon from '@site/components/calculator/Icon.astro';
+import Question from '@site/components/calculator/Question.astro';
 const entry = (await getEntry('pages', 'website-cost-calculator'))!;
 const path = urlOf(entry);
 
@@ -48,11 +54,49 @@ const groups: { title: string; tools: Tool[]; text: string; links: { href: strin
   },
 ];
 
-const choiceClass =
-  'rounded-site border-rule bg-bg hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-accent flex cursor-pointer gap-3 border p-4 font-sans has-[:focus-visible]:outline-2';
+/** Every platform at its simplest (a new site of up to ten pages), for the reference table. */
+const platforms = Object.values(STACKS).map((s) => ({ stack: s, market: estimate(s.id, {}) }));
+/** What each answer adds, for the reference table. */
+const additions = [
+  RATES.copy,
+  RATES.page,
+  RATES.staffContent,
+  RATES.roles,
+  RATES.languages,
+  RATES.bookings,
+  RATES.logins,
+  RATES.integrations,
+  RATES.blog,
+  RATES.signups,
+  RATES.catalogue,
+  RATES.checkout,
+  RATES.largeShop,
+  RATES.takeover,
+  RATES.ownServers,
+];
+
+/** The calculator as an app, for search engines (schema.org WebApplication). */
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: entry.data.title,
+  url: new URL(path, site.url).href,
+  description: entry.data.description,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any (a web browser)',
+  inLanguage: 'en-MY',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'MYR' },
+  provider: { '@id': `${site.url}/#publisher` },
+};
+
+const th = 'text-heading py-2 pr-4 font-semibold';
+const td = 'py-2 pr-4';
+const money = 'py-2 text-right tabular-nums sm:whitespace-nowrap';
 ---
 
 <Layout entry={entry} path={path} room>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
   <div class="font-prose mx-auto max-w-4xl">
     <header>
       <p class="text-accent font-sans text-sm font-semibold tracking-wide uppercase">Website cost calculator</p>
@@ -61,81 +105,107 @@ const choiceClass =
       </h1>
       <Prose class="mt-6">
         <p>
-          Answer eight or nine short questions about your business. You’ll see the platform that fits it, what Malaysian
-          agencies typically charge to build and run it, and the five-year total to compare quotes by. It takes about
-          two minutes, and you don’t need to give your email to see the answer.
+          Answer four short steps about your business. You’ll see the platform that fits it, what Malaysian agencies
+          typically charge to build and run it, line by line, and the five-year total to compare quotes by.
         </p>
       </Prose>
+      <ul class="mt-6 flex flex-wrap gap-2 font-sans text-sm">
+        {['4 steps', 'About 2 minutes', 'No email needed to see the answer', 'Malaysian prices, 2026'].map((t) => (
+          <li class="border-rule-strong text-muted rounded-full border px-3 py-1">{t}</li>
+        ))}
+      </ul>
     </header>
 
-    <form class="not-prose mt-10" data-calculator novalidate aria-labelledby="calculator-title">
-      <h2 id="calculator-title" class="sr-only">
-        The questions
-      </h2>
-      <div class="mb-6" data-calculator-progress hidden>
-        <p class="text-muted font-sans text-sm" aria-live="polite" data-calculator-count></p>
-        <div class="bg-rule mt-2 h-1.5 overflow-hidden rounded-full">
-          <div class="bg-accent h-full w-0 transition-[width] duration-300" data-calculator-bar></div>
-        </div>
-      </div>
-      <div class="grid gap-10">
-        {QUESTIONS.map((q, i) => (
-          <fieldset class="scroll-mt-24" data-step={q.id}>
-            <legend class="text-heading font-heading text-xl font-extrabold text-balance sm:text-2xl">
-              <span class="text-muted mr-2 font-sans text-sm font-semibold" data-step-number>
-                {i + 1}.
+    <div class="rounded-site border-rule bg-bg-elev mt-10 border p-4 sm:p-8" data-calculator-shell>
+      {/* The steps, as a list: without JavaScript an overview; with it, the one showing is marked. */}
+      <ol class="grid grid-cols-4 gap-2 font-sans" aria-label="Steps" data-calculator-steps>
+        {SECTIONS.map((s, i) => (
+          <li
+            class="group flex flex-col items-center gap-1.5 text-center sm:flex-row sm:text-left"
+            data-step-dot={s.id}
+          >
+            <span class="border-rule-strong bg-bg text-muted group-aria-[current=step]:border-accent group-aria-[current=step]:bg-accent group-aria-[current=step]:text-bg group-data-[done]:border-accent group-data-[done]:text-accent flex size-10 shrink-0 items-center justify-center rounded-full border-2">
+              <Icon name={s.icon} class="size-5" />
+            </span>
+            <span class="min-w-0">
+              <span class="text-muted block text-xs">Step {i + 1}</span>
+              <span class="text-heading group-aria-[current=step]:text-accent hidden text-sm font-semibold sm:block">
+                {s.title}
               </span>
-              {q.title}
-            </legend>
-            {q.help && <p class="text-muted mt-2 font-sans text-sm">{q.help}</p>}
-            {q.id === 'keep' && (
-              <label class="text-heading mt-4 block max-w-md font-sans text-sm font-semibold">
-                Its address <span class="text-subtle font-normal">optional</span>
-                <input
-                  class="rounded-site border-rule-strong bg-bg text-fg placeholder:text-subtle focus:border-accent mt-1 block w-full border px-3 py-2 text-base font-normal focus:outline-none"
-                  type="text"
-                  name="site"
-                  maxlength="200"
-                  inputmode="url"
-                  placeholder="example.com.my"
-                />
-              </label>
-            )}
-            <div class="mt-4 grid gap-3 sm:grid-cols-2">
-              {q.choices.map((c) => (
-                <label class={choiceClass}>
-                  <input type="radio" name={q.id} value={c.value} class="accent-accent mt-1 shrink-0" />
-                  <span>
-                    <span class="text-heading block font-semibold">{c.label}</span>
-                    <span class="text-muted mt-0.5 block text-sm">{c.hint}</span>
-                  </span>
-                </label>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div class="bg-rule mt-4 h-1.5 overflow-hidden rounded-full" aria-hidden="true">
+        <div class="bg-accent h-full w-0 transition-[width] duration-300" data-calculator-bar></div>
+      </div>
+
+      <form class="not-prose mt-6" data-calculator novalidate aria-label="Website cost calculator">
+        {SECTIONS.map((s, i) => (
+          <section class="scroll-mt-24 py-2" data-section={s.id} aria-labelledby={`section-${s.id}`}>
+            <header class="border-rule mb-6 flex items-center gap-4 border-b pb-5">
+              <span class="bg-accent-soft text-accent flex size-12 shrink-0 items-center justify-center rounded-full">
+                <Icon name={s.icon} class="size-6" />
+              </span>
+              <div>
+                <p class="text-muted font-sans text-xs font-semibold tracking-wide uppercase">
+                  Step {i + 1} of {SECTIONS.length}
+                </p>
+                <h2
+                  id={`section-${s.id}`}
+                  class="text-heading font-heading text-xl font-extrabold sm:text-2xl"
+                  tabindex="-1"
+                >
+                  {s.title}
+                </h2>
+                <p class="text-muted font-sans text-sm">{s.summary}</p>
+              </div>
+            </header>
+            <div class="grid gap-10">
+              {s.questions.map((id) => (
+                <Question question={QUESTION[id]}>
+                  {id === 'keep' && (
+                    <label class="text-heading mt-4 block max-w-md font-sans text-sm font-semibold">
+                      Its address <span class="text-subtle font-normal">optional</span>
+                      <input
+                        class="rounded-site border-rule-strong bg-bg text-fg placeholder:text-subtle focus:border-accent mt-1 block w-full border px-3 py-2 text-base font-normal focus:outline-none"
+                        type="text"
+                        name="site"
+                        maxlength="200"
+                        inputmode="url"
+                        autocomplete="url"
+                        placeholder="example.com.my"
+                      />
+                    </label>
+                  )}
+                </Question>
               ))}
             </div>
-          </fieldset>
+          </section>
         ))}
-      </div>
-      <div class="mt-8 flex flex-wrap items-center gap-3" data-calculator-nav hidden>
-        <Button type="button" secondary data-calculator-back>
-          Back
-        </Button>
-        <Button type="button" data-calculator-next>
-          Next
-        </Button>
-      </div>
-      <noscript>
-        <p class="rounded-site border-rule bg-bg-elev mt-8 border p-4 font-sans text-sm">
-          The calculator needs JavaScript to score your answers. The questions above are what it asks: send me your
-          answers in the form below and I’ll reply with what I would recommend, and a price.
-        </p>
-      </noscript>
-    </form>
+        <div class="border-rule mt-8 flex flex-wrap items-center gap-3 border-t pt-6" data-calculator-nav hidden>
+          <Button type="button" secondary data-calculator-back>
+            Back
+          </Button>
+          <Button type="button" data-calculator-next>
+            Next
+          </Button>
+          <p class="text-muted ml-auto font-sans text-sm" aria-live="polite" data-calculator-count></p>
+        </div>
+        <noscript>
+          <p class="rounded-site border-rule bg-bg mt-8 border p-4 font-sans text-sm">
+            The calculator needs JavaScript to score your answers. The questions above are what it asks; the market
+            rates are in the tables further down. Send me your answers in the form below and I’ll reply with what I
+            would recommend, and a price.
+          </p>
+        </noscript>
+      </form>
+    </div>
 
     <section
       id="result"
-      class="rounded-site border-accent bg-bg-elev mt-12 scroll-mt-24 border-2 p-6 sm:p-10"
+      class="rounded-site border-accent bg-bg-elev mt-12 scroll-mt-24 border-2 p-4 sm:p-10"
       aria-labelledby="result-title"
-      aria-live="polite"
       data-calculator-result
       hidden
     >
@@ -143,57 +213,122 @@ const choiceClass =
       <h2
         id="result-title"
         class="text-heading font-heading mt-2 text-2xl font-extrabold sm:text-3xl"
+        tabindex="-1"
         data-r="name"
       ></h2>
-      <p class="text-muted mt-2 font-sans text-sm" data-r="tools"></p>
-      <p class="mt-4" data-r="summary"></p>
+      <p class="mt-3" data-r="summary"></p>
       <div data-r="why-block">
         <h3 class="text-heading mt-6 font-sans text-sm font-semibold">Why this fits</h3>
         <ul class="mt-2 list-disc pl-5" data-r="why"></ul>
       </div>
 
-      <div class="border-rule mt-8 border-t pt-6 font-sans">
-        <h3 class="text-heading text-sm font-semibold">What the market charges for this</h3>
-        <p class="mt-2">
-          <span class="text-heading font-heading text-3xl font-extrabold" data-r="market-build"></span>{' '}
-          <span class="text-muted text-sm">to build</span>
-        </p>
-        <p class="text-muted mt-1 text-sm">
-          Then <span class="text-heading font-semibold" data-r="market-yearly"></span> a year, so{' '}
-          <span class="text-heading font-semibold" data-r="market-five"></span> over five years.
-        </p>
-        <table class="mt-5 w-full border-collapse text-left text-sm">
-          <caption class="sr-only">The market rate, line by line</caption>
+      {/* The three numbers first, then the tables that make them up. */}
+      <dl class="mt-8 grid gap-3 font-sans sm:grid-cols-3">
+        {[
+          ['market-build', 'Market rate to build'],
+          ['market-yearly', 'Then each year'],
+          ['market-five', 'Over five years'],
+        ].map(([key, label]) => (
+          <div class="rounded-site border-rule bg-bg border p-4">
+            <dt class="text-muted text-xs font-semibold tracking-wide uppercase">{label}</dt>
+            <dd class="text-heading font-heading mt-1 text-xl font-extrabold tabular-nums sm:text-2xl" data-r={key} />
+          </div>
+        ))}
+      </dl>
+
+      <h3 class="text-heading font-heading mt-10 text-lg font-extrabold">The cost, line by line</h3>
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full border-collapse text-left font-sans text-sm">
+          <caption class="sr-only">What the market charges for this, line by line</caption>
+          <thead>
+            <tr class="border-rule-strong border-b">
+              <th scope="col" class={th}>
+                Item
+              </th>
+              <th scope="col" class={`${th} text-right`}>
+                Market rate
+              </th>
+            </tr>
+          </thead>
           <tbody data-r="market-lines"></tbody>
+          <tfoot data-r="market-totals"></tfoot>
         </table>
-        <p class="text-muted mt-4 text-sm" data-r="market-seo"></p>
-        <details class="mt-4 text-sm">
-          <summary class="text-heading cursor-pointer font-semibold">What quotes often leave out</summary>
-          <p class="text-muted mt-2">Each is often an extra, at about this price, when a quote doesn’t include it.</p>
-          <ul class="mt-2 grid gap-1.5">
-            {LEFT_OUT.map((l) => (
-              <li class="border-rule flex justify-between gap-4 border-b pb-1.5">
-                <span>{l.item}</span>
-                <span class="text-heading font-semibold whitespace-nowrap">{range(l)}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-        <p class="text-subtle mt-4 text-xs">
-          Typical prices from Malaysian agencies and freelancers in 2026, before 8% SST: an estimate, not a quote.{' '}
-          <a class="underline" href="/wiki/how-much-does-a-website-cost-in-malaysia">
-            Where the numbers come from
-          </a>
-          .
-        </p>
       </div>
+      <p class="text-muted mt-3 font-sans text-sm" data-r="market-seo"></p>
+
+      <h3 class="text-heading font-heading mt-10 text-lg font-extrabold">What it’s made of</h3>
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full border-collapse text-left font-sans text-sm">
+          <caption class="sr-only">The platform, layer by layer</caption>
+          <thead>
+            <tr class="border-rule-strong border-b">
+              <th scope="col" class={th}>
+                Layer
+              </th>
+              <th scope="col" class={th}>
+                Tool
+              </th>
+              <th scope="col" class:list={[th, 'hidden sm:table-cell']}>
+                What it does for you
+              </th>
+            </tr>
+          </thead>
+          <tbody data-r="layers"></tbody>
+        </table>
+      </div>
+
+      <h3 class="text-heading font-heading mt-10 text-lg font-extrabold">How your options compare</h3>
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full border-collapse text-left font-sans text-sm">
+          <caption class="sr-only">The best three platforms for your answers, at the market rate</caption>
+          <thead>
+            <tr class="border-rule-strong border-b">
+              <th scope="col" class={th}>
+                Platform
+              </th>
+              <th scope="col" class={`${th} text-right`}>
+                To build
+              </th>
+              <th scope="col" class={`${th} hidden text-right sm:table-cell`}>
+                Each year
+              </th>
+              <th scope="col" class={`${th} text-right`}>
+                Five years
+              </th>
+            </tr>
+          </thead>
+          <tbody data-r="options"></tbody>
+        </table>
+      </div>
+
+      <details class="mt-8 font-sans text-sm">
+        <summary class="text-heading cursor-pointer font-semibold">What quotes often leave out</summary>
+        <p class="text-muted mt-2">Each is often an extra, at about this price, when a quote doesn’t include it.</p>
+        <table class="mt-2 w-full border-collapse text-left">
+          <tbody>
+            {LEFT_OUT.map((l) => (
+              <tr class="border-rule border-b">
+                <td class={td}>{l.item}</td>
+                <td class={money}>{range(l)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+      <p class="text-subtle mt-4 font-sans text-xs">
+        Typical prices from Malaysian agencies and freelancers in 2026, before 8% SST: an estimate, not a quote.{' '}
+        <a class="underline" href="#market-rates">
+          See every rate
+        </a>
+        .
+      </p>
 
       <p class="rounded-site bg-bg mt-6 p-4 font-sans text-sm" data-r="below-market" hidden>
         Your budget is below the market rate for this. That is often where CoThinking fits: ask, and I’ll tell you what
         your budget gets.
       </p>
 
-      <div class="rounded-site bg-accent-soft mt-8 p-6 sm:p-8">
+      <div class="rounded-site bg-accent-soft mt-8 p-5 sm:p-8">
         <p class="text-accent font-sans text-sm font-semibold tracking-wide uppercase">CoThinking</p>
         <h3 class="text-heading font-heading mt-2 text-xl font-extrabold sm:text-2xl" data-r="pitch">
           CoThinking builds this for less than the market rate.
@@ -210,9 +345,6 @@ const choiceClass =
           </Button>
         </p>
       </div>
-      <p class="text-muted mt-6 font-sans text-sm">
-        Also worth a look: <span class="text-heading font-semibold" data-r="runner"></span>.
-      </p>
     </section>
 
     <Enquiry
@@ -221,6 +353,164 @@ const choiceClass =
       intro="CoThinking builds for less than the market rate. Send me your details and I’ll reply with a fixed price for what the calculator chose, or tell you if something else would serve you better. Your answers come with the form."
       about="Website cost calculator"
     />
+
+    <section class="mt-20" aria-labelledby="market-rates">
+      <SectionHeading id="market-rates" title="Website costs in Malaysia, by platform" />
+      <Prose class="mt-4">
+        <p>
+          What Malaysian agencies and freelancers typically charge in 2026 for a new site of up to {PAGES_INCLUDED}{' '}
+          pages on each platform, before 8% SST, with the yearly costs after it and the five-year total. The calculator
+          starts from these and adds what your answers add. Each answer adds points to the platforms it suits, a few
+          rule platforms out (a checkout rules out a static site; your own servers rule out hosted builders), and the
+          most points wins.
+        </p>
+      </Prose>
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <caption class="sr-only">Market rates by platform, Malaysia, 2026</caption>
+          <thead class="font-sans">
+            <tr class="border-rule-strong border-b">
+              <th scope="col" class={th}>
+                Platform
+              </th>
+              <th scope="col" class={`${th} text-right`}>
+                To build
+              </th>
+              <th scope="col" class={`${th} hidden text-right sm:table-cell`}>
+                Each year
+              </th>
+              <th scope="col" class={`${th} text-right`}>
+                Five years
+              </th>
+              <th scope="col" class={`${th} hidden sm:table-cell`}>
+                Fits when
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {platforms.map(({ stack, market }) => (
+              <tr class="border-rule border-b align-top">
+                <th scope="row" class="text-heading py-3 pr-4 font-semibold">
+                  {stack.name}
+                  {/* On a phone, when it fits goes under the name, and its column hides. */}
+                  <span class="text-muted mt-1 block font-normal sm:hidden">{stack.fitsWhen}</span>
+                </th>
+                <td class={`${money} py-3 pr-4 font-sans`}>{range(market.buildTotal)}</td>
+                <td class={`${money} hidden py-3 pr-4 font-sans sm:table-cell`}>{range(market.yearlyTotal)}</td>
+                <td class={`${money} py-3 pr-4 font-sans`}>{range(market.fiveYear)}</td>
+                <td class="hidden py-3 sm:table-cell">{stack.fitsWhen}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="what-adds-cost" class="text-heading font-heading mt-12 text-lg font-extrabold">
+        What each need adds
+      </h3>
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full border-collapse text-left font-sans text-sm">
+          <caption class="sr-only">What each need adds to the build, Malaysia, 2026</caption>
+          <thead>
+            <tr class="border-rule-strong border-b">
+              <th scope="col" class={th}>
+                Need
+              </th>
+              <th scope="col" class={`${th} text-right`}>
+                Adds to the build
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {additions.map((l) => (
+              <tr class="border-rule border-b">
+                <td class={td}>{l.item}</td>
+                <td class={money}>{range(l)}</td>
+              </tr>
+            ))}
+            <tr class="border-rule border-b">
+              <td class={td}>{SEO.item}</td>
+              <td class={money}>{range(SEO)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="left-out" class="text-heading font-heading mt-12 text-lg font-extrabold">
+        What quotes often leave out
+      </h3>
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full border-collapse text-left font-sans text-sm">
+          <caption class="sr-only">What quotes often leave out, and what each costs on its own</caption>
+          <thead>
+            <tr class="border-rule-strong border-b">
+              <th scope="col" class={th}>
+                Often missing
+              </th>
+              <th scope="col" class={`${th} text-right`}>
+                Bought on its own
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {LEFT_OUT.map((l) => (
+              <tr class="border-rule border-b">
+                <td class={td}>{l.item}</td>
+                <td class={money}>{range(l)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="tech-stacks" class="text-heading font-heading mt-12 text-lg font-extrabold">
+        What each platform is made of
+      </h3>
+      <div class="mt-3 grid gap-3">
+        {Object.values(STACKS).map((s) => (
+          <details class="rounded-site border-rule bg-bg-elev border p-4 font-sans text-sm">
+            <summary class="text-heading cursor-pointer font-semibold">{s.name}</summary>
+            <p class="text-muted mt-2">{toolNames(s).join(' · or · ')}</p>
+            <div class="mt-3 overflow-x-auto">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="border-rule-strong border-b">
+                    <th scope="col" class={th}>
+                      Layer
+                    </th>
+                    <th scope="col" class={th}>
+                      Tool
+                    </th>
+                    <th scope="col" class:list={[th, 'hidden sm:table-cell']}>
+                      What it does for you
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.layers.map((l) => (
+                    <tr class="border-rule border-b align-top">
+                      <td class={td}>{l.layer}</td>
+                      <td class={td}>
+                        <span class="text-heading block font-semibold">{l.tool}</span>
+                        <span class="text-muted block sm:hidden">{l.does}</span>
+                      </td>
+                      <td class={`${td} hidden sm:table-cell`}>{l.does}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        ))}
+      </div>
+      <p class="text-subtle mt-4 font-sans text-xs">
+        From prices Malaysian providers published or quoted in 2026, names withheld; the published ones are in{' '}
+        <a class="underline" href="/wiki/how-much-does-a-website-cost-in-malaysia">
+          what websites cost in Malaysia
+        </a>
+        . Estimates, not quotes.
+      </p>
+    </section>
 
     <section class="mt-20" aria-labelledby="what-i-build-with">
       <SectionHeading id="what-i-build-with" title="What I build with" />
@@ -255,48 +545,6 @@ const choiceClass =
             )}
           </article>
         ))}
-      </div>
-    </section>
-
-    <section class="mt-20" aria-labelledby="how-it-decides">
-      <SectionHeading id="how-it-decides" title="How the calculator decides" />
-      <Prose class="mt-4">
-        <p>
-          Each answer adds points to the platforms it suits, and a few rule platforms out: a checkout rules out a static
-          site, and running on your own servers rules out hosted builders. The platform with the most points wins; when
-          two tie, I put the one I would recommend first. Its market rate adds what your answers add: a catalogue,
-          roles, moving an old site. These are the seven it can recommend, with the market rate for a simple build of
-          each.
-        </p>
-      </Prose>
-      <div class="mt-6 overflow-x-auto">
-        <table class="w-full min-w-xl border-collapse text-left text-sm">
-          <thead class="font-sans">
-            <tr class="border-rule-strong border-b">
-              <th class="py-2 pr-4">Platform</th>
-              <th class="py-2 pr-4">Tools that go together</th>
-              <th class="py-2 pr-4">Fits when</th>
-              <th class="py-2">Market rate to build</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.values(STACKS).map((s) => (
-              <tr class="border-rule border-b align-top">
-                <th class="text-heading py-3 pr-4 font-semibold">{s.name}</th>
-                <td class="py-3 pr-4 font-sans">
-                  {toolNames(s).map((t, i) => (
-                    <>
-                      {i > 0 && <br />}
-                      {t}
-                    </>
-                  ))}
-                </td>
-                <td class="py-3 pr-4">{s.fitsWhen}</td>
-                <td class="py-3 font-sans whitespace-nowrap">{range(estimate(s.id, {}).buildTotal)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </div>
     </section>
 
