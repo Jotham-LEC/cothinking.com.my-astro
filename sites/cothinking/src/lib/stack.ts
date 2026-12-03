@@ -167,7 +167,8 @@ type Weights = Partial<Record<StackId, number>>;
 export type Choice = {
   value: string;
   label: string;
-  hint?: string;
+  /** One line under the label: every choice has one, so the cards read alike. */
+  hint: string;
   /** Points to each stack. */
   weights?: Weights;
   /** Stacks this answer rules out. */
@@ -177,7 +178,7 @@ export type Choice = {
 };
 export type Question = { id: QuestionId; title: string; help?: string; choices: Choice[] };
 
-const UNSURE: Choice = { value: 'unsure', label: 'Not sure' };
+const UNSURE: Choice = { value: 'unsure', label: 'Not sure', hint: 'Skip it: the other answers decide' };
 
 export const QUESTIONS: Question[] = [
   {
@@ -209,6 +210,7 @@ export const QUESTIONS: Question[] = [
       {
         value: 'publish',
         label: 'Publish articles or a newsletter',
+        hint: 'A blog, news or an email list',
         weights: { newsletter: 6, blast: 2, static: 1, wordpress: 1 },
         reason: 'Publishing is the point, so the writing tools matter most.',
       },
@@ -227,16 +229,18 @@ export const QUESTIONS: Question[] = [
     id: 'existing',
     title: 'Do you have a website now?',
     choices: [
-      { value: 'none', label: 'No, this is our first', weights: { diy: 1 } },
+      { value: 'none', label: 'No, this is our first', hint: 'Starting from scratch', weights: { diy: 1 } },
       {
         value: 'wordpress',
         label: 'Yes, on WordPress',
+        hint: 'Including WooCommerce or Elementor',
         weights: { wordpress: 3 },
         reason: 'You already run WordPress.',
       },
       {
         value: 'builder',
-        label: 'Yes, on Wix, Squarespace or another builder',
+        label: 'Yes, on a website builder',
+        hint: 'Wix, Squarespace, Webflow or similar',
         weights: { diy: 2 },
         reason: 'You already use a website builder.',
       },
@@ -249,11 +253,12 @@ export const QUESTIONS: Question[] = [
       },
       {
         value: 'laravel',
-        label: 'Yes, in Laravel or custom PHP',
+        label: 'Yes, in PHP',
+        hint: 'Laravel or custom PHP',
         weights: { blast: 3, 'laravel-app': 2 },
         reason: 'Your site is already Laravel or PHP, which BLaST builds on.',
       },
-      { value: 'unsure', label: 'Yes, but I don’t know what it runs on' },
+      { value: 'unsure', label: 'Yes, but I don’t know what it runs on', hint: 'Give me its address and I’ll look' },
     ],
   },
   {
@@ -271,12 +276,14 @@ export const QUESTIONS: Question[] = [
       {
         value: 'keep',
         label: 'Keep the platform, improve the site',
+        hint: 'Stay where you are, fix what doesn’t work',
         weights: {},
         reason: 'You want to stay on the platform you have.',
       },
       {
         value: 'fresh',
         label: 'Start fresh on whatever fits best',
+        hint: 'A new site, keeping what’s worth moving over',
         weights: { blast: 1, static: 1 },
         reason: 'Starting fresh leaves every option open.',
       },
@@ -289,19 +296,22 @@ export const QUESTIONS: Question[] = [
     choices: [
       {
         value: 'developer',
-        label: 'Rarely: a few times a year, through a developer',
+        label: 'Rarely, through a developer',
+        hint: 'A few times a year',
         weights: { static: 3, blast: 1 },
         reason: 'It changes rarely, so it needn’t carry an editing system.',
       },
       {
         value: 'owner',
-        label: 'Me, about once a month',
+        label: 'Me, now and then',
+        hint: 'About once a month',
         weights: { blast: 2, diy: 2, wordpress: 1 },
         reason: 'You will edit it yourself, so it needs screens anyone can use.',
       },
       {
         value: 'staff',
-        label: 'Our staff, every week or more',
+        label: 'Our staff, often',
+        hint: 'Every week or more',
         weights: { blast: 3, wordpress: 2, static: -3 },
         reason: 'Staff will update it often, so they need a control panel of their own.',
       },
@@ -313,16 +323,18 @@ export const QUESTIONS: Question[] = [
     title: 'Do you need granular permissions?',
     help: 'For example, one person drafts, another approves, only the manager publishes.',
     choices: [
-      { value: 'me', label: 'No, only one person edits', weights: { diy: 1, static: 1 } },
+      { value: 'me', label: 'No, one person edits', hint: 'Whoever edits also publishes', weights: { diy: 1, static: 1 } },
       {
         value: 'few',
-        label: 'A few editors, all with the same rights',
+        label: 'A few editors, the same rights',
+        hint: 'Each signs in with an account of their own',
         weights: { blast: 2, wordpress: 1 },
         reason: 'Several people will sign in to edit.',
       },
       {
         value: 'roles',
-        label: 'Yes: roles for drafting, approving and publishing',
+        label: 'Yes, roles and approvals',
+        hint: 'Drafting, approving and publishing are separate',
         weights: { blast: 3, wordpress: 2, 'laravel-app': 1, diy: -3, static: -3, newsletter: -3 },
         reason: 'Roles and approvals need a CMS with real permissions (Statamic Pro, or WordPress).',
       },
@@ -333,23 +345,26 @@ export const QUESTIONS: Question[] = [
     id: 'shop',
     title: 'Do you need e-commerce?',
     choices: [
-      { value: 'none', label: 'No' },
+      { value: 'none', label: 'No', hint: 'Nothing is sold on the site' },
       {
         value: 'whatsapp',
-        label: 'A product catalogue; orders by WhatsApp, Shopee or Lazada',
+        label: 'A catalogue, with orders elsewhere',
+        hint: 'Customers order by WhatsApp, Shopee or Lazada',
         weights: { blast: 2, static: 1, diy: 1 },
         reason: 'A catalogue with links out to WhatsApp or marketplaces needs no checkout.',
       },
       {
         value: 'checkout',
-        label: 'A shop with a checkout, up to a few hundred products',
+        label: 'A shop with a checkout',
+        hint: 'Up to a few hundred products',
         weights: { wordpress: 4, diy: 2 },
         excludes: ['static', 'newsletter'],
         reason: 'A checkout needs a proper shop system: payments, stock and orders.',
       },
       {
         value: 'large',
-        label: 'A large catalogue, subscriptions or custom pricing',
+        label: 'A large or complex shop',
+        hint: 'A big catalogue, subscriptions or custom pricing',
         weights: { wordpress: 3, 'laravel-app': 3, diy: -2 },
         excludes: ['static', 'newsletter'],
         reason: 'A large or unusual shop outgrows a website builder.',
@@ -364,18 +379,21 @@ export const QUESTIONS: Question[] = [
       {
         value: 'managed',
         label: 'No, handle it for me',
+        hint: 'Someone else looks after servers, updates and backups',
         weights: { static: 2, diy: 1, blast: 1, newsletter: 1 },
         reason: 'You would rather not look after a server.',
       },
       {
         value: 'have',
-        label: 'We have IT or a hosting account already',
+        label: 'We have hosting already',
+        hint: 'An IT team or a hosting account',
         weights: { wordpress: 1, blast: 1, 'laravel-app': 1 },
         reason: 'You have hosting already, so a self-hosted CMS costs little more.',
       },
       {
         value: 'own',
         label: 'It must run on our own servers',
+        hint: 'For policy, data or compliance reasons',
         weights: { blast: 1, wordpress: 1, 'laravel-app': 1 },
         excludes: ['diy', 'newsletter', 'static'],
         reason: 'It has to run on your own servers, which rules out hosted builders.',
@@ -423,9 +441,9 @@ export const QUESTIONS: Question[] = [
     id: 'timing',
     title: 'When do you need it?',
     choices: [
-      { value: 'month', label: 'This month' },
-      { value: 'quarter', label: 'Within three months' },
-      { value: 'exploring', label: 'Just exploring' },
+      { value: 'month', label: 'This month', hint: 'It’s urgent' },
+      { value: 'quarter', label: 'Within three months', hint: 'Planning ahead' },
+      { value: 'exploring', label: 'Just exploring', hint: 'No date yet' },
     ],
   },
 ];
