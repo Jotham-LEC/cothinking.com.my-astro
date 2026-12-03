@@ -15,7 +15,7 @@ Send the same brief to every developer, so the quotes are comparable. It says:
 
 - **The job.** Quotation requests, catalogue downloads, credibility before a tender, or recruitment.
 - **The pages.** A list is enough. Ten pages is a different project from forty.
-- **Who updates it, and how often.** Weekly posts need an editor your team can use; twice a year may not.
+- **Who updates it, and how often.** Weekly posts need an editor your team can use; twice a year may not. This, more than anything, decides the platform: see [[Which website platform should my business use?]].
 - **What it connects to.** A CRM, WhatsApp, a booking system, an ERP, or e-invoicing.
 - **Who writes the words and takes the photos.** Content is the most common reason a project runs late.
 

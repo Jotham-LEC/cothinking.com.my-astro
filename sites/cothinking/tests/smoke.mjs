@@ -113,6 +113,52 @@ async function run({ page, BASE, check, shots }) {
   );
   await both(page, shots, 'wiki-entry');
 
+  // The website calculator: one question at a time, a dated Wix site on a small budget gets the refresh, and the
+  // enquiry form under the result carries the answers.
+  await page.goto(`${BASE}/website-calculator`, { waitUntil: 'networkidle' });
+  check('calculator shows one question', (await page.locator('[data-step]:visible').count()) === 1);
+  const answer = async (name, value) => {
+    await page.click(`label:has(input[name="${name}"][value="${value}"])`);
+    await page.waitForTimeout(300);
+  };
+  await answer('goal', 'presence');
+  await answer('existing', 'builder');
+  check('calculator asks about the existing site', await page.locator('[data-step="keep"]').isVisible());
+  await page.fill('input[name="site"]', 'kedai-abc.com.my');
+  await answer('keep', 'refresh');
+  await page.click('[data-calculator-back]');
+  check('calculator goes back', await page.locator('[data-step="keep"]').isVisible());
+  await page.click('[data-calculator-next]');
+  for (const [name, value] of [
+    ['editors', 'developer'],
+    ['roles', 'me'],
+    ['shop', 'none'],
+    ['hosting', 'managed'],
+    ['budget', '1'],
+    ['timing', 'month'],
+  ])
+    await answer(name, value);
+  check('calculator result shown', await page.locator('[data-calculator-result]').isVisible());
+  check(
+    'calculator offers the refresh',
+    (await page.locator('[data-r="offer-title"]').textContent()) === 'Website refresh',
+  );
+  check(
+    'calculator fills the enquiry form',
+    (await page.locator('[data-quote-form] input[name="answers"]').inputValue()).includes('Result: A static site') &&
+      (await page.locator('[data-quote-form] input[name="website"]').inputValue()) === 'kedai-abc.com.my',
+  );
+  check(
+    'calculator WhatsApp names the result',
+    decodeURIComponent((await page.locator('[data-r="whatsapp"] a').getAttribute('href')) ?? '').includes(
+      'A static site',
+    ),
+  );
+  check('calculator nudges', (await page.locator('[data-r="cta"]').textContent())?.trim() === 'Refresh my site');
+  await both(page, shots, 'calculator-result');
+  await page.click('[data-calculator-restart]');
+  check('calculator starts again', await page.locator('[data-step="goal"]').isVisible());
+
   // A problem page: the offer under the title.
   await page.goto(`${BASE}/emails-going-to-spam`, { waitUntil: 'networkidle' });
   check('problem offer', await page.locator('#i-can-do-this').isVisible());

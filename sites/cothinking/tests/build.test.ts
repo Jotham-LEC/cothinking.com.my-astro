@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { QUESTIONS, STACKS } from '../src/lib/stack.ts';
 
 const dist = path.resolve(__dirname, '../dist');
 const built = fs.existsSync(path.join(dist, 'index.html'));
@@ -58,5 +59,20 @@ describe.skipIf(!built)('the cothink.ing build', () => {
   it('writes the eleven old addresses as redirect pages', () => {
     expect(read('articles.html')).toContain('content="0;url=/wiki"');
     expect(read('wiki/what-is-geo.html')).toContain('url=/wiki/appearing-in-google-and-ai-search');
+  });
+  it('prints every question of the website calculator, what it can recommend, and the form for its answers', () => {
+    const html = read('website-calculator.html').replaceAll('&#39;', "'").replaceAll('&amp;', '&');
+    expect(html).toContain('<div class="shell" data-room>');
+    for (const q of QUESTIONS) {
+      expect(html).toContain(q.title);
+      for (const c of q.choices) expect(html).toContain(`name="${q.id}" value="${c.value}"`);
+    }
+    for (const s of Object.values(STACKS)) expect(html).toContain(s.name);
+    expect(html).toContain('id="what-i-build-with"');
+    expect(html).toContain('name="answers"');
+    expect(html).toContain('name="stack"');
+    expect(read('wiki/which-website-platform-should-my-business-use.md')).toContain(
+      '(https://cothink.ing/website-calculator)',
+    );
   });
 });

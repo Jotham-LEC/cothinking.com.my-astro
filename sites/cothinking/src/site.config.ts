@@ -53,6 +53,7 @@ export const site = {
       { title: 'Home', entry: 'pages/home' },
       { entry: 'pages/problem-statements' },
       { entry: 'pages/websites' },
+      { entry: 'pages/website-calculator' },
       { entry: 'pages/how-i-work' },
       { entry: 'pages/work' },
       { entry: 'pages/wiki' },
@@ -72,6 +73,7 @@ export const site = {
         children: [
           { title: 'Problems I fix', entry: 'pages/problem-statements' },
           { entry: 'pages/websites' },
+          { entry: 'pages/website-calculator' },
           { entry: 'pages/how-i-work' },
           { entry: 'pages/work' },
           { entry: 'pages/wiki' },

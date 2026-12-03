@@ -49,6 +49,7 @@ The same "corporate website" can cost RM3,000 or RM30,000. These are the usual r
 | A product catalogue or shop | Hundreds of products with specifications and filters take building, and the data has to be imported. |
 | Languages | English, Bahasa Malaysia and Chinese mean three versions of every page. |
 | Revisions | Two rounds per page is common, and every round after that is billed. |
+| The platform | A website builder, WordPress, Statamic and a custom app differ in build and running costs; [[Which website platform should my business use?]] compares them. |
 
 ## Costs a quote may leave out
 

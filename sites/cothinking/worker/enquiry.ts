@@ -14,12 +14,25 @@ export type Enquiry = {
   message: string;
   about: string;
   page: string;
+  /** From the website calculator (/website-calculator): its answers as lines, and the stack it recommended. */
+  answers: string;
+  stack: string;
   utm: Record<string, string>;
 };
 
 export type Outcome = { ok: true; enquiry: Enquiry } | { ok: false; error: string; spam?: boolean };
 
-const LIMITS = { name: 100, email: 200, whatsapp: 30, website: 200, message: 3000, about: 120, page: 200 };
+const LIMITS = {
+  name: 100,
+  email: 200,
+  whatsapp: 30,
+  website: 200,
+  message: 3000,
+  about: 120,
+  page: 200,
+  answers: 1500,
+  stack: 80,
+};
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Submitted sooner than this after the form loaded (its script sets `started`): a bot. */
@@ -52,6 +65,10 @@ export function parseEnquiry(form: FormData, now = Date.now()): Outcome {
   const message = String(form.get('message') ?? '')
     .trim()
     .slice(0, LIMITS.message);
+  const answers = String(form.get('answers') ?? '')
+    .replace(/\r\n?/g, '\n')
+    .trim()
+    .slice(0, LIMITS.answers);
   const enquiry: Enquiry = {
     name: line(form.get('name'), LIMITS.name),
     email: line(form.get('email'), LIMITS.email),
@@ -60,6 +77,8 @@ export function parseEnquiry(form: FormData, now = Date.now()): Outcome {
     message,
     about: line(form.get('about'), LIMITS.about),
     page: line(form.get('page'), LIMITS.page),
+    answers,
+    stack: line(form.get('stack'), LIMITS.stack),
     utm: Object.fromEntries(UTM_KEYS.map((k) => [k, line(form.get(k), 100)]).filter(([, v]) => v)),
   };
 
@@ -89,16 +108,20 @@ export function composeEmail(e: Enquiry, site = 'https://cothink.ing') {
     ['WhatsApp', e.whatsapp ? `${e.whatsapp} (https://wa.me/${toWaNumber(e.whatsapp)})` : ''],
     ['Website', e.website],
     ['About', e.about],
+    ['Stack', e.stack],
     ['Sent from', e.page ? `${site}${e.page}` : ''],
     ...Object.entries(e.utm).map(([k, v]): [string, string] => [k, v]),
   ];
-  const text = [...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '', e.message || '(No message.)'].join(
-    '\n',
-  );
+  const text = [
+    ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
+    ...(e.answers ? ['', 'Website calculator:', e.answers] : []),
+    '',
+    e.message || '(No message.)',
+  ].join('\n');
   return {
     from: 'cothink.ing enquiries <enquiries@cothink.ing>',
     to: [contact.email],
-    subject: `Enquiry from ${e.name}${host ? ` (${host})` : ''}`,
+    subject: `Enquiry from ${e.name}${host ? ` (${host})` : ''}${e.stack ? ` · ${e.stack}` : ''}`,
     text,
     ...(e.email ? { reply_to: e.email } : {}),
   };

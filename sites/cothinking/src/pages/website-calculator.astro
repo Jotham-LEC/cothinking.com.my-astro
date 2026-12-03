@@ -1,0 +1,330 @@
+---
+// /website-calculator, a room: the website platform calculator, a lead funnel. Every question is in the HTML (a
+// readable questionnaire without JavaScript, and text for search engines); scripts/calculator.ts turns the
+// fieldsets into steps, scores them with lib/stack.ts and fills in the result, then the enquiry form below carries
+// the answers. Under it, what the calculator can recommend and the tools I build with, in plain words.
+import { getEntry } from 'astro:content';
+import { urlOf } from '@garden/lib/load.ts';
+import Layout from '@garden/layouts/Layout.astro';
+import Button from '@garden/components/Button.astro';
+import Prose from '@garden/components/Prose.astro';
+import SectionHeading from '@garden/components/SectionHeading.astro';
+import { price } from '@site/lib/contact.ts';
+import { QUESTIONS, STACKS, TOOLS, toolNames, type Tool } from '@site/lib/stack.ts';
+import { prices } from '@site/site.config.ts';
+import Enquiry from '@site/components/Enquiry.astro';
+import Related from '@site/components/Related.astro';
+import Whatsapp from '@site/components/Whatsapp.astro';
+const entry = (await getEntry('pages', 'website-calculator'))!;
+const path = urlOf(entry);
+
+/** The tools I build with, grouped, each group with when I use it and where to see it. */
+const groups: { title: string; tools: Tool[]; text: string; links: { href: string; text: string }[] }[] = [
+  {
+    title: 'Statamic and Laravel',
+    tools: ['statamic', 'laravel', 'blade', 'inertia'],
+    text: 'What I build most client sites on: BLaST (Blade, Laravel, Statamic and Tailwind), so staff edit pages, products and articles in a control panel. When the site is really an app, with logins and bookings, Laravel with Inertia.',
+    links: [
+      { href: '/wiki/blast-stack', text: 'Why I build on BLaST' },
+      { href: '/work/ultimate-circle', text: 'Ultimate Circle: a catalogue of about 400 products' },
+    ],
+  },
+  {
+    title: 'JavaScript frameworks',
+    tools: ['vue', 'nuxt', 'react', 'next'],
+    text: 'When your site already runs on one of them, or a part of the site has to behave like an app. Vue with Nuxt, or React with Next.js, never mixed.',
+    links: [],
+  },
+  {
+    title: 'Static sites',
+    tools: ['astro', 'pagescms'],
+    text: 'Fast pages built ahead of time and hosted almost free; Pages CMS edits their text from a browser. This website is built with Astro, and so is the website refresh.',
+    links: [],
+  },
+  {
+    title: 'Newsletters',
+    tools: ['substack'],
+    text: 'When writing is the business: Substack on your own domain, with a small Astro home page that leads readers to it.',
+    links: [],
+  },
+];
+
+const BUDGET = ['', '$', '$$', '$$$', '$$$$'];
+const choiceClass =
+  'rounded-site border-rule bg-bg hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-accent flex cursor-pointer gap-3 border p-4 font-sans has-[:focus-visible]:outline-2';
+---
+
+<Layout entry={entry} path={path} room>
+  <div class="font-prose mx-auto max-w-4xl">
+    <header>
+      <p class="text-accent font-sans text-sm font-semibold tracking-wide uppercase">Website calculator</p>
+      <h1 class="text-heading font-heading mt-2 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
+        Which website platform does your business need?
+      </h1>
+      <Prose class="mt-6">
+        <p>
+          Wix, WordPress, a custom build? Answer eight or nine short questions about your business and I’ll show you the
+          platform that fits, what I would build on it, and roughly what it costs. It takes about a minute, and you
+          don’t need to give your email to see the answer.
+        </p>
+      </Prose>
+    </header>
+
+    <form class="not-prose mt-10" data-calculator novalidate aria-labelledby="calculator-title">
+      <h2 id="calculator-title" class="sr-only">
+        The questions
+      </h2>
+      <div class="mb-6" data-calculator-progress hidden>
+        <p class="text-muted font-sans text-sm" aria-live="polite" data-calculator-count></p>
+        <div class="bg-rule mt-2 h-1.5 overflow-hidden rounded-full">
+          <div class="bg-accent h-full w-0 transition-[width] duration-300" data-calculator-bar></div>
+        </div>
+      </div>
+      <div class="grid gap-10">
+        {QUESTIONS.map((q, i) => (
+          <fieldset class="scroll-mt-24" data-step={q.id}>
+            <legend class="text-heading font-heading text-xl font-extrabold text-balance sm:text-2xl">
+              <span class="text-muted mr-2 font-sans text-sm font-semibold" data-step-number>
+                {i + 1}.
+              </span>
+              {q.title}
+            </legend>
+            {q.help && <p class="text-muted mt-2 font-sans text-sm">{q.help}</p>}
+            {q.id === 'keep' && (
+              <label class="text-heading mt-4 block max-w-md font-sans text-sm font-semibold">
+                Its address <span class="text-subtle font-normal">optional</span>
+                <input
+                  class="rounded-site border-rule-strong bg-bg text-fg placeholder:text-subtle focus:border-accent mt-1 block w-full border px-3 py-2 text-base font-normal focus:outline-none"
+                  type="text"
+                  name="site"
+                  maxlength="200"
+                  inputmode="url"
+                  placeholder="example.com.my"
+                />
+              </label>
+            )}
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+              {q.choices.map((c) => (
+                <label class={choiceClass}>
+                  <input type="radio" name={q.id} value={c.value} class="accent-accent mt-1 shrink-0" />
+                  <span>
+                    <span class="text-heading block font-semibold">{c.label}</span>
+                    {c.hint && <span class="text-muted mt-0.5 block text-sm">{c.hint}</span>}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+      <div class="mt-8 flex flex-wrap items-center gap-3" data-calculator-nav hidden>
+        <Button type="button" secondary data-calculator-back>
+          Back
+        </Button>
+        <Button type="button" data-calculator-next>
+          Next
+        </Button>
+      </div>
+      <noscript>
+        <p class="rounded-site border-rule bg-bg-elev mt-8 border p-4 font-sans text-sm">
+          The calculator needs JavaScript to score your answers. The questions above are what it asks: send me your
+          answers in the form below, or on WhatsApp, and I’ll reply with what I would recommend.
+        </p>
+      </noscript>
+    </form>
+
+    <section
+      id="result"
+      class="rounded-site border-accent bg-bg-elev mt-12 scroll-mt-24 border-2 p-6 sm:p-10"
+      aria-labelledby="result-title"
+      aria-live="polite"
+      data-calculator-result
+      hidden
+    >
+      <p class="text-accent font-sans text-sm font-semibold tracking-wide uppercase">Your result</p>
+      <h2
+        id="result-title"
+        class="text-heading font-heading mt-2 text-2xl font-extrabold sm:text-3xl"
+        data-r="name"
+      ></h2>
+      <p class="text-muted mt-2 font-sans text-sm" data-r="tools"></p>
+      <p class="mt-4" data-r="summary"></p>
+      <div data-r="why-block">
+        <h3 class="text-heading mt-6 font-sans text-sm font-semibold">Why this fits</h3>
+        <ul class="mt-2 list-disc pl-5" data-r="why"></ul>
+      </div>
+      <p class="rounded-site bg-accent-soft mt-6 p-4 font-sans text-sm" data-r="stretch" hidden>
+        Your budget is below what this usually costs. It can still work, with a smaller first version or a phased build;
+        I’ll say what fits in the quote.
+      </p>
+      <div class="border-rule mt-8 border-t pt-6">
+        <h3 class="text-heading font-sans text-sm font-semibold">What I would do</h3>
+        <p class="text-heading font-heading mt-2 text-xl font-extrabold" data-r="offer-title"></p>
+        <p class="text-heading mt-1 font-sans font-semibold" data-r="offer-price"></p>
+        <p class="mt-2" data-r="offer-text"></p>
+      </div>
+      <p class="text-muted mt-6 font-sans text-sm">
+        Also worth a look: <span class="text-heading font-semibold" data-r="runner"></span>.
+      </p>
+      <p class="mt-8 flex flex-wrap gap-3">
+        <Button href="#get-in-touch" data-r="cta">
+          Get a fixed quote for this
+        </Button>
+        <span data-r="whatsapp">
+          <Whatsapp>Ask on WhatsApp</Whatsapp>
+        </span>
+        <Button type="button" secondary data-calculator-restart>
+          Start again
+        </Button>
+      </p>
+    </section>
+
+    <Enquiry
+      path={path}
+      title="Get a fixed quote"
+      intro="Send me your details and I’ll reply with a fixed price for the platform the calculator chose, or tell you if something else would serve you better. Your answers come with the form."
+      about="Website calculator"
+    />
+
+    <section class="mt-20" aria-labelledby="what-i-build-with">
+      <SectionHeading id="what-i-build-with" title="What I build with" />
+      <Prose class="mt-4">
+        <p>
+          I work in the Laravel and Astro ecosystems, and most small businesses end up on the first group. The
+          calculator also names WordPress, Wix and Squarespace when they fit, as they do for many businesses, but I
+          don’t take those on, and I don’t build online shops. When one of them comes up, the result says so, and what I
+          would rebuild your site as.
+        </p>
+      </Prose>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2">
+        {groups.map((g) => (
+          <article class="rounded-site border-rule bg-bg-elev border p-6">
+            <h3 class="text-heading font-heading text-lg font-extrabold">{g.title}</h3>
+            <p class="mt-2 flex flex-wrap gap-2 font-sans text-xs">
+              {g.tools.map((t) => (
+                <span class="border-rule-strong rounded-full border px-2 py-0.5">{TOOLS[t]}</span>
+              ))}
+            </p>
+            <p class="mt-3">{g.text}</p>
+            {g.links.length > 0 && (
+              <ul class="mt-3 font-sans text-sm">
+                {g.links.map((l) => (
+                  <li>
+                    <a class="text-accent underline underline-offset-2" href={l.href}>
+                      {l.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="mt-20" aria-labelledby="how-it-decides">
+      <SectionHeading id="how-it-decides" title="How the calculator decides" />
+      <Prose class="mt-4">
+        <p>
+          Each answer adds points to the platforms it suits, and a few rule platforms out: a checkout rules out a static
+          site, and running on your own servers rules out hosted builders. The platform with the most points wins; when
+          two tie, I put the one I would recommend first. These are the seven it can recommend.
+        </p>
+      </Prose>
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full min-w-xl border-collapse text-left text-sm">
+          <thead class="font-sans">
+            <tr class="border-rule-strong border-b">
+              <th class="py-2 pr-4">Platform</th>
+              <th class="py-2 pr-4">Tools that go together</th>
+              <th class="py-2 pr-4">Fits when</th>
+              <th class="py-2">Budget from</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.values(STACKS).map((s) => (
+              <tr class="border-rule border-b align-top">
+                <th class="text-heading py-3 pr-4 font-semibold">{s.name}</th>
+                <td class="py-3 pr-4 font-sans">
+                  {toolNames(s).map((t, i) => (
+                    <>
+                      {i > 0 && <br />}
+                      {t}
+                    </>
+                  ))}
+                </td>
+                <td class="py-3 pr-4">{s.fitsWhen}</td>
+                <td class="py-3 font-sans">{BUDGET[s.minBudget]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mt-20 max-w-3xl" aria-labelledby="questions">
+      <SectionHeading id="questions" title="Questions" />
+      <div class="mt-6 grid gap-6">
+        <div>
+          <h3 class="text-heading font-heading text-lg font-extrabold">Is the result a quote?</h3>
+          <p class="mt-2">
+            No. It is where I would start looking. Send the form and I reply within 3 business days with a fixed price,
+            before any work starts.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-heading font-heading text-lg font-extrabold">What does a website cost with you?</h3>
+          <p class="mt-2">
+            A website refresh of an existing site starts at RM750 with a year of hosting. The Starter Website is RM
+            {price(prices.starter)} and the Complete Website RM{price(prices.complete)} at the launch price. Apps and
+            larger shops are quoted in a written proposal. See{' '}
+            <a class="text-accent underline" href="/websites">
+              the website packages
+            </a>{' '}
+            and{' '}
+            <a class="text-accent underline" href="/wiki/how-much-does-a-website-cost-in-malaysia">
+              what websites cost in Malaysia
+            </a>
+            .
+          </p>
+        </div>
+        <div>
+          <h3 class="text-heading font-heading text-lg font-extrabold">
+            Do you work on WordPress, Wix or Squarespace sites?
+          </h3>
+          <p class="mt-2">
+            No, and I don’t build online shops. WordPress does almost anything with enough plugins, and each plugin is
+            one more yearly licence and one more thing to update. I rebuild WordPress sites on Statamic, which gives
+            staff the same kind of control panel with less to maintain, and builder sites in Astro. The full case is in{' '}
+            <a class="text-accent underline" href="/wiki/blast-stack">
+              why I build on BLaST
+            </a>
+            .
+          </p>
+        </div>
+        <div>
+          <h3 class="text-heading font-heading text-lg font-extrabold">Can I mix tools?</h3>
+          <p class="mt-2">
+            Only ones that work together. Bricks Builder runs only on WordPress; Statamic and Blade run on Laravel;
+            Inertia joins Laravel to Vue or React; Pages CMS edits sites built from files, such as Astro. Wix,
+            Squarespace and Substack are each a whole platform, so they sit beside your website rather than inside it.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-heading font-heading text-lg font-extrabold">Can I keep my domain and my current site?</h3>
+          <p class="mt-2">
+            Yes. The domain stays in your name. If the site works but looks dated, a refresh keeps its content and gives
+            it a new design. If it runs on Laravel or Astro, I can work on the site you have; anything else, I rebuild.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <Related keys={entry.data.related_wiki} id="related-wiki" title="Read more on the Wiki" />
+  </div>
+</Layout>
+
+<script>
+  import { initCalculator } from '@site/scripts/calculator.ts';
+  initCalculator();
+</script>

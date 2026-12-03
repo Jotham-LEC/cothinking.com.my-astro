@@ -32,10 +32,10 @@ sites/<site>/          one Astro root each: jothamlim, cothinking
   public/              what is served as is: PDFs and their previews, the SVG diagram pairs, favicons, logos, _headers, and jothamlim's /media/profile-400.jpg (a stable URL for the JSON-LD and the home page)
   src/pages/           the site's own routes: one file per view, [slug].astro for the plain pages (the shared ones are injected)
   src/components/      the site's own views; src/styles/site.css imports the garden's and adds its @source folders
-  src/lib/             the site's own helpers on Astro entries (jothamlim: listing.ts, the archives' order; cothinking: problems and work in order, related (reference fields), contact (the email and phone, written once))
+  src/lib/             the site's own helpers on Astro entries (jothamlim: listing.ts, the archives' order; cothinking: problems and work in order, related (reference fields), contact (the email and phone, written once), stack (the website calculator's questions, stacks and scoring))
   tests/               build.test.ts (reads dist/), smoke.mjs (Playwright against the preview); cothinking: enquiry.test.ts
   worker/              cothinking only: the Worker's script (index.ts) for /api/*, and enquiry.ts, the form's back end (see Deploy)
-scripts/               snapshot.mjs and diff-snapshot.mjs: compare two builds page by page
+scripts/               snapshot.mjs and diff-snapshot.mjs: compare two builds page by page; note.mjs: `npm run note "Text"`
 ```
 
 ## How a page is built
@@ -236,6 +236,7 @@ npm run dev           # both sites' astro dev in the background: jothamlim :4321
 npm run preview       # both sites' last build: jothamlim :4331, cothinking :4332
 npm run stop          # stops every dev and preview server
 npm run format        # prettier
+npm run note "Text"   # a new jothamlim note, named for the local minute; prints its path
 npm run <dev|build|preview|check|smoke> -w sites/<site>   # one site
 ```
 

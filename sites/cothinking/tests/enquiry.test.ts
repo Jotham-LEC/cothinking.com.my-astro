@@ -68,6 +68,21 @@ describe('composeEmail', () => {
     expect(email.text).toContain('utm_campaign: 2026-12-website-refresh');
     expect(email.text.endsWith('\n\nHi')).toBe(true);
   });
+
+  it('carries the website calculator’s answers and stack, the answers cut to their limit', () => {
+    const answers = 'What should the website do for your business? Bring in enquiries\r\nResult: BLaST';
+    const outcome = parseEnquiry(form({ ...valid, answers, stack: 'BLaST: Statamic on Laravel, with Blade' }), NOW);
+    if (!outcome.ok) throw new Error('expected a valid enquiry');
+    const email = composeEmail(outcome.enquiry);
+    expect(email.subject).toBe('Enquiry from Aisyah (kedai.my) · BLaST: Statamic on Laravel, with Blade');
+    expect(email.text).toContain('Stack: BLaST: Statamic on Laravel, with Blade');
+    expect(email.text).toContain(
+      '\n\nWebsite calculator:\nWhat should the website do for your business? Bring in enquiries\nResult: BLaST\n\nHi',
+    );
+    const long = parseEnquiry(form({ ...valid, answers: 'x'.repeat(5000), stack: 'y'.repeat(500) }), NOW);
+    expect(long.ok && long.enquiry.answers.length).toBe(1500);
+    expect(long.ok && long.enquiry.stack.length).toBe(80);
+  });
 });
 
 describe('composeConfirmation', () => {
