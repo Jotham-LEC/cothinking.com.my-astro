@@ -16,6 +16,7 @@
     "check": "npm run check --workspaces --if-present",
     "test": "vitest run",
     "format": "prettier --write .",
+    "note": "node scripts/note.mjs",
     "dev": "npm run dev -w sites/jothamlim -- --background --port 4321 && npm run dev -w sites/cothinking -- --background --port 4322",
     "preview": "npm run preview -w sites/jothamlim -- --background --port 4331 && npm run preview -w sites/cothinking -- --background --port 4332",
     "stop": "for s in jothamlim cothinking; do (cd sites/$s && astro dev stop; astro preview stop); done"
