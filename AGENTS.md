@@ -1,11 +1,13 @@
 # jothamlim.com and cothink.ing (Astro)
 
-Two static Astro 7 sites in one npm workspace: the owner's digital gardens,
+Two Astro 7 sites in one npm workspace: the owner's digital gardens,
 Markdown content collections with a garden layer on top (Explorer, `[[wiki
 links]]`, backlinks, graph, ⌘K search, feeds, sitemap, JSON-LD, share cards).
-No CMS, no server: content is Markdown edited by hand, reviewed with `astro
-preview`, served by two Cloudflare Workers of static assets (cothink.ing's
-also runs one script, for `/api/*`: its enquiry form). Everything else
+No CMS: content is Markdown edited by hand, reviewed with `astro preview`,
+served by two Cloudflare Workers. Every page is prerendered and served as a
+static asset; the only server code is cothink.ing's enquiry form, an Astro
+Action (`src/actions`) and `/enquiry`, the one page rendered on request,
+through `@astrojs/cloudflare` (jothamlim.com has no adapter). Everything else
 is what Astro ships; the custom parts are listed under "What is custom".
 
 ## Map
@@ -13,7 +15,7 @@ is what Astro ships; the custom parts are listed under "What is custom".
 ```
 package.json           workspaces: packages/garden, sites/*; root scripts run both sites
 packages/garden/       @cothinking/garden: the shared code and its runtime dependencies (no site's name in it)
-  config.mjs           gardenConfig({ root, site, otherSite }): the Astro config both sites use
+  config.mjs           gardenConfig({ root, site, otherSite, adapter?, env? }): the Astro config both sites use
   content.ts           the schema pieces: base(image), dated, loader (content.config.ts imports it as @garden/content.ts)
   lib/                 the garden layer, plain TypeScript (tests cover it): see "How a page is built"
   lib/markdown/        the remark/rehype plugins and the Shiki transformer
@@ -32,10 +34,10 @@ sites/<site>/          one Astro root each: jothamlim, cothinking
   public/              what is served as is: PDFs and their previews, the SVG diagram pairs, favicons, logos, _headers, and jothamlim's /media/profile-400.jpg (a stable URL for the JSON-LD and the home page)
   src/pages/           the site's own routes: one file per view, [slug].astro for the plain pages (the shared ones are injected)
   src/components/      the site's own views; src/styles/site.css imports the garden's and adds its @source folders
-  src/lib/             the site's own helpers on Astro entries (jothamlim: listing.ts, the archives' order; cothinking: problems and work in order, related (reference fields), contact (the email and phone, written once), stack (the website calculator's questions, stacks and scoring))
-  tests/               build.test.ts (reads dist/), smoke.mjs (Playwright against the preview); cothinking: enquiry.test.ts
-  worker/              cothinking only: the Worker's script (index.ts) for /api/*, and enquiry.ts, the form's back end (see Deploy)
-scripts/               snapshot.mjs and diff-snapshot.mjs: compare two builds page by page; note.mjs: `npm run note "Text"`
+  src/lib/             the site's own helpers on Astro entries (jothamlim: listing.ts, the archives' order; cothinking: problems and work in order, related (reference fields), contact (the email and phone, written once), stack (the website calculator's questions, stacks and scoring), enquiry (the enquiry form's schema, emails and checks))
+  src/actions/         cothinking only: the Astro Actions (index.ts: `enquiry`, the form's back end; see Deploy)
+  tests/               build.test.ts (reads the build: dist/, or dist/client with an adapter), smoke.mjs (Playwright against the preview); cothinking: enquiry.test.ts
+scripts/               snapshot.mjs and diff-snapshot.mjs: compare two builds page by page; dist.mjs: where a build's pages are; note.mjs: `npm run note "Text"`
 ```
 
 ## How a page is built
@@ -138,6 +140,7 @@ from `lib/seo.ts`.
 | scroll spy | `outline.ts` | Outline |
 | hover previews, zoom, heading links, code copy, tabs | `popovers.ts`, `zoom.ts`, `heading-links.ts`, `code-copy.ts`, `tabs.ts` | Prose |
 | Copy as Markdown | `copy-markdown.ts` | PageHeader |
+| the enquiry form (cothinking): the action in place, field errors, UTM tags, Turnstile late | `quote-form.ts`, `turnstile.ts` | QuoteForm |
 | the local graph (d3-force) | `graph.ts` | Rail, so d3 ships only on rail pages |
 
 Styles: `tokens.css` is the only file with a colour (`light-dark()` values;
@@ -214,6 +217,18 @@ integration), so a site's `src/pages/` holds only its own views. Each reads
   `graph.ts` `Pointer`, `outline.ts` `Outline`), or over the element
   (`explorer.ts`). Talk to another
   component through the platform (`showModal()`, `hidePopover()`).
+- **A form** (cothinking): an Astro Action in `src/actions/index.ts`
+  (`accept: 'form'`), its zod schema with the field names, limits,
+  messages and types in `src/lib/<form>.ts` (pure: tests import it; the
+  component and its script take `LIMITS` and `type Field` from it, the
+  script only types, so zod stays on the server). The script calls
+  `actions.<name>(formData)` and puts `isInputError(error)`'s `fields`
+  under their fields; without JavaScript the form posts to a page with
+  `export const prerender = false` that calls `Astro.callAction` and draws
+  the form again with its values and errors (`/enquiry`), listed in
+  `wrangler.jsonc` `run_worker_first`. Secrets go in `astro.config.mjs`
+  `env.schema` (read from `astro:env/server`), then `wrangler secret put`
+  and `.dev.vars`.
 - **A site**: `sites/<name>/` with `astro.config.mjs`, `tsconfig.json`,
   `wrangler.jsonc`, `package.json`, `src/site.config.ts`,
   `src/content.config.ts`, `src/styles/site.css`, `src/pages/`, and a
@@ -233,7 +248,7 @@ npm test              # vitest: the markdown pipeline, the lib, both sites' cont
 npm run build         # both sites, each into sites/<site>/dist
 npm run build:force   # the same, with Astro's content cache cleared: after changing a Markdown plugin (see Verify)
 npm run dev           # both sites' astro dev in the background: jothamlim :4321, cothinking :4322
-npm run preview       # both sites' last build: jothamlim :4331, cothinking :4332
+npm run preview       # both sites' last build: jothamlim :4331, cothinking :4332 (in workerd, the form and /enquiry with it)
 npm run stop          # stops every dev and preview server
 npm run format        # prettier
 npm run note "Text"   # a new jothamlim note, named for the local minute; prints its path
@@ -261,27 +276,44 @@ when that page is next saved (or on restart), as its render is cached too.
 
 ## Deploy
 
-Each site is a Worker of static assets (`wrangler.jsonc`: `dist/`,
-`not_found_handling: "404-page"`, `html_handling: "drop-trailing-slash"`),
-a Custom Domain at jothamlim.com and cothink.ing, both in the owner's
-account (`account_id`). cothink.ing's Worker also has a script,
-`worker/index.ts`, which `run_worker_first: ["/api/*"]` runs for `/api/*`
-only (every other request stays a free static asset): `POST /api/enquiry`
-takes the enquiry form (`components/QuoteForm.astro`, on `<Enquiry>` and
-`/contact`), checks it (`worker/enquiry.ts`: a honeypot, the fill time, the
-fields) and emails it to the owner through Resend, from
-`enquiries@cothink.ing` with the visitor as Reply-To, then a
-confirmation to the visitor if they gave an email (fixed words, sent in
-`ctx.waitUntil` after the answer, so the form can't relay a message to a
-stranger), and answers `/thanks` (or JSON, for the form's script). Its key is the Worker secret
-`RESEND_API_KEY` (`wrangler secret put`; deploys keep it; `wrangler dev`
-reads `.dev.vars`, which git ignores); `astro preview` has no Worker, so
-the form is tested by `tests/enquiry.test.ts`. **Every push to `main` deploys both**
+Each site is a Worker (`wrangler.jsonc`: `not_found_handling: "404-page"`,
+`html_handling: "drop-trailing-slash"`), a Custom Domain at jothamlim.com
+and cothink.ing, both in the owner's account (`account_id`). jothamlim.com's
+is static assets only (`dist/`). cothink.ing's is built by
+`@astrojs/cloudflare` (`astro.config.mjs`: `prerenderEnvironment: 'node'`,
+`imageService: 'compile'`; `config.mjs` turns sessions off, so no KV): the
+pages in `dist/client` are assets, served first and free, and the script in
+`dist/server` (`main: "@astrojs/cloudflare/entrypoints/server"`; the build
+writes the full config to `dist/server/wrangler.json`) runs only for
+`run_worker_first: ["/enquiry", "/_actions/*"]` (listed because a form the
+browser posts itself, a navigation, is otherwise answered by the assets with
+a 405). The adapter writes the `redirects` as 301s in `_redirects`. The
+enquiry form (`components/QuoteForm.astro`, on `<Enquiry>` and `/contact`)
+calls the `enquiry` action (`src/actions/index.ts`, its rules in
+`src/lib/enquiry.ts`): Astro checks the fields against the schema (errors by
+field) and the origin; the handler drops spam silently (a honeypot, the fill
+time), checks Turnstile's token (`siteverify`; the widget renders when the
+visitor first moves into the form, `scripts/turnstile.ts`), and emails the
+enquiry to the owner through Resend, from `enquiries@cothink.ing` with the
+visitor as Reply-To, then a confirmation to the visitor (fixed words, sent
+in `locals.cfContext.waitUntil` after the answer, so the form can't relay a
+message to a stranger); the script then goes to `/thanks`. Without
+JavaScript the form posts to `/enquiry`, which calls the action with
+`Astro.callAction` and redirects to `/thanks` or draws the contact page
+again with the form refilled (Turnstile needs JavaScript, so there the
+visitor is pointed to email and WhatsApp). Secrets: the Worker secrets
+`RESEND_API_KEY` and `TURNSTILE_SECRET_KEY` (`wrangler secret put`; deploys
+keep them; `astro dev` and `astro preview` read `.dev.vars`, which git
+ignores: the Turnstile test secret `1x0000000000000000000000000000000AA`
+passes), typed by `astro:env`; the public `TURNSTILE_SITE_KEY` is written
+in at build, from the repository variable of that name in CI and
+Cloudflare's test key anywhere else. **Every push to `main` deploys both**
 (`.github/workflows/deploy.yml`: check, a forced build, the garden's tests
-(after the build, so the test that every entry has its page in `dist/` runs),
-the site's build tests, then `wrangler deploy`, with the repository secret
-`CLOUDFLARE_API_TOKEN`, a token scoped to Workers Scripts and the two zones;
-pull requests only build). CI is the only way to deploy: there is no
+(after the build, so the test that every entry has its page in the build
+runs), the site's build tests, then `wrangler deploy`, with the repository
+secret `CLOUDFLARE_API_TOKEN`, a token scoped to Workers Scripts and the two
+zones, and for cothink.ing the variable `TURNSTILE_SITE_KEY`, without which
+a deploy stops; pull requests only build). CI is the only way to deploy: there is no
 manual deploy script; to ship, merge to `main`. `public/_headers` caches `/_astro/*` a year (pages are revalidated) and
 sets the security headers on every response (HSTS without subdomains,
 `nosniff`, a referrer policy, `SAMEORIGIN` framing, a same-origin opener
@@ -309,8 +341,10 @@ policy, a permissions policy, and a CSP that leaves scripts alone:
 Custom: `lib/*` (the garden layer), the Markdown plugins, the scripts, the
 satori share cards, the smoke tests, the snapshot scripts. Native: content
 collections, `render()`, `getStaticPaths`/`paginate`, endpoints, `redirects`
-(meta-refresh pages, status 200, by the owner's choice), the fonts API,
-`<Image>`, Shiki, `@astrojs/sitemap`, `@astrojs/rss`, Pagefind
+(jothamlim.com: meta-refresh pages, status 200, by the owner's choice;
+cothink.ing: 301s in `_redirects`, the adapter's, accepted by the owner on
+2026-12-03), Astro Actions, `astro:env`, the fonts API, `<Image>`, Shiki,
+`@astrojs/sitemap`, `@astrojs/rss`, `@astrojs/cloudflare`, Pagefind
 (`astro-pagefind`), Tailwind through Vite, popovers and dialogs.
 
 Deviations from the old Laravel sites: `/notes/2` instead of `?page=2`;

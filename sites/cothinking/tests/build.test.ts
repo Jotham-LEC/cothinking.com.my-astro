@@ -1,11 +1,12 @@
-// cothink.ing's built site (sites/cothinking/dist/, from `npm run build -w sites/cothinking`):
+// cothink.ing's built site (sites/cothinking/dist/client/, the static half of the adapter's build, from `npm run build -w sites/cothinking`):
 // what only shows once Astro has put the pages together. Skipped, loudly, when there is no build.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { builtDir } from '../../../scripts/dist.mjs';
 import { QUESTIONS, STACKS } from '../src/lib/stack.ts';
 
-const dist = path.resolve(__dirname, '../dist');
+const dist = builtDir(path.resolve(__dirname, '..'));
 const built = fs.existsSync(path.join(dist, 'index.html'));
 if (!built)
   console.warn(
@@ -35,10 +36,7 @@ describe.skipIf(!built)('the cothink.ing build', () => {
     expect(fs.existsSync(path.join(dist, photo))).toBe(true);
   });
   it('writes each wiki page as Markdown, with its links as full addresses, and llms.txt links the copies', () => {
-    // The pages, not the old addresses' redirect pages.
-    const pages = fs
-      .readdirSync(path.join(dist, 'wiki'))
-      .filter((f) => f.endsWith('.html') && !read(`wiki/${f}`).includes('http-equiv="refresh"'));
+    const pages = fs.readdirSync(path.join(dist, 'wiki')).filter((f) => f.endsWith('.html'));
     expect(pages.length).toBeGreaterThan(20);
     for (const page of pages) expect(fs.existsSync(path.join(dist, 'wiki', page.replace(/\.html$/, '.md')))).toBe(true);
     const md = read('wiki/what-is-dmarc.md');
@@ -56,9 +54,29 @@ describe.skipIf(!built)('the cothink.ing build', () => {
       'href="https://github.com/Jotham-LEC/cothinking-astro/edit/main/sites/cothinking/src/content/wiki/what-is-dmarc.md"',
     );
   });
-  it('writes the eleven old addresses as redirect pages', () => {
-    expect(read('articles.html')).toContain('content="0;url=/wiki"');
-    expect(read('wiki/what-is-geo.html')).toContain('url=/wiki/appearing-in-google-and-ai-search');
+  it('writes the eleven old addresses as 301s in _redirects (the adapter’s, not meta-refresh pages)', () => {
+    const lines = read('_redirects')
+      .trim()
+      .split('\n')
+      .map((l) => l.trim().split(/\s+/));
+    expect(lines).toHaveLength(11);
+    expect(lines).toContainEqual(['/articles', '/wiki', '301']);
+    expect(lines).toContainEqual(['/wiki/what-is-geo', '/wiki/appearing-in-google-and-ai-search', '301']);
+    expect(fs.existsSync(path.join(dist, 'articles.html'))).toBe(false);
+  });
+  it('keeps /contact a static page, and /enquiry (the form without JavaScript) in the Worker only', () => {
+    const contact = read('contact.html');
+    expect(contact).toContain('action="/enquiry#get-in-touch"');
+    // Turnstile's container, with the test key outside CI; its script loads only when the form is used.
+    expect(contact).toMatch(/<div data-turnstile data-sitekey="[^"]+"><\/div>/);
+    expect(contact).not.toContain('challenges.cloudflare.com');
+    expect(contact).toMatch(/aria-describedby="quote-email-error"/);
+    expect(fs.existsSync(path.join(dist, 'enquiry.html'))).toBe(false);
+    const worker = JSON.parse(fs.readFileSync(path.resolve(dist, '../server/wrangler.json'), 'utf8'));
+    expect(worker.assets).toMatchObject({ directory: '../client', not_found_handling: '404-page' });
+    expect(worker.routes).toEqual([{ pattern: 'cothink.ing', custom_domain: true }]);
+    // Sessions are off: no KV namespace for Cloudflare to provision.
+    expect(worker.kv_namespaces ?? []).toEqual([]);
   });
   it('prints every question of the website calculator, what it can recommend, and the form for its answers', () => {
     const html = read('website-calculator.html').replaceAll('&#39;', "'").replaceAll('&amp;', '&');

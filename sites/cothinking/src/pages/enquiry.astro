@@ -1,0 +1,32 @@
+---
+// /enquiry: where the enquiry form lands without JavaScript (with it, the form calls the action in place). The
+// one page rendered on request, in the Worker: it calls the `enquiry` Astro Action with what was posted and
+// goes to /thanks, or draws the contact page again with the form refilled and what is wrong (400), or why it
+// didn't send (403: Turnstile, which needs JavaScript; 500/502: Resend). Not a page to visit: a GET goes to
+// /contact. Its canonical address is /contact (the head is the contact page's).
+import { actions, isInputError } from 'astro:actions';
+import ContactPage from '@site/components/ContactPage.astro';
+import type { FieldErrors, FieldValues } from '@site/lib/enquiry.ts';
+export const prerender = false;
+
+if (Astro.request.method !== 'POST') return Astro.redirect('/contact', 303);
+
+const form = await Astro.request.formData();
+const result = await Astro.callAction(actions.enquiry, form);
+if (!result.error) return Astro.redirect('/thanks', 303);
+
+// What was typed, to put back (text only; the honeypot, the time and Turnstile's token are not kept).
+const values: FieldValues = Object.fromEntries(
+  [...form].filter(
+    (entry): entry is [string, string] =>
+      typeof entry[1] === 'string' && !['fax', 'started', 'cf-turnstile-response'].includes(entry[0]),
+  ),
+);
+let errors: FieldErrors = {};
+let error: string | null = null;
+if (isInputError(result.error)) errors = result.error.fields as FieldErrors;
+else error = result.error.message;
+Astro.response.status = result.error.status;
+---
+
+<ContactPage values={values} errors={errors} error={error} />

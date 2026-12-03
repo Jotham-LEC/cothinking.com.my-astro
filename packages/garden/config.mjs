@@ -81,8 +81,11 @@ const linkIndexModule = (rootUrl, site) => ({
  * @param {URL} options.root the site's folder (sites/<site>/)
  * @param {import('./lib/site.ts').SiteConfig} options.site the site's config (src/site.config.ts)
  * @param {import('./lib/site.ts').SiteConfig} options.otherSite the other site's config (sites/<site.otherSite.folder>), for links to its pages
+ * @param {import('astro').AstroUserConfig['adapter']} [options.adapter] a site with server code (Astro Actions, a page
+ *   rendered on request) passes its adapter; without one the site is all static files. Sessions stay off either way.
+ * @param {import('astro').AstroUserConfig['env']} [options.env] the site's `astro:env` schema, if it reads variables
  */
-export function gardenConfig({ root: rootUrl, site, otherSite }) {
+export function gardenConfig({ root: rootUrl, site, otherSite, adapter, env }) {
   // The link index (`[[Title]]` and `[text](../essays/x.md)`), from both sites' content on disk: read once in a
   // build, on every render in dev.
   const index = siteIndex(rootUrl, site, otherSite);
@@ -151,7 +154,11 @@ export function gardenConfig({ root: rootUrl, site, otherSite }) {
         options: { variants: [font('aporetic-sans-mono-regular', 400, 'normal')] },
       },
     ],
-    // Old addresses (site.config.ts `redirects`): Astro writes each as a meta-refresh page.
+    // Old addresses (site.config.ts `redirects`): Astro writes each as a meta-refresh page; with an adapter, the
+    // adapter writes them as real redirects instead (Cloudflare's: 301s in `_redirects`).
     redirects: site.redirects ?? {},
+    // No site uses Astro sessions: off, so an adapter wires no store (Cloudflare's would provision a KV namespace).
+    ...(adapter ? { adapter, session: false } : {}),
+    ...(env ? { env } : {}),
   });
 }

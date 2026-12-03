@@ -7,7 +7,11 @@
 import { fileURLToPath } from 'node:url';
 import { smoke } from '../../../packages/garden/tests/smoke.mjs';
 
-const ignoreError = (url, text) => text.includes('404') && url.includes('/wiki/dmarc');
+// The 404 page's own status, and the enquiry action's answers when the smoke test sends the form wrong on purpose
+// (Chromium logs a 4xx/5xx fetch as a console error).
+const ignoreError = (url, text) =>
+  (text.includes('404') && url.includes('/wiki/dmarc')) ||
+  (text.includes('Failed to load resource') && url.includes('/contact'));
 
 async function both(page, shots, name) {
   for (const theme of ['light', 'dark']) {
@@ -171,10 +175,73 @@ async function run({ page, BASE, check, shots }) {
   check('the enquiry form', (await page.locator('form[data-quote-form] [name="started"]').inputValue()) !== '');
   check('the WhatsApp button', await page.locator('#enquiry a.button-whatsapp').isVisible());
 
-  // /contact: ?about= reaches the form (the Worker behind it isn't in astro preview; tests/enquiry.test.ts covers it).
+  // /contact: ?about= reaches the form; then the form against the enquiry action, which astro preview runs in
+  // the Worker (Turnstile's test key passes; without a RESEND_API_KEY in .dev.vars nothing is sent).
   await page.goto(`${BASE}/contact?about=a%20test`, { waitUntil: 'networkidle' });
-  check('contact page form', (await page.locator('form[data-quote-form] [name="about"]').inputValue()) === 'a test');
+  const form = page.locator('form[data-quote-form]');
+  check('contact page form', (await form.locator('[name="about"]').inputValue()) === 'a test');
   await page.screenshot({ path: `${shots}/contact.png`, fullPage: true });
+  await form.locator('[name="name"]').fill('Smoke Test');
+  await form.locator('[name="email"]').fill('smoke@example.com');
+  await form.locator('[name="whatsapp"]').fill('12');
+  await form.locator('[data-quote-submit]').click();
+  await page.waitForSelector('#quote-whatsapp-error:not([hidden])', { timeout: 8000 }).catch(() => {});
+  check(
+    'enquiry action: a field’s error under it',
+    /WhatsApp number/.test((await page.locator('#quote-whatsapp-error').textContent()) ?? ''),
+  );
+  check(
+    'enquiry action: the field marked invalid',
+    (await page.locator('#quote-whatsapp').getAttribute('aria-invalid')) === 'true',
+  );
+  check(
+    'enquiry action: focus on it',
+    await page.locator('#quote-whatsapp').evaluate((el) => el === document.activeElement),
+  );
+  await page.screenshot({ path: `${shots}/contact-field-error.png` });
+  await form.locator('[name="whatsapp"]').fill('');
+  check('editing a field clears its error', await page.locator('#quote-whatsapp-error').isHidden());
+  await page
+    .waitForFunction(() => document.querySelector('[name="cf-turnstile-response"]')?.value, null, { timeout: 15000 })
+    .catch(() => {});
+  check('Turnstile gives the form a token', (await form.locator('[name="cf-turnstile-response"]').inputValue()) !== '');
+  await page.waitForTimeout(2600); // past the fill time a bot is caught by
+  await form.locator('[data-quote-submit]').click();
+  await page.waitForSelector('[data-quote-error]:not([hidden])', { timeout: 10000 }).catch(() => {});
+  check(
+    'enquiry action: past Turnstile, and says it didn’t send without a Resend key',
+    /didn’t send/.test((await form.locator('[data-quote-error]').textContent()) ?? ''),
+  );
+
+  // Without JavaScript the form lands on /enquiry, rendered in the Worker: the errors there, what was typed kept.
+  const noScript = await page.context().browser().newContext({ javaScriptEnabled: false });
+  const plainForm = await noScript.newPage();
+  await plainForm.goto(`${BASE}/contact`, { waitUntil: 'load' });
+  await plainForm.fill('form[data-quote-form] [name="name"]', 'Smoke Test');
+  await plainForm.fill('form[data-quote-form] [name="email"]', 'smoke@example.com');
+  await plainForm.fill('form[data-quote-form] [name="whatsapp"]', '12');
+  const [posted] = await Promise.all([
+    plainForm.waitForResponse((r) => r.url().includes('/enquiry')),
+    plainForm.click('form[data-quote-form] [data-quote-submit]'),
+  ]);
+  await plainForm.waitForLoadState('load');
+  check('without JavaScript: /enquiry answers 400', posted.status() === 400, String(posted.status()));
+  check(
+    'without JavaScript: the error under its field',
+    /WhatsApp number/.test((await plainForm.locator('#quote-whatsapp-error').textContent()) ?? ''),
+  );
+  check(
+    'without JavaScript: what was typed is kept',
+    (await plainForm.locator('[name="name"]').inputValue()) === 'Smoke Test',
+  );
+  await plainForm.screenshot({ path: `${shots}/enquiry-no-js.png`, fullPage: true });
+  const visit = await plainForm.goto(`${BASE}/enquiry`, { waitUntil: 'load' });
+  check(
+    'a visit to /enquiry goes to /contact',
+    plainForm.url() === `${BASE}/contact`,
+    `${visit?.status()} ${plainForm.url()}`,
+  );
+  await noScript.close();
 
   // Palette on Pagefind.
   await page.keyboard.press('Control+KeyK');

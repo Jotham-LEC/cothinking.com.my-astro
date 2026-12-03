@@ -8,6 +8,7 @@
 // - each step and the result go to the dataLayer (calculator_start, calculator_step, calculator_result) for GTM.
 import { whatsappMessageHref } from '@site/lib/contact.ts';
 import { type Answers, type QuestionId, questionsFor, recommend, summarise, toolNames } from '@site/lib/stack.ts';
+import type { Field } from '@site/lib/enquiry.ts';
 
 type Calculator = {
   form: HTMLFormElement;
@@ -127,8 +128,8 @@ function finish(): void {
   const site = String(new FormData(c.form).get('site') ?? '').trim();
   const text = summarise(answers, result);
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-quote-form]')) {
-    const field = (name: string) => form.elements.namedItem(name);
-    const fill = (name: string, value: string, onlyIfEmpty = false) => {
+    const field = (name: Field) => form.elements.namedItem(name);
+    const fill = (name: Field, value: string, onlyIfEmpty = false) => {
       const input = field(name);
       if ((input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) && !(onlyIfEmpty && input.value))
         input.value = value;

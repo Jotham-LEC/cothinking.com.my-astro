@@ -1,66 +1,145 @@
-// The enquiry form's back end (worker/enquiry.ts): what it accepts, what it sends to Resend, and how it answers.
+// The enquiry form's rules and emails (src/lib/enquiry.ts): what the `enquiry` Astro Action accepts, what it
+// sends to Resend, and its checks (spam, Turnstile). The action's own wiring (src/actions/index.ts), Astro's
+// parsing of the form and its origin check run in the Worker: the smoke test sends the real form there.
 import { describe, expect, it } from 'vitest';
 import {
   composeConfirmation,
   composeEmail,
-  handleEnquiry,
+  enquirySchema,
+  isSpam,
   MIN_FILL_MS,
   normaliseWebsite,
-  parseEnquiry,
+  sendEnquiry,
   toWaNumber,
-} from '../worker/enquiry.ts';
+  TURNSTILE_VERIFY_URL,
+  verifyTurnstile,
+  type Enquiry,
+} from '../src/lib/enquiry.ts';
 
 const NOW = 1_800_000_000_000;
-const form = (fields: Record<string, string>) => {
-  const f = new FormData();
-  for (const [k, v] of Object.entries(fields)) f.set(k, v);
-  return f;
+const REQUIRED = ['name', 'email'];
+/**
+ * A form as Astro hands it to the schema (actions/runtime/server.js `formDataToObject`): an empty or missing
+ * field is `undefined` when the schema says `.optional()`, `null` when it is required.
+ */
+const astroForm = (fields: Record<string, string>) => {
+  const out: Record<string, string | null | undefined> = {};
+  for (const key of new Set([...REQUIRED, ...Object.keys(fields)]))
+    out[key] = fields[key] ? fields[key] : REQUIRED.includes(key) ? null : undefined;
+  return out;
+};
+const parse = (fields: Record<string, string>) => enquirySchema.safeParse(astroForm(fields));
+const fieldErrors = (fields: Record<string, string>) => {
+  const result = parse(fields);
+  if (result.success) throw new Error('expected errors');
+  return Object.fromEntries(result.error.issues.map((i) => [String(i.path[0]), i.message]));
+};
+const enquiryOf = (fields: Record<string, string>): Enquiry => {
+  const result = parse(fields);
+  if (!result.success) throw new Error(`expected a valid enquiry: ${result.error.message}`);
+  return result.data.enquiry;
 };
 const valid = { name: 'Aisyah', email: 'aisyah@example.com', website: 'kedai.my', page: '/websites', message: 'Hi' };
 
-describe('parseEnquiry', () => {
-  it('accepts a name and an email or a WhatsApp number, and normalises the website', () => {
-    const outcome = parseEnquiry(form({ ...valid, utm_source: 'outreach', utm_content: 'kedai-abc' }), NOW);
-    expect(outcome).toMatchObject({
-      ok: true,
-      enquiry: {
-        name: 'Aisyah',
-        website: 'https://kedai.my/',
-        utm: { utm_source: 'outreach', utm_content: 'kedai-abc' },
-      },
+describe('enquirySchema', () => {
+  it('accepts a name and an email, normalises the website, and gathers the UTM tags', () => {
+    const result = parse({ ...valid, utm_source: 'outreach', utm_content: 'kedai-abc' });
+    expect(result.success && result.data.enquiry).toMatchObject({
+      name: 'Aisyah',
+      email: 'aisyah@example.com',
+      whatsapp: '',
+      website: 'https://kedai.my/',
+      utm: { utm_source: 'outreach', utm_content: 'kedai-abc' },
     });
-    expect(parseEnquiry(form({ name: 'Ali', whatsapp: '017-642 1337' }), NOW).ok).toBe(true);
+    expect(parse({ name: 'Ali', email: 'ali@example.com', whatsapp: '017-642 1337' }).success).toBe(true);
   });
 
-  it('asks for what is missing or wrong', () => {
-    expect(parseEnquiry(form({ email: 'a@b.co' }), NOW)).toMatchObject({ ok: false, error: /name/ });
-    expect(parseEnquiry(form({ name: 'Ali' }), NOW)).toMatchObject({ ok: false, error: /email address or a WhatsApp/ });
-    expect(parseEnquiry(form({ name: 'Ali', email: 'nope' }), NOW)).toMatchObject({ ok: false, error: /email/ });
-    expect(parseEnquiry(form({ name: 'Ali', whatsapp: '12' }), NOW)).toMatchObject({ ok: false, error: /WhatsApp/ });
-    expect(parseEnquiry(form({ ...valid, website: 'not a site' }), NOW)).toMatchObject({ ok: false, error: /website/ });
+  it('says what is missing or wrong, under each field', () => {
+    expect(fieldErrors({ email: 'a@b.co' })).toEqual({ name: 'Please tell me your name.' });
+    expect(fieldErrors({ name: 'Ali' })).toEqual({ email: 'Please give me your email address, so I can reply.' });
+    expect(fieldErrors({ name: 'Ali', whatsapp: '017-642 1337' })).toHaveProperty('email');
+    expect(fieldErrors({ name: 'Ali', email: 'nope' })).toEqual({ email: expect.stringMatching(/email address/) });
+    expect(fieldErrors({ ...valid, whatsapp: '12' })).toEqual({ whatsapp: expect.stringMatching(/WhatsApp/) });
+    expect(fieldErrors({ ...valid, whatsapp: 'call me' })).toEqual({ whatsapp: expect.stringMatching(/WhatsApp/) });
+    expect(fieldErrors({ ...valid, website: 'not a site' })).toEqual({ website: expect.stringMatching(/website/) });
+    // Every wrong field at once, not the first only.
+    expect(Object.keys(fieldErrors({ whatsapp: '12', website: 'nope' })).sort()).toEqual([
+      'email',
+      'name',
+      'website',
+      'whatsapp',
+    ]);
   });
 
-  it('flags the honeypot and a form sent too fast as spam', () => {
-    expect(parseEnquiry(form({ ...valid, fax: 'x' }), NOW)).toMatchObject({ ok: false, spam: true });
-    expect(parseEnquiry(form({ ...valid, started: String(NOW - 500) }), NOW)).toMatchObject({ spam: true });
-    expect(parseEnquiry(form({ ...valid, started: String(NOW - MIN_FILL_MS - 1) }), NOW).ok).toBe(true);
+  it('refuses what is too long to type, and cuts what the page filled in', () => {
+    expect(fieldErrors({ ...valid, name: 'x'.repeat(101) })).toHaveProperty('name');
+    expect(fieldErrors({ ...valid, message: 'x'.repeat(3001) })).toHaveProperty('message');
+    const long = enquiryOf({ ...valid, answers: 'x'.repeat(5000), stack: 'y'.repeat(500), about: 'z'.repeat(500) });
+    expect([long.answers.length, long.stack.length, long.about.length]).toEqual([1500, 80, 120]);
   });
 
   it('keeps line breaks out of the fields that reach headers, and drops a page that is not a path', () => {
-    const outcome = parseEnquiry(form({ ...valid, name: 'Ali\r\nBcc: x@y.z', page: 'https://evil.example' }), NOW);
-    expect(outcome.ok && outcome.enquiry.name).toBe('Ali Bcc: x@y.z');
-    expect(outcome.ok && outcome.enquiry.page).toBe('');
+    const e = enquiryOf({ ...valid, name: 'Ali\r\nBcc: x@y.z', page: 'https://evil.example' });
+    expect(e.name).toBe('Ali Bcc: x@y.z');
+    expect(e.page).toBe('');
+  });
+
+  it('hands over the spam signals', () => {
+    const result = parse({ ...valid, fax: 'x', started: String(NOW), 'cf-turnstile-response': 'token' });
+    expect(result.success && result.data).toMatchObject({ honeypot: 'x', started: NOW, turnstileToken: 'token' });
+    const plain = parse(valid);
+    expect(plain.success && plain.data).toMatchObject({ honeypot: '', started: 0, turnstileToken: '' });
+  });
+});
+
+describe('isSpam', () => {
+  it('flags the honeypot and a form sent too fast, and not a form without a time (no JavaScript)', () => {
+    expect(isSpam({ honeypot: 'x', started: 0 }, NOW)).toBe(true);
+    expect(isSpam({ honeypot: '', started: NOW - 500 }, NOW)).toBe(true);
+    expect(isSpam({ honeypot: '', started: NOW - MIN_FILL_MS - 1 }, NOW)).toBe(false);
+    expect(isSpam({ honeypot: '', started: 0 }, NOW)).toBe(false);
+  });
+});
+
+describe('verifyTurnstile', () => {
+  const siteverify = (answer: unknown, status = 200) => {
+    const calls: { url: string; body: URLSearchParams }[] = [];
+    const fetcher = (async (url: string, init: RequestInit) => {
+      calls.push({ url, body: init.body as URLSearchParams });
+      return new Response(JSON.stringify(answer), { status });
+    }) as unknown as typeof fetch;
+    return { calls, fetcher };
+  };
+
+  it('asks Cloudflare with the secret, the token and the visitor’s address', async () => {
+    const { calls, fetcher } = siteverify({ success: true });
+    expect(await verifyTurnstile('token', 'secret', '203.0.113.9', fetcher)).toBe(true);
+    expect(calls[0]!.url).toBe(TURNSTILE_VERIFY_URL);
+    expect(Object.fromEntries(calls[0]!.body)).toEqual({
+      secret: 'secret',
+      response: 'token',
+      remoteip: '203.0.113.9',
+    });
+  });
+
+  it('fails without a token, on a failed check, an odd answer or no network', async () => {
+    const { calls, fetcher } = siteverify({ success: true });
+    expect(await verifyTurnstile('', 'secret', null, fetcher)).toBe(false);
+    expect(calls).toHaveLength(0);
+    expect(await verifyTurnstile('t', 's', null, siteverify({ success: false }).fetcher)).toBe(false);
+    expect(await verifyTurnstile('t', 's', null, siteverify({ nope: 1 }).fetcher)).toBe(false);
+    const offline = (async () => {
+      throw new Error('offline');
+    }) as unknown as typeof fetch;
+    expect(await verifyTurnstile('t', 's', null, offline)).toBe(false);
   });
 });
 
 describe('composeEmail', () => {
   it('names the visitor and their site, replies to them, and lists every field', () => {
-    const outcome = parseEnquiry(
-      form({ ...valid, whatsapp: '012-345 6789', utm_campaign: '2026-12-website-refresh' }),
-      NOW,
+    const email = composeEmail(
+      enquiryOf({ ...valid, whatsapp: '012-345 6789', utm_campaign: '2026-12-website-refresh' }),
     );
-    if (!outcome.ok) throw new Error('expected a valid enquiry');
-    const email = composeEmail(outcome.enquiry);
     expect(email).toMatchObject({ to: ['jotham@cothink.ing'], reply_to: 'aisyah@example.com' });
     expect(email.subject).toBe('Enquiry from Aisyah (kedai.my)');
     expect(email.text).toContain('WhatsApp: 012-345 6789 (https://wa.me/60123456789)');
@@ -69,47 +148,37 @@ describe('composeEmail', () => {
     expect(email.text.endsWith('\n\nHi')).toBe(true);
   });
 
-  it('carries the website calculator’s answers and stack, the answers cut to their limit', () => {
+  it('carries the website calculator’s answers and stack', () => {
     const answers = 'What should the website do for your business? Bring in enquiries\r\nResult: BLaST';
-    const outcome = parseEnquiry(form({ ...valid, answers, stack: 'BLaST: Statamic on Laravel, with Blade' }), NOW);
-    if (!outcome.ok) throw new Error('expected a valid enquiry');
-    const email = composeEmail(outcome.enquiry);
+    const email = composeEmail(enquiryOf({ ...valid, answers, stack: 'BLaST: Statamic on Laravel, with Blade' }));
     expect(email.subject).toBe('Enquiry from Aisyah (kedai.my) · BLaST: Statamic on Laravel, with Blade');
     expect(email.text).toContain('Stack: BLaST: Statamic on Laravel, with Blade');
     expect(email.text).toContain(
       '\n\nWebsite calculator:\nWhat should the website do for your business? Bring in enquiries\nResult: BLaST\n\nHi',
     );
-    const long = parseEnquiry(form({ ...valid, answers: 'x'.repeat(5000), stack: 'y'.repeat(500) }), NOW);
-    expect(long.ok && long.enquiry.answers.length).toBe(1500);
-    expect(long.ok && long.enquiry.stack.length).toBe(80);
   });
 });
 
 describe('composeConfirmation', () => {
-  const enquiry = (name: string) => {
-    const outcome = parseEnquiry(form({ ...valid, name, message: 'Buy now at spam.example' }), NOW);
-    if (!outcome.ok) throw new Error('expected a valid enquiry');
-    return composeConfirmation(outcome.enquiry);
-  };
+  const confirmation = (name: string) =>
+    composeConfirmation(enquiryOf({ ...valid, name, message: 'Buy now at spam.example' }));
 
   it('thanks the visitor by first name, and replies come to me', () => {
-    const email = enquiry('Aisyah Rahman');
+    const email = confirmation('Aisyah Rahman');
     expect(email).toMatchObject({ to: ['aisyah@example.com'], reply_to: 'jotham@cothink.ing' });
     expect(email.text.startsWith('Hi Aisyah,\n')).toBe(true);
     expect(email.text).toContain('within 3 business days');
   });
 
   it('never repeats what was typed, apart from a plain first name', () => {
-    const email = enquiry('http://spam.example/win');
+    const email = confirmation('http://spam.example/win');
     expect(email.text.startsWith('Hi,\n')).toBe(true);
     expect(email.text).not.toContain('spam.example');
     expect(email.text).not.toContain('kedai.my');
   });
 });
 
-describe('handleEnquiry', () => {
-  const post = (fields: Record<string, string>, headers: Record<string, string> = {}) =>
-    new Request('https://cothink.ing/api/enquiry', { method: 'POST', body: form(fields), headers });
+describe('sendEnquiry', () => {
   const resend = (status: number) => {
     const calls: RequestInit[] = [];
     const fetcher = (async (_url: string, init: RequestInit) => {
@@ -118,80 +187,30 @@ describe('handleEnquiry', () => {
     }) as unknown as typeof fetch;
     return { calls, fetcher };
   };
-  const env = { RESEND_API_KEY: 're_test' };
+  const options = { key: 're_test', origin: 'https://cothink.ing' };
 
-  it('sends to Resend and redirects a plain form to /thanks', async () => {
+  it('sends mine to Resend, then the visitor’s confirmation', async () => {
     const { calls, fetcher } = resend(200);
-    const response = await handleEnquiry(post(valid), env, { fetcher, now: NOW });
-    expect(response.status).toBe(303);
-    expect(response.headers.get('location')).toBe('/thanks');
+    expect(await sendEnquiry(enquiryOf(valid), { ...options, fetcher })).toBe(true);
     expect(calls).toHaveLength(2);
     expect(new Headers(calls[0]!.headers).get('authorization')).toBe('Bearer re_test');
     expect(JSON.parse(String(calls[0]!.body)).to).toEqual(['jotham@cothink.ing']);
     expect(JSON.parse(String(calls[1]!.body)).to).toEqual(['aisyah@example.com']);
   });
 
-  it('sends no confirmation without an email, and none when mine failed', async () => {
-    const noEmail = resend(200);
-    const { email: _, ...withoutEmail } = valid;
-    await handleEnquiry(post({ ...withoutEmail, whatsapp: '012-345 6789' }), env, {
-      fetcher: noEmail.fetcher,
-      now: NOW,
-    });
-    expect(noEmail.calls).toHaveLength(1);
-    const failed = resend(500);
-    await handleEnquiry(post(valid), env, { fetcher: failed.fetcher, now: NOW });
-    expect(failed.calls).toHaveLength(1);
+  it('sends no confirmation when mine failed, and says so', async () => {
+    const { calls, fetcher } = resend(500);
+    expect(await sendEnquiry(enquiryOf(valid), { ...options, fetcher })).toBe(false);
+    expect(calls).toHaveLength(1);
   });
 
   it('hands the confirmation to waitUntil, so the visitor isn’t kept waiting', async () => {
     const { calls, fetcher } = resend(200);
     const pending: Promise<unknown>[] = [];
-    const response = await handleEnquiry(post(valid), env, { fetcher, now: NOW, waitUntil: (p) => pending.push(p) });
-    expect(response.status).toBe(303);
+    await sendEnquiry(enquiryOf(valid), { ...options, fetcher, waitUntil: (p: Promise<unknown>) => pending.push(p) });
     expect(pending).toHaveLength(1);
     await Promise.all(pending);
     expect(calls).toHaveLength(2);
-  });
-
-  it('answers the script in JSON', async () => {
-    const { fetcher } = resend(200);
-    const ok = await handleEnquiry(post(valid, { accept: 'application/json' }), env, { fetcher, now: NOW });
-    expect(await ok.json()).toEqual({ ok: true });
-    const bad = await handleEnquiry(post({ name: 'Ali' }, { accept: 'application/json' }), env, { fetcher, now: NOW });
-    expect(bad.status).toBe(400);
-    expect((await bad.json()).error).toMatch(/WhatsApp/);
-  });
-
-  it('shows a plain form an error page with a way back', async () => {
-    const response = await handleEnquiry(post({ name: 'Ali', page: '/websites' }), env, { now: NOW });
-    expect(response.status).toBe(400);
-    expect(await response.text()).toContain('href="/websites#get-in-touch"');
-  });
-
-  it('tells a bot it worked without sending anything', async () => {
-    const { calls, fetcher } = resend(200);
-    const response = await handleEnquiry(post({ ...valid, fax: 'x' }), env, { fetcher, now: NOW });
-    expect(response.status).toBe(303);
-    expect(calls).toHaveLength(0);
-  });
-
-  it('gives the email and the number when Resend fails or the key is missing', async () => {
-    const failed = await handleEnquiry(post(valid, { accept: 'application/json' }), env, {
-      fetcher: resend(500).fetcher,
-      now: NOW,
-    });
-    expect(failed.status).toBe(502);
-    expect((await failed.json()).error).toContain('jotham@cothink.ing');
-    const noKey = await handleEnquiry(post(valid, { accept: 'application/json' }), {}, { now: NOW });
-    expect(noKey.status).toBe(500);
-  });
-
-  it('refuses another site’s form and anything but POST', async () => {
-    const foreign = await handleEnquiry(post(valid, { origin: 'https://evil.example' }), env, { now: NOW });
-    expect(foreign.status).toBe(403);
-    const get = await handleEnquiry(new Request('https://cothink.ing/api/enquiry'), env);
-    expect(get.status).toBe(405);
   });
 });
 

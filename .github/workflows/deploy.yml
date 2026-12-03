@@ -1,9 +1,13 @@
 # Every push to main deploys both sites: check, a forced build (Astro reuses
 # rendered pages until a file or the config changes), the tests against
-# it, and `wrangler deploy` of dist/ to each Worker. The one secret is
+# it, and `wrangler deploy` of each Worker (jothamlim: dist/; cothinking: the
+# adapter's dist/client and dist/server). The one secret is
 # CLOUDFLARE_API_TOKEN, a token scoped to Workers Scripts: Edit on the
-# owner's account (the account id is in each wrangler.jsonc). Pull requests
-# only build. This is the only way the sites deploy: there is no manual deploy.
+# owner's account (the account id is in each wrangler.jsonc). The one variable
+# is TURNSTILE_SITE_KEY, cothink.ing's public Turnstile key, written into its
+# pages at build (without it they get Cloudflare's test key, so a deploy stops).
+# Pull requests only build. This is the only way the sites deploy: there is no
+# manual deploy.
 name: Deploy
 
 on:
@@ -31,6 +35,12 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check -w sites/${{ matrix.site }}
+      # cothink.ing's Turnstile site key, for the build (only when set: an empty value would not fall back to the
+      # test key); a deploy without it stops here.
+      - if: matrix.site == 'cothinking' && vars.TURNSTILE_SITE_KEY != ''
+        run: echo "TURNSTILE_SITE_KEY=${{ vars.TURNSTILE_SITE_KEY }}" >> "$GITHUB_ENV"
+      - if: matrix.site == 'cothinking' && github.event_name != 'pull_request' && vars.TURNSTILE_SITE_KEY == ''
+        run: echo "Set the repository variable TURNSTILE_SITE_KEY (cothink.ing's Turnstile site key)" && exit 1
       - run: npm run build -w sites/${{ matrix.site }} -- --force
       # After the build, so the garden's dist test (a page for every entry) runs too.
       - run: npx vitest run packages/garden/tests

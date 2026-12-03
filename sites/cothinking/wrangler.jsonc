@@ -1,6 +1,10 @@
-// The cothinking Worker: the site's dist/ (npm run build -w sites/cothinking) as static assets, and a script
-// (worker/index.ts) that runs only for /api/*: the enquiry form, which emails through Resend. Its key is a
-// secret, set once with `wrangler secret put RESEND_API_KEY`; deploys keep it.
+// The cothinking Worker, built by Astro's Cloudflare adapter (`npm run build -w sites/cothinking`): the static
+// pages in dist/client are served as assets, first and free; only what is not a file reaches the script in
+// dist/server: the enquiry form's Astro Action (/_actions/enquiry) and /enquiry, where the form lands without
+// JavaScript. The build writes the full config to dist/server/wrangler.json (this file plus the adapter's
+// part), and `wrangler deploy` here finds it through .wrangler/deploy/config.json.
+// Secrets, set once with `wrangler secret put <NAME>` (deploys keep them): RESEND_API_KEY, TURNSTILE_SECRET_KEY.
+// Locally, astro dev and astro preview read them from .dev.vars, which git ignores.
 // CI deploys it on every push to main (.github/workflows/deploy.yml). 404.html answers a missing page with a 404;
 // addresses have no trailing slash, as Caddy served them.
 {
@@ -9,14 +13,15 @@
   // The owner's account: wrangler deploys here, whatever other accounts a token can reach.
   "account_id": "f89b94f04c7ad8999c9dcc3afea694eb",
   "compatibility_date": "2026-10-22",
-  "main": "./worker/index.ts",
+  "main": "@astrojs/cloudflare/entrypoints/server",
   // Served at cothink.ing (a Custom Domain: Cloudflare keeps its DNS record and certificate).
   "routes": [{ "pattern": "cothink.ing", "custom_domain": true }],
   "assets": {
-    "directory": "./dist",
+    // The directory is the adapter's (dist/client).
     "binding": "ASSETS",
-    // Only these run the script; every other request is a static asset, as before, and free.
-    "run_worker_first": ["/api/*"],
+    // The Worker's own addresses go straight to it. Without this, a form posted by the browser itself (a
+    // navigation: `Sec-Fetch-Mode: navigate`) is answered by the assets, with a 405, before the Worker sees it.
+    "run_worker_first": ["/enquiry", "/_actions/*"],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash",
   },

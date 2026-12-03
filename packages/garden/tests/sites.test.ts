@@ -2,7 +2,7 @@
 // the content check (garden/lib/check.ts) and hold together: a home page, a
 // landing page per section, the Explorer's folders, a graph with a node per
 // page, a title for every [[wiki link]] either site makes to the other. When
-// a site is built, every published page has its file in dist/.
+// a site is built, every published page has its file in dist/ (dist/client with an adapter).
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -14,6 +14,7 @@ import { buildGraph } from '../lib/graph.ts';
 import { scanRaw } from '../lib/scan.ts';
 import type { SiteConfig } from '../lib/site.ts';
 import { linkIndex } from '../lib/linkIndex.ts';
+import { builtDir } from '../../../scripts/dist.mjs';
 
 const sitesDir = path.resolve(__dirname, '../../../sites');
 const names = fs.readdirSync(sitesDir).filter((n) => fs.existsSync(path.join(sitesDir, n, 'src/site.config.ts')));
@@ -35,7 +36,7 @@ describe.each(loaded)('$name', (s) => {
   const live = published(entries);
   const other = otherOf(s);
   const otherEntries = other ? published(scanRaw(other.root).map((r) => toSiteEntry(r, other.site))) : [];
-  const dist = path.join(s.root, 'dist');
+  const dist = builtDir(s.root);
 
   it('names its other site, which is in sites/ too', () => {
     expect(other).not.toBeNull();

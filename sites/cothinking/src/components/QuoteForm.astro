@@ -1,25 +1,52 @@
 ---
-// The enquiry form: a plain POST to /api/enquiry (worker/enquiry.ts), so it works without JavaScript; with it,
-// scripts/quote-form.ts sends it in place, shows an error inline, and goes to /thanks when it has gone.
+// The enquiry form. With JavaScript, scripts/quote-form.ts sends it to the `enquiry` Astro Action
+// (src/actions/index.ts) in place: errors show under their fields, and success goes to /thanks. Without it, the
+// form posts to /enquiry (rendered on request), which calls the same action and either goes to /thanks or shows
+// the form again through this component, with what was typed (`values`) and what is wrong (`errors` by field,
+// `error` for the rest). The fields, their limits and types are lib/enquiry.ts's, as is every rule.
 // `about` names what the enquiry is about (the page, a package…); the hidden fields carry the page and the
-// visitor's first UTM tags, and `fax` is a honeypot no person sees.
+// visitor's first UTM tags, `fax` is a honeypot no person sees, and Turnstile's token goes with it.
+import { TURNSTILE_SITE_KEY } from 'astro:env/client';
 import Button from '@garden/components/Button.astro';
-type Props = { about?: string | null; path: string };
-const { about = null, path } = Astro.props;
+import { LIMITS, UTM_KEYS, type Field, type FieldErrors, type FieldValues } from '@site/lib/enquiry.ts';
+type Props = {
+  about?: string | null;
+  path: string;
+  values?: FieldValues;
+  errors?: FieldErrors;
+  error?: string | null;
+};
+const { about = null, path, values = {}, errors = {}, error = null } = Astro.props;
 const field =
-  'rounded-site border-rule-strong bg-bg text-fg placeholder:text-subtle focus:border-accent mt-1 block w-full border px-3 py-2 font-sans text-base focus:outline-none';
+  'rounded-site border-rule-strong bg-bg text-fg placeholder:text-subtle focus:border-accent aria-invalid:border-danger mt-1 block w-full border px-3 py-2 font-sans text-base focus:outline-none';
 const label = 'text-heading block font-sans text-sm font-semibold';
+const fieldError = 'text-danger mt-1 font-sans text-sm';
+/** A field's id, the id of the line under it for its error, and its first error. */
+const id = (name: Field) => `quote-${name}`;
+const errorId = (name: Field) => `quote-${name}-error`;
+const errorOf = (name: Field) => errors[name]?.[0] ?? '';
+/** The attributes that tie a field to its error line. */
+const described = (name: Field) => ({
+  id: id(name),
+  'aria-describedby': errorId(name),
+  'aria-invalid': errorOf(name) ? ('true' as const) : undefined,
+});
 ---
 
-<form method="post" action="/api/enquiry" class="not-prose mt-6 grid max-w-3xl gap-5 sm:grid-cols-2" data-quote-form>
-  <input type="hidden" name="about" value={about ?? ''} />
-  <input type="hidden" name="page" value={path} />
+<form
+  method="post"
+  action="/enquiry#get-in-touch"
+  class="not-prose mt-6 grid max-w-3xl gap-5 sm:grid-cols-2"
+  data-quote-form
+>
+  <input type="hidden" name="about" value={values.about ?? about ?? ''} />
+  <input type="hidden" name="page" value={values.page ?? path} />
   <input type="hidden" name="started" value="" />
   {/* Filled by the website calculator's script (scripts/calculator.ts) on the page that has one; else empty. */}
-  <input type="hidden" name="answers" value="" />
-  <input type="hidden" name="stack" value="" />
-  {['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].map((k) => (
-    <input type="hidden" name={k} value="" />
+  <input type="hidden" name="answers" value={values.answers ?? ''} />
+  <input type="hidden" name="stack" value={values.stack ?? ''} />
+  {UTM_KEYS.map((k) => (
+    <input type="hidden" name={k} value={values[k] ?? ''} />
   ))}
   <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
     <label>
@@ -27,41 +54,109 @@ const label = 'text-heading block font-sans text-sm font-semibold';
     </label>
   </div>
 
-  <label class={`${label} sm:col-span-2`}>
-    Your name{' '}
-    <span class="text-danger" aria-hidden="true">
-      *
-    </span>
-    <input class={field} type="text" name="name" required maxlength="100" autocomplete="name" />
-  </label>
-  <label class={label}>
-    Email{' '}
-    <span class="text-danger" aria-hidden="true">
-      *
-    </span>
-    <input class={field} type="email" name="email" required maxlength="200" autocomplete="email" />
-  </label>
-  <label class={label}>
-    WhatsApp number <span class="text-subtle font-normal">optional</span>
-    <input class={field} type="tel" name="whatsapp" maxlength="30" autocomplete="tel" placeholder="012-345 6789" />
-  </label>
-  <label class={`${label} sm:col-span-2`}>
-    Your website <span class="text-subtle font-normal">optional</span>
-    <input class={field} type="text" name="website" maxlength="200" inputmode="url" placeholder="example.com.my" />
-  </label>
-  <label class={`${label} sm:col-span-2`}>
-    What is happening? <span class="text-subtle font-normal">optional</span>
+  <div class="sm:col-span-2">
+    <label class={label} for={id('name')}>
+      Your name{' '}
+      <span class="text-danger" aria-hidden="true">
+        *
+      </span>
+    </label>
+    <input
+      class={field}
+      type="text"
+      name="name"
+      required
+      maxlength={LIMITS.name}
+      autocomplete="name"
+      value={values.name}
+      {...described('name')}
+    />
+    <p class={fieldError} id={errorId('name')} hidden={!errorOf('name')}>
+      {errorOf('name')}
+    </p>
+  </div>
+  <div>
+    <label class={label} for={id('email')}>
+      Email{' '}
+      <span class="text-danger" aria-hidden="true">
+        *
+      </span>
+    </label>
+    <input
+      class={field}
+      type="email"
+      name="email"
+      required
+      maxlength={LIMITS.email}
+      autocomplete="email"
+      value={values.email}
+      {...described('email')}
+    />
+    <p class={fieldError} id={errorId('email')} hidden={!errorOf('email')}>
+      {errorOf('email')}
+    </p>
+  </div>
+  <div>
+    <label class={label} for={id('whatsapp')}>
+      WhatsApp number <span class="text-subtle font-normal">optional</span>
+    </label>
+    <input
+      class={field}
+      type="tel"
+      name="whatsapp"
+      maxlength={LIMITS.whatsapp}
+      autocomplete="tel"
+      placeholder="012-345 6789"
+      value={values.whatsapp}
+      {...described('whatsapp')}
+    />
+    <p class={fieldError} id={errorId('whatsapp')} hidden={!errorOf('whatsapp')}>
+      {errorOf('whatsapp')}
+    </p>
+  </div>
+  <div class="sm:col-span-2">
+    <label class={label} for={id('website')}>
+      Your website <span class="text-subtle font-normal">optional</span>
+    </label>
+    <input
+      class={field}
+      type="text"
+      name="website"
+      maxlength={LIMITS.website}
+      inputmode="url"
+      autocomplete="url"
+      placeholder="example.com.my"
+      value={values.website}
+      {...described('website')}
+    />
+    <p class={fieldError} id={errorId('website')} hidden={!errorOf('website')}>
+      {errorOf('website')}
+    </p>
+  </div>
+  <div class="sm:col-span-2">
+    <label class={label} for={id('message')}>
+      What is happening? <span class="text-subtle font-normal">optional</span>
+    </label>
     <textarea
       class={`${field} min-h-32`}
       name="message"
-      maxlength="3000"
+      maxlength={LIMITS.message}
       rows="5"
       placeholder="For example: our website looks dated, and the enquiry form doesn’t send."
-    ></textarea>
-  </label>
+      {...described('message')}
+    >{values.message}</textarea>
+    <p class={fieldError} id={errorId('message')} hidden={!errorOf('message')}>
+      {errorOf('message')}
+    </p>
+  </div>
 
   <div class="flex flex-col gap-3 sm:col-span-2">
-    <p class="font-sans text-sm text-danger" role="alert" data-quote-error hidden></p>
+    {/* Turnstile, rendered by scripts/turnstile.ts when the visitor moves into the form: invisible unless
+    Cloudflare wants the visitor to tick a box. */}
+    <div data-turnstile data-sitekey={TURNSTILE_SITE_KEY}></div>
+    <p class="text-danger font-sans text-sm" role="alert" data-quote-error hidden={!error}>
+      {error}
+    </p>
     <div>
       <Button data-quote-submit>Send my enquiry</Button>
     </div>

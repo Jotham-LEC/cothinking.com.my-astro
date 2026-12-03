@@ -1,7 +1,7 @@
 ---
 title: Privacy
 description: What I collect when you contact me through cothink.ing, why I use it, who else handles it, how long I keep it, and how to see or correct it.
-updated: 2026-12-02T12:00:00+00:00
+updated: 2026-12-03T12:00:00+00:00
 order: 6
 ---
 This notice explains how I handle personal data on cothink.ing, under the Personal Data Protection Act 2010.
@@ -13,10 +13,10 @@ This notice explains how I handle personal data on cothink.ing, under the Person
 
 **When you send the enquiry form or email me**, I keep your message and our replies:
 
-- your name, your email address or WhatsApp number, and your message, which I need to reply;
+- your name, your email address and your message, which I need to reply, and your WhatsApp number if you give it;
 - your website or company, if you give it.
 
-The form also sends the page you wrote from and, if you followed a tagged link, where the link was (such as an email I sent you), so that I know which of my pages and messages are useful.
+The form also sends the page you wrote from and, if you followed a tagged link, where the link was (such as an email I sent you), so that I know which of my pages and messages are useful. Before it goes, Cloudflare Turnstile checks that a person sent it rather than a bot, from signals your browser gives it.
 
 **If you message me on WhatsApp**, I keep our messages and your phone number for the same purposes, and for the same periods, as an email.
 
@@ -36,7 +36,7 @@ These services process data on my behalf. Some store it outside Malaysia, and ea
 
 | Service | What it does |
 | --- | --- |
-| Cloudflare | Hosts and delivers the site, and receives the enquiry form |
+| Cloudflare | Hosts and delivers the site, receives the enquiry form, and checks with Turnstile that a person sent it |
 | Resend | Sends me the enquiry form as an email, and you a confirmation |
 | WhatsApp (Meta) | Carries the messages you send me on WhatsApp |
 | Backblaze | Stores the site's encrypted backups |

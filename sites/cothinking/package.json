@@ -11,6 +11,7 @@
     "smoke": "node tests/smoke.mjs"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^14.4.10",
     "@cothinking/garden": "*"
   }
 }
