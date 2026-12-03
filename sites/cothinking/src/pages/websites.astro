@@ -4,6 +4,7 @@
 import { getEntry } from 'astro:content';
 import Entry from '@garden/components/Entry.astro';
 import { urlOf } from '@garden/lib/load.ts';
+import Button from '@garden/components/Button.astro';
 import Prose from '@garden/components/Prose.astro';
 import SectionHeading from '@garden/components/SectionHeading.astro';
 import { price } from '@site/lib/contact.ts';
@@ -19,6 +20,7 @@ const entry = (await getEntry('pages', 'websites'))!;
 const clients = (await workEntries()).slice(0, 3);
 // The outline: the view's own h2s (the old site read them off the rendered body).
 const outline = [
+  ['cost-calculator', 'Website cost calculator'],
   ['packages', 'Packages'],
   ['how-a-build-runs', 'How a build runs'],
   ['not-included', "What's not included"],
@@ -38,14 +40,25 @@ const outline = [
         works well on a phone, and products their staff can update without calling anyone. The Starter Website suits
         most firms, including businesses of one or two people.
       </p>
-      <p>
-        Not sure what kind of site you need?
-        <a class="text-accent underline underline-offset-2" href="/website-calculator">
-          The website calculator
-        </a>{' '}
-        asks eight or nine questions and suggests a platform, with a rough price.
-      </p>
     </Prose>
+
+    {/* The cost calculator, before the packages: for a visitor not sure which fits, or comparing quotes. */}
+    <aside
+      class="rounded-site border-rule bg-bg-elev mt-8 flex max-w-3xl flex-col gap-4 border p-6 sm:flex-row sm:items-center sm:justify-between"
+      aria-labelledby="cost-calculator"
+    >
+      <div>
+        <h2 id="cost-calculator" class="text-heading font-heading text-lg font-extrabold">
+          Not sure what you need, or what it should cost?
+        </h2>
+        <p class="text-muted mt-1 text-sm">
+          Eight or nine questions: the platform that fits, what agencies charge for it, and the five-year total.
+        </p>
+      </div>
+      <Button class="shrink-0" href="/website-cost-calculator">
+        Website cost calculator
+      </Button>
+    </aside>
 
     <section class="mt-12" aria-labelledby="packages">
       <h2 id="packages" class="sr-only">

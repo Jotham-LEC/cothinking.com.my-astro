@@ -57,16 +57,18 @@ const gtmId = import.meta.env.PROD ? (site.marketing.gtmId ?? null) : null;
     {gtmId && <Gtm id={gtmId} part="head" />}
     <Head head={head} feed={info?.feedUrl ? { title: info.feedTitle!, url: info.feedUrl } : null} />
     <slot name="head" />
-    {/* Before first paint: the chosen theme, and the panels put away last time (reader mode). */}
-    <script is:inline>
+    {/* Before first paint: the chosen theme, and the panels put away last time (reader mode, when the site has it:
+        without its button, a kept choice would hide them for good). */}
+    <script is:inline define:vars={{ readerMode: site.headerTools?.reader !== false }}>
       (function () {
         try {
           var t = localStorage.getItem('theme');
           if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-          ['explorer', 'rail'].forEach(function (panel) {
-            if (localStorage.getItem('hide-' + panel) === 'on')
-              document.documentElement.setAttribute('data-hide-' + panel, '');
-          });
+          if (readerMode)
+            ['explorer', 'rail'].forEach(function (panel) {
+              if (localStorage.getItem('hide-' + panel) === 'on')
+                document.documentElement.setAttribute('data-hide-' + panel, '');
+            });
         } catch (e) {}
       })();
     </script>

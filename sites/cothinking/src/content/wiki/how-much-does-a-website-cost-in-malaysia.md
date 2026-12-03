@@ -2,14 +2,17 @@
 title: How much does a website cost in Malaysia?
 description: "Package sites from about RM2,000, custom agency builds from about RM5,000, plus yearly running costs: published prices and what quotes leave out."
 date: 2026-10-12
-updated: 2026-10-15T05:57:01+00:00
+updated: 2026-12-03T12:00:00+00:00
 category: choosing-a-provider
 related_pages:
+  - pages/website-cost-calculator
   - pages/how-i-work
   - pages/websites
   - problems/building-a-website-that-brings-in-enquiries
 ---
 A small-business website in Malaysia costs about RM2,000 to RM3,300 as a five- or six-page package, and from about RM5,000 into the tens of thousands as a custom build from an agency, going by prices providers published in October 2026. Yearly costs for the domain, hosting, and maintenance come on top, and over five years they can exceed the build.
+
+For the market rate of your own site, answer a few questions in the [website cost calculator](../pages/website-cost-calculator.md): it picks the platform that fits and prices the build, the yearly costs and five years.
 
 ## Three price tiers
 

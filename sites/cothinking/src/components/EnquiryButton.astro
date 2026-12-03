@@ -1,12 +1,13 @@
 ---
 // The button that leads to the enquiry form: `#get-in-touch` on a page that has one (<Enquiry>), else /contact.
-// `about` (a package, the page) goes with it, so the email says what the enquiry is about. The slot is the label.
+// `about` (a package, the page) goes with it, so the email says what the enquiry is about. The slot is the label;
+// `secondary` the outlined button, beside a primary one.
 import Button from '@garden/components/Button.astro';
-type Props = { about?: string | null; onPage?: boolean };
-const { about = null, onPage = false } = Astro.props;
+type Props = { about?: string | null; onPage?: boolean; secondary?: boolean };
+const { about = null, onPage = false, secondary = false } = Astro.props;
 const href = onPage ? '#get-in-touch' : `/contact${about ? `?about=${encodeURIComponent(about)}` : ''}`;
 ---
 
-<Button href={href} data-enquiry-about={about ?? undefined}>
+<Button href={href} secondary={secondary} data-enquiry-about={about ?? undefined}>
   {Astro.slots.has('default') ? <slot /> : 'Send an enquiry'}
 </Button>

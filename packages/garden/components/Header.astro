@@ -14,6 +14,7 @@ import WhatsappIcon from '../assets/icons/whatsapp.svg';
 type Props = { room: boolean; hasExplorer: boolean; hasDrawer: boolean; links: Link[] };
 const { room, hasExplorer, hasDrawer, links } = Astro.props;
 const last = links.length - 1;
+const { reader = true, searchBox = true } = site.headerTools ?? {};
 /** A WhatsApp link is a call to action too: WhatsApp's green, its logo at every width, the name from xl. */
 const isWhatsapp = (link: Link) => link.url.startsWith('https://wa.me/');
 const icon =
@@ -58,9 +59,13 @@ const icon =
       </>
     )}
   </a>
+  {/* Search: a box from sm, else an icon (site.config.ts `headerTools.searchBox`); ⌘K opens it either way. */}
   <button
     type="button"
-    class="border-rule bg-bg-elev text-muted hover:border-rule-strong hover:text-fg ml-2 hidden h-9 items-center gap-2 rounded-lg border px-3 text-sm sm:flex"
+    class:list={[
+      'border-rule bg-bg-elev text-muted hover:border-rule-strong hover:text-fg ml-2 hidden h-9 items-center gap-2 rounded-lg border px-3 text-sm',
+      { 'sm:flex': searchBox },
+    ]}
     data-palette-open
   >
     <MagnifyingGlass class="size-4" aria-hidden="true" />
@@ -74,7 +79,7 @@ const icon =
       ⌘K
     </kbd>
   </button>
-  <button type="button" class:list={[icon, 'sm:hidden']} aria-label="Search" data-palette-open>
+  <button type="button" class:list={[icon, { 'sm:hidden': searchBox }]} aria-label="Search" data-palette-open>
     <MagnifyingGlass class="size-5" aria-hidden="true" />
   </button>
   {/* The header navigation: the last link is the call to action, and a WhatsApp link a green one beside it; the
@@ -108,7 +113,7 @@ const icon =
     )}
   </nav>
   {/* Reader mode, from lg: puts the Explorer and the rail away together, pressed while they are. Its label shows from xl. */}
-  {!room && (
+  {reader && !room && (
     <button
       class="group rounded-site border-subtle text-heading hover:bg-bg-elev aria-pressed:border-accent aria-pressed:bg-bg-elev aria-pressed:text-accent relative hidden h-9 shrink-0 items-center justify-center gap-2 border px-3 text-sm font-semibold lg:flex"
       type="button"

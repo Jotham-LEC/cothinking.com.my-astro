@@ -4,6 +4,7 @@ import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { urlOf } from '@garden/lib/load.ts';
 import Layout from '@garden/layouts/Layout.astro';
+import Button from '@garden/components/Button.astro';
 import Prose from '@garden/components/Prose.astro';
 import SectionHeading from '@garden/components/SectionHeading.astro';
 import ComputerDesktop from '@site/assets/icons/computer-desktop.svg';
@@ -18,7 +19,6 @@ import EnquiryButton from '@site/components/EnquiryButton.astro';
 import Enquiry from '@site/components/Enquiry.astro';
 import ProblemList from '@site/components/ProblemList.astro';
 import QuoteBy from '@site/components/QuoteBy.astro';
-import Whatsapp from '@site/components/Whatsapp.astro';
 import WorkTiles from '@site/components/WorkTiles.astro';
 const home = (await getEntry('pages', 'home'))!;
 const problems = (await problemsInOrder()).slice(0, 5);
@@ -49,9 +49,12 @@ const testimonial = testimonialOf(work);
             Petaling Jaya, I help business owners fix immediate technical issues and set up a solid foundation, so that
             you can focus on running your core business.
           </p>
+          {/* The cost calculator first: a visitor not ready to write can still find out what a site should cost. */}
           <p class="flex flex-wrap gap-3">
-            <EnquiryButton onPage>Get a quote</EnquiryButton>
-            <Whatsapp />
+            <Button href="/website-cost-calculator">What should my website cost?</Button>
+            <EnquiryButton onPage secondary>
+              Get a quote
+            </EnquiryButton>
           </p>
         </Prose>
       </div>
@@ -93,8 +96,8 @@ const testimonial = testimonialOf(work);
             <p class="mt-1">
               Two website packages, from RM{price(prices.starter)} at the launch price, for the first five clients who
               agree to a short case study. Not sure what you need?{' '}
-              <a class="text-accent underline underline-offset-2" href="/website-calculator">
-                Try the website calculator
+              <a class="text-accent underline underline-offset-2" href="/website-cost-calculator">
+                See what your website should cost
               </a>
               .
             </p>

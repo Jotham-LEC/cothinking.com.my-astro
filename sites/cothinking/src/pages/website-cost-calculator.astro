@@ -1,21 +1,20 @@
 ---
-// /website-calculator, a room: the website platform calculator, a lead funnel. Every question is in the HTML (a
+// /website-cost-calculator, a room: the website cost calculator, a lead funnel. Every question is in the HTML (a
 // readable questionnaire without JavaScript, and text for search engines); scripts/calculator.ts turns the
-// fieldsets into steps, scores them with lib/stack.ts and fills in the result, then the enquiry form below carries
-// the answers. Under it, what the calculator can recommend and the tools I build with, in plain words.
+// fieldsets into steps, scores them with lib/stack.ts, and fills in the result: the platform that fits, what the
+// market charges for it (lib/cost.ts), and CoThinking's offer below that rate, which leads to the enquiry form, which
+// carries the answers. Under it, what the calculator can recommend and the tools I build with, in plain words.
 import { getEntry } from 'astro:content';
 import { urlOf } from '@garden/lib/load.ts';
 import Layout from '@garden/layouts/Layout.astro';
 import Button from '@garden/components/Button.astro';
 import Prose from '@garden/components/Prose.astro';
 import SectionHeading from '@garden/components/SectionHeading.astro';
-import { price } from '@site/lib/contact.ts';
+import { estimate, LEFT_OUT, range } from '@site/lib/cost.ts';
 import { QUESTIONS, STACKS, TOOLS, toolNames, type Tool } from '@site/lib/stack.ts';
-import { prices } from '@site/site.config.ts';
 import Enquiry from '@site/components/Enquiry.astro';
 import Related from '@site/components/Related.astro';
-import Whatsapp from '@site/components/Whatsapp.astro';
-const entry = (await getEntry('pages', 'website-calculator'))!;
+const entry = (await getEntry('pages', 'website-cost-calculator'))!;
 const path = urlOf(entry);
 
 /** The tools I build with, grouped, each group with when I use it and where to see it. */
@@ -49,7 +48,6 @@ const groups: { title: string; tools: Tool[]; text: string; links: { href: strin
   },
 ];
 
-const BUDGET = ['', '$', '$$', '$$$', '$$$$'];
 const choiceClass =
   'rounded-site border-rule bg-bg hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-accent flex cursor-pointer gap-3 border p-4 font-sans has-[:focus-visible]:outline-2';
 ---
@@ -57,15 +55,15 @@ const choiceClass =
 <Layout entry={entry} path={path} room>
   <div class="font-prose mx-auto max-w-4xl">
     <header>
-      <p class="text-accent font-sans text-sm font-semibold tracking-wide uppercase">Website calculator</p>
+      <p class="text-accent font-sans text-sm font-semibold tracking-wide uppercase">Website cost calculator</p>
       <h1 class="text-heading font-heading mt-2 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
-        Which website platform does your business need?
+        How much should your website cost?
       </h1>
       <Prose class="mt-6">
         <p>
-          Wix, WordPress, a custom build? Answer eight or nine short questions about your business and I’ll show you the
-          platform that fits, what I would build on it, and roughly what it costs. It takes about a minute, and you
-          don’t need to give your email to see the answer.
+          Answer eight or nine short questions about your business. You’ll see the platform that fits it, what Malaysian
+          agencies typically charge to build and run it, and the five-year total to compare quotes by. It takes about
+          two minutes, and you don’t need to give your email to see the answer.
         </p>
       </Prose>
     </header>
@@ -128,7 +126,7 @@ const choiceClass =
       <noscript>
         <p class="rounded-site border-rule bg-bg-elev mt-8 border p-4 font-sans text-sm">
           The calculator needs JavaScript to score your answers. The questions above are what it asks: send me your
-          answers in the form below, or on WhatsApp, and I’ll reply with what I would recommend.
+          answers in the form below and I’ll reply with what I would recommend, and a price.
         </p>
       </noscript>
     </form>
@@ -153,37 +151,75 @@ const choiceClass =
         <h3 class="text-heading mt-6 font-sans text-sm font-semibold">Why this fits</h3>
         <ul class="mt-2 list-disc pl-5" data-r="why"></ul>
       </div>
-      <p class="rounded-site bg-accent-soft mt-6 p-4 font-sans text-sm" data-r="stretch" hidden>
-        Your budget is below what this usually costs. It can still work, with a smaller first version or a phased build;
-        I’ll say what fits in the quote.
+
+      <div class="border-rule mt-8 border-t pt-6 font-sans">
+        <h3 class="text-heading text-sm font-semibold">What the market charges for this</h3>
+        <p class="mt-2">
+          <span class="text-heading font-heading text-3xl font-extrabold" data-r="market-build"></span>{' '}
+          <span class="text-muted text-sm">to build</span>
+        </p>
+        <p class="text-muted mt-1 text-sm">
+          Then <span class="text-heading font-semibold" data-r="market-yearly"></span> a year, so{' '}
+          <span class="text-heading font-semibold" data-r="market-five"></span> over five years.
+        </p>
+        <table class="mt-5 w-full border-collapse text-left text-sm">
+          <caption class="sr-only">The market rate, line by line</caption>
+          <tbody data-r="market-lines"></tbody>
+        </table>
+        <p class="text-muted mt-4 text-sm" data-r="market-seo"></p>
+        <details class="mt-4 text-sm">
+          <summary class="text-heading cursor-pointer font-semibold">What quotes often leave out</summary>
+          <p class="text-muted mt-2">Each is often an extra, at about this price, when a quote doesn’t include it.</p>
+          <ul class="mt-2 grid gap-1.5">
+            {LEFT_OUT.map((l) => (
+              <li class="border-rule flex justify-between gap-4 border-b pb-1.5">
+                <span>{l.item}</span>
+                <span class="text-heading font-semibold whitespace-nowrap">{range(l)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <p class="text-subtle mt-4 text-xs">
+          Typical prices from Malaysian agencies and freelancers in 2026, before 8% SST: an estimate, not a quote.{' '}
+          <a class="underline" href="/wiki/how-much-does-a-website-cost-in-malaysia">
+            Where the numbers come from
+          </a>
+          .
+        </p>
+      </div>
+
+      <p class="rounded-site bg-bg mt-6 p-4 font-sans text-sm" data-r="below-market" hidden>
+        Your budget is below the market rate for this. That is often where CoThinking fits: ask, and I’ll tell you what
+        your budget gets.
       </p>
-      <div class="border-rule mt-8 border-t pt-6">
-        <h3 class="text-heading font-sans text-sm font-semibold">What I would do</h3>
-        <p class="text-heading font-heading mt-2 text-xl font-extrabold" data-r="offer-title"></p>
-        <p class="text-heading mt-1 font-sans font-semibold" data-r="offer-price"></p>
-        <p class="mt-2" data-r="offer-text"></p>
+
+      <div class="rounded-site bg-accent-soft mt-8 p-6 sm:p-8">
+        <p class="text-accent font-sans text-sm font-semibold tracking-wide uppercase">CoThinking</p>
+        <h3 class="text-heading font-heading mt-2 text-xl font-extrabold sm:text-2xl" data-r="pitch">
+          CoThinking builds this for less than the market rate.
+        </h3>
+        <p class="text-heading mt-4 font-sans font-semibold" data-r="offer-title"></p>
+        <p class="mt-1" data-r="offer-text"></p>
+        <p class="mt-3">Send me your details and I’ll reply within 3 business days with a fixed price.</p>
+        <p class="mt-6 flex flex-wrap gap-3">
+          <Button href="#get-in-touch" data-r="cta">
+            Get my price
+          </Button>
+          <Button type="button" secondary data-calculator-restart>
+            Start again
+          </Button>
+        </p>
       </div>
       <p class="text-muted mt-6 font-sans text-sm">
         Also worth a look: <span class="text-heading font-semibold" data-r="runner"></span>.
-      </p>
-      <p class="mt-8 flex flex-wrap gap-3">
-        <Button href="#get-in-touch" data-r="cta">
-          Get a fixed quote for this
-        </Button>
-        <span data-r="whatsapp">
-          <Whatsapp>Ask on WhatsApp</Whatsapp>
-        </span>
-        <Button type="button" secondary data-calculator-restart>
-          Start again
-        </Button>
       </p>
     </section>
 
     <Enquiry
       path={path}
-      title="Get a fixed quote"
-      intro="Send me your details and I’ll reply with a fixed price for the platform the calculator chose, or tell you if something else would serve you better. Your answers come with the form."
-      about="Website calculator"
+      title="Get your price"
+      intro="CoThinking builds for less than the market rate. Send me your details and I’ll reply with a fixed price for what the calculator chose, or tell you if something else would serve you better. Your answers come with the form."
+      about="Website cost calculator"
     />
 
     <section class="mt-20" aria-labelledby="what-i-build-with">
@@ -228,7 +264,9 @@ const choiceClass =
         <p>
           Each answer adds points to the platforms it suits, and a few rule platforms out: a checkout rules out a static
           site, and running on your own servers rules out hosted builders. The platform with the most points wins; when
-          two tie, I put the one I would recommend first. These are the seven it can recommend.
+          two tie, I put the one I would recommend first. Its market rate adds what your answers add: a catalogue,
+          roles, moving an old site. These are the seven it can recommend, with the market rate for a simple build of
+          each.
         </p>
       </Prose>
       <div class="mt-6 overflow-x-auto">
@@ -238,7 +276,7 @@ const choiceClass =
               <th class="py-2 pr-4">Platform</th>
               <th class="py-2 pr-4">Tools that go together</th>
               <th class="py-2 pr-4">Fits when</th>
-              <th class="py-2">Budget from</th>
+              <th class="py-2">Market rate to build</th>
             </tr>
           </thead>
           <tbody>
@@ -254,7 +292,7 @@ const choiceClass =
                   ))}
                 </td>
                 <td class="py-3 pr-4">{s.fitsWhen}</td>
-                <td class="py-3 font-sans">{BUDGET[s.minBudget]}</td>
+                <td class="py-3 font-sans whitespace-nowrap">{range(estimate(s.id, {}).buildTotal)}</td>
               </tr>
             ))}
           </tbody>
@@ -268,24 +306,32 @@ const choiceClass =
         <div>
           <h3 class="text-heading font-heading text-lg font-extrabold">Is the result a quote?</h3>
           <p class="mt-2">
-            No. It is where I would start looking. Send the form and I reply within 3 business days with a fixed price,
-            before any work starts.
+            No. The market rate is what Malaysian agencies and freelancers typically charge for a site like yours, so
+            you can judge the quotes you get. Send the form and I reply within 3 business days with a fixed price, below
+            that rate, before any work starts.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-heading font-heading text-lg font-extrabold">Where do the market rates come from?</h3>
+          <p class="mt-2">
+            From prices Malaysian web agencies and hosting companies published or quoted in 2026: package sites from
+            about RM2,000, custom builds from about RM5,000, maintenance from RM550 a year, and SEO retainers from
+            RM2,500 a month. They are ranges before 8% SST. The sources are in{' '}
+            <a class="text-accent underline" href="/wiki/how-much-does-a-website-cost-in-malaysia">
+              what websites cost in Malaysia
+            </a>
+            .
           </p>
         </div>
         <div>
           <h3 class="text-heading font-heading text-lg font-extrabold">What does a website cost with you?</h3>
           <p class="mt-2">
-            A website refresh of an existing site starts at RM750 with a year of hosting. The Starter Website is RM
-            {price(prices.starter)} and the Complete Website RM{price(prices.complete)} at the launch price. Apps and
-            larger shops are quoted in a written proposal. See{' '}
+            Less than the market rate the calculator shows, and much of the set-up quotes often leave out is part of the
+            job. Send the form for a fixed price; the two{' '}
             <a class="text-accent underline" href="/websites">
-              the website packages
+              website packages
             </a>{' '}
-            and{' '}
-            <a class="text-accent underline" href="/wiki/how-much-does-a-website-cost-in-malaysia">
-              what websites cost in Malaysia
-            </a>
-            .
+            have theirs on the Websites page.
           </p>
         </div>
         <div>

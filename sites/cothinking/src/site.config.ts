@@ -53,19 +53,21 @@ export const site = {
       { title: 'Home', entry: 'pages/home' },
       { entry: 'pages/problem-statements' },
       { entry: 'pages/websites' },
-      { entry: 'pages/website-calculator' },
+      { entry: 'pages/website-cost-calculator' },
       { entry: 'pages/how-i-work' },
       { entry: 'pages/work' },
       { entry: 'pages/wiki' },
     ],
+    // The last link is the header's one call to action (garden/components/Header.astro): the cost calculator.
+    // WhatsApp is beside every enquiry form and in the footer instead.
     header: [
       { title: 'Problems I fix', entry: 'pages/problem-statements' },
       { entry: 'pages/websites' },
-      { entry: 'pages/how-i-work' },
+      { title: 'Prices', entry: 'pages/how-i-work' },
       { entry: 'pages/work' },
       { entry: 'pages/wiki' },
-      { title: 'WhatsApp', url: whatsappHref() },
       { title: 'Get in touch', entry: 'pages/contact' },
+      { title: 'Get an estimate', entry: 'pages/website-cost-calculator' },
     ],
     footer: [
       {
@@ -73,7 +75,7 @@ export const site = {
         children: [
           { title: 'Problems I fix', entry: 'pages/problem-statements' },
           { entry: 'pages/websites' },
-          { entry: 'pages/website-calculator' },
+          { entry: 'pages/website-cost-calculator' },
           { entry: 'pages/how-i-work' },
           { entry: 'pages/work' },
           { entry: 'pages/wiki' },
@@ -97,7 +99,9 @@ export const site = {
       },
     ],
   },
-  // The old site's addresses and where they go (Astro writes each as a meta-refresh page; the
+  // A business site: no reader mode, and search as an icon (⌘K still opens it).
+  headerTools: { reader: false, searchBox: false },
+  // Old addresses and where they go (the Cloudflare adapter writes each as a 301 in _redirects; the
   // content check confirms each target exists).
   redirects: {
     '/articles': '/wiki',
@@ -111,6 +115,7 @@ export const site = {
     '/wiki/utm-naming-convention': 'https://jothamlim.com/essays/utm-naming-convention',
     '/wiki/whatsapp-to-crm': 'https://jothamlim.com/essays/whatsapp-to-crm',
     '/wiki/what-is-geo': '/wiki/appearing-in-google-and-ai-search',
+    '/website-calculator': '/website-cost-calculator',
   },
   author: {
     name: 'Jotham Lim',

@@ -1,12 +1,13 @@
-// The website calculator's behaviour (pages/website-calculator.astro). Without it the page is a list of the
+// The website cost calculator's behaviour (pages/website-cost-calculator.astro). Without it the page is a list of the
 // questions; with it:
 // - one question shows at a time, with a progress bar; choosing an answer moves on, Back goes back, and the
 //   follow-up about an existing site is skipped when there is none (lib/stack.ts `questionsFor`);
-// - after the last one, the result card shows the stack lib/stack.ts `recommend`s, why, and what I would do;
-// - the enquiry form below gets the answers, the stack and the site's address in its hidden fields, and the
-//   WhatsApp button a message that names the result, so the lead arrives qualified;
+// - after the last one, the result card shows the stack lib/stack.ts `recommend`s, why, what the market charges for
+//   it (lib/cost.ts), line by line, and CoThinking's offer below that rate, whose button leads to the form;
+// - the enquiry form below gets the answers, the stack, the market rate and the site's address in its hidden
+//   fields, so the lead arrives qualified;
 // - each step and the result go to the dataLayer (calculator_start, calculator_step, calculator_result) for GTM.
-import { whatsappMessageHref } from '@site/lib/contact.ts';
+import { range, type Line } from '@site/lib/cost.ts';
 import { type Answers, type QuestionId, questionsFor, recommend, summarise, toolNames } from '@site/lib/stack.ts';
 import type { Field } from '@site/lib/enquiry.ts';
 
@@ -89,6 +90,38 @@ function focusStep(id: QuestionId): void {
   input?.focus({ preventScroll: true });
 }
 
+/** A heading row in the market table: the group, and its total on the right. */
+function group(title: string, lines: Line[]): HTMLTableRowElement {
+  const tr = document.createElement('tr');
+  tr.className = 'border-rule-strong border-b';
+  const th = document.createElement('th');
+  th.scope = 'rowgroup';
+  th.className = 'text-heading pt-4 pb-1.5 font-semibold';
+  th.textContent = title;
+  const total = document.createElement('td');
+  total.className = 'text-heading pt-4 pb-1.5 text-right font-semibold whitespace-nowrap';
+  total.textContent = range({
+    low: lines.reduce((sum, l) => sum + l.low, 0),
+    high: lines.reduce((sum, l) => sum + l.high, 0),
+  });
+  tr.append(th, total);
+  return tr;
+}
+
+/** A line of the market table: the item, and its range on the right. */
+function row(line: Line): HTMLTableRowElement {
+  const tr = document.createElement('tr');
+  tr.className = 'border-rule border-b';
+  const item = document.createElement('td');
+  item.className = 'py-1.5 pr-4';
+  item.textContent = line.item;
+  const cost = document.createElement('td');
+  cost.className = 'py-1.5 text-right whitespace-nowrap';
+  cost.textContent = range(line);
+  tr.append(item, cost);
+  return tr;
+}
+
 const set = (root: ParentNode, key: string, text: string): void => {
   const el = $(root, `[data-r="${key}"]`);
   if (el) el.textContent = text;
@@ -112,17 +145,35 @@ function finish(): void {
     }),
   );
   $(r, '[data-r="why-block"]')!.hidden = result.why.length === 0;
-  $(r, '[data-r="stretch"]')!.hidden = result.fit !== 'stretch';
+
+  const market = result.market;
+  set(r, 'market-build', range(market.buildTotal));
+  set(r, 'market-yearly', range(market.yearlyTotal));
+  set(r, 'market-five', range(market.fiveYear));
+  $(r, '[data-r="market-lines"]')!.replaceChildren(
+    group('To build', market.build),
+    ...market.build.map(row),
+    group('Each year', market.yearly),
+    ...market.yearly.map(row),
+  );
+  set(
+    r,
+    'market-seo',
+    market.seo ? `Many agencies also sell SEO, at ${range(market.seo)} a month, often for 12 months at least.` : '',
+  );
+  $(r, '[data-r="below-market"]')!.hidden = !market.belowMarket;
+
+  set(
+    r,
+    'pitch',
+    result.offer.builds
+      ? 'CoThinking builds this for less than the market rate.'
+      : 'CoThinking’s alternative, for less than the market rate.',
+  );
   set(r, 'offer-title', result.offer.title);
-  set(r, 'offer-price', result.offer.price);
-  set(r, 'cta', result.offer.cta);
   set(r, 'offer-text', result.offer.text);
+  set(r, 'cta', result.offer.cta);
   set(r, 'runner', result.runnerUp.name);
-  const whatsapp = $<HTMLAnchorElement>(r, '[data-r="whatsapp"] a');
-  if (whatsapp)
-    whatsapp.href = whatsappMessageHref(
-      `Hi Jotham, I used the website calculator on cothink.ing. It suggested ${result.best.name}. Could we talk about my site?`,
-    );
 
   // The enquiry form below: what the calculator learned, so the email arrives with it.
   const site = String(new FormData(c.form).get('site') ?? '').trim();
@@ -136,7 +187,7 @@ function finish(): void {
     };
     fill('answers', text);
     fill('stack', result.best.name);
-    fill('about', `Website calculator: ${result.offer.title}`);
+    fill('about', `Website cost calculator: ${result.offer.title}`);
     if (site) fill('website', site, true);
   }
 
@@ -148,6 +199,7 @@ function finish(): void {
     offer: result.offer.title,
     budget: answers.budget ?? '',
     fit: result.fit,
+    below_market: market.belowMarket,
   });
 }
 

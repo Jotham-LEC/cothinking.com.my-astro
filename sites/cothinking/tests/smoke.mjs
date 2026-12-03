@@ -1,7 +1,7 @@
 // cothink.ing's smoke steps (`npm run smoke`, against `astro preview` on
 // PREVIEW_URL, else :4332): the rooms (terminal ground, no rail, the drawer
-// at every width, with and without JavaScript), the panels starting open
-// and reader mode, the wiki's categories and its section-wide graph, the
+// at every width, with and without JavaScript), the header's one call to action,
+// the panels starting open, the wiki's categories and its section-wide graph, the
 // series and wiki pager, Copy as Markdown, the Pagefind palette and the 404's suggestions, with
 // screenshots of rooms and garden pages in light and dark.
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,15 @@ async function run({ page, BASE, check, shots }) {
   // A room: the home page.
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   check('home h1', (await page.locator('main h1').textContent())?.includes('Web, IT and marketing'));
+  // The header: one call to action, the cost calculator; no WhatsApp, reader mode or search box (an icon instead).
+  const header = page.locator('header nav[aria-label="Header"]');
+  check(
+    'header CTA is the cost calculator',
+    (await header.locator('a').last().getAttribute('href')) === '/website-cost-calculator',
+  );
+  check('header has no WhatsApp', (await header.locator('a[href^="https://wa.me/"]').count()) === 0);
+  check('header has no reader mode', (await page.locator('[data-reader-toggle]').count()) === 0);
+  check('header search is an icon', await page.locator('header button[aria-label="Search"]').isVisible());
   check(
     'home is a room',
     await page.evaluate(
@@ -53,23 +62,22 @@ async function run({ page, BASE, check, shots }) {
   );
   await both(page, shots, 'case-study');
 
-  // A garden page: the panels start open; reader mode puts both away.
+  // A garden page: the panels start open, even for a visitor who put them away in reader mode before this site
+  // dropped it (with no button to bring them back, a kept choice must not apply).
   await page.goto(`${BASE}/wiki`, { waitUntil: 'networkidle' });
   check(
     'explorer starts open',
     !(await page.evaluate(() => document.documentElement.hasAttribute('data-hide-explorer'))),
   );
   check('explorer column visible', await page.locator('#explorer').isVisible());
-  await page.click('[data-reader-toggle]');
+  await page.evaluate(() => ['explorer', 'rail'].forEach((p) => localStorage.setItem(`hide-${p}`, 'on')));
+  await page.reload({ waitUntil: 'networkidle' });
   check(
-    'reader mode hides panels',
-    await page.evaluate(
-      () =>
-        document.documentElement.hasAttribute('data-hide-explorer') &&
-        document.documentElement.hasAttribute('data-hide-rail'),
-    ),
+    'an old reader-mode choice is ignored',
+    !(await page.evaluate(() => document.documentElement.hasAttribute('data-hide-explorer'))) &&
+      (await page.locator('#explorer').isVisible()),
   );
-  await page.click('[data-reader-toggle]');
+  await page.evaluate(() => ['explorer', 'rail'].forEach((p) => localStorage.removeItem(`hide-${p}`)));
   check('wiki categories', (await page.locator('main article h2[id]').count()) === 6);
   await page.locator('#rail').scrollIntoViewIfNeeded();
   await page.waitForTimeout(1000);
@@ -117,9 +125,10 @@ async function run({ page, BASE, check, shots }) {
   );
   await both(page, shots, 'wiki-entry');
 
-  // The website calculator: one question at a time, a dated Wix site on a small budget gets the refresh, and the
-  // enquiry form under the result carries the answers.
+  // The website cost calculator (its old address redirects): one question at a time, a dated Wix site on a small
+  // budget gets the refresh, the market rate for it, and the enquiry form under the result carries the answers.
   await page.goto(`${BASE}/website-calculator`, { waitUntil: 'networkidle' });
+  check('the old calculator address redirects', page.url() === `${BASE}/website-cost-calculator`, page.url());
   check('calculator shows one question', (await page.locator('[data-step]:visible').count()) === 1);
   const answer = async (name, value) => {
     await page.click(`label:has(input[name="${name}"][value="${value}"])`);
@@ -153,10 +162,18 @@ async function run({ page, BASE, check, shots }) {
       (await page.locator('[data-quote-form] input[name="website"]').inputValue()) === 'kedai-abc.com.my',
   );
   check(
-    'calculator WhatsApp names the result',
-    decodeURIComponent((await page.locator('[data-r="whatsapp"] a').getAttribute('href')) ?? '').includes(
-      'A static site',
-    ),
+    'calculator shows the market rate',
+    /^RM[\d,]+–[\d,]+$/.test((await page.locator('[data-r="market-build"]').textContent()) ?? '') &&
+      (await page.locator('[data-r="market-lines"] tr').count()) >= 5,
+  );
+  check(
+    'calculator says the budget is below the market rate',
+    await page.locator('[data-r="below-market"]').isVisible(),
+  );
+  check(
+    'calculator pitches CoThinking below the market rate',
+    (await page.locator('[data-r="pitch"]').textContent())?.trim() ===
+      'CoThinking builds this for less than the market rate.',
   );
   check('calculator nudges', (await page.locator('[data-r="cta"]').textContent())?.trim() === 'Refresh my site');
   await both(page, shots, 'calculator-result');

@@ -1,6 +1,8 @@
 ---
 // The keyboard card `?` opens, a native dialog (scripts/keys.ts). The
 // checkbox turns the single-key shortcuts off (WCAG 2.1.4).
+import { site } from '../lib/load.ts';
+const reader = site.headerTools?.reader !== false;
 ---
 
 <dialog
@@ -46,10 +48,14 @@
       <kbd>h</kbd>
     </dt>
     <dd>Home</dd>
-    <dt>
-      <kbd>z</kbd>
-    </dt>
-    <dd>Reader mode (wide screens)</dd>
+    {reader && (
+      <>
+        <dt>
+          <kbd>z</kbd>
+        </dt>
+        <dd>Reader mode (wide screens)</dd>
+      </>
+    )}
     <dt>
       <kbd>?</kbd>
     </dt>

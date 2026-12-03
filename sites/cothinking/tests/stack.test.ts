@@ -151,14 +151,18 @@ describe('recommend', () => {
 
   it('offers the refresh to an existing site that goes static', () => {
     const result = recommend(personas[0]![1]);
-    expect(result.offer.title).toBe('Website refresh');
-    expect(result.offer.price).toContain('RM750');
+    expect(result.offer).toMatchObject({ title: 'Website refresh', builds: true });
   });
 
   it('names WordPress, builders and shops when they fit, then nudges towards a rebuild I do', () => {
     const wordpress = recommend(personas[1]![1]);
     expect(wordpress.best.id).toBe('wordpress');
-    expect(wordpress.offer).toMatchObject({ title: 'Looking to rebuild your site?', cta: 'Rebuild my site' });
+    // Not mine to build, so the page offers my alternative rather than "this, for less".
+    expect(wordpress.offer).toMatchObject({
+      title: 'Looking to rebuild your site?',
+      cta: 'Rebuild my site',
+      builds: false,
+    });
     expect(wordpress.offer.text).toContain('Statamic');
     expect(recommend(personas[7]![1]).offer.title).toBe('Rather own your site?');
     expect(recommend({ ...personas[7]![1], existing: 'builder' }).offer.text).toContain('Astro');
@@ -183,18 +187,30 @@ describe('recommend', () => {
   });
 
   // Every combination of the scored answers (when is left out: it scores nothing), about 230,000.
-  it('gives a result, a different runner-up and an offer for every combination of answers', { timeout: 60_000 }, () => {
-    const [first, ...rest] = QUESTIONS.filter((q) => q.id !== 'timing').map((q) =>
-      q.choices.map((c) => [q.id, c.value] as const),
-    );
-    let combos: Answers[] = first!.map(([k, v]) => ({ [k]: v }));
-    for (const choices of rest) combos = combos.flatMap((a) => choices.map(([k, v]) => ({ ...a, [k]: v })));
-    expect(combos.length).toBeGreaterThan(100_000);
-    for (const answers of combos) {
-      const result = recommend(answers);
-      if (result.best.id === result.runnerUp.id || !result.offer.title) throw new Error(JSON.stringify(answers));
-    }
-  });
+  it(
+    'gives a result, a different runner-up, an offer and a market rate for every combination of answers',
+    { timeout: 60_000 },
+    () => {
+      const [first, ...rest] = QUESTIONS.filter((q) => q.id !== 'timing').map((q) =>
+        q.choices.map((c) => [q.id, c.value] as const),
+      );
+      let combos: Answers[] = first!.map(([k, v]) => ({ [k]: v }));
+      for (const choices of rest) combos = combos.flatMap((a) => choices.map(([k, v]) => ({ ...a, [k]: v })));
+      expect(combos.length).toBeGreaterThan(100_000);
+      for (const answers of combos) {
+        const result = recommend(answers);
+        const { buildTotal, yearlyTotal } = result.market;
+        if (
+          result.best.id === result.runnerUp.id ||
+          !result.offer.title ||
+          buildTotal.low <= 0 ||
+          buildTotal.low > buildTotal.high ||
+          yearlyTotal.low > yearlyTotal.high
+        )
+          throw new Error(JSON.stringify(answers));
+      }
+    },
+  );
 });
 
 describe('summarise', () => {
@@ -203,6 +219,7 @@ describe('summarise', () => {
     expect(text).toContain('What should the website do for your business? Bring in enquiries');
     expect(text).not.toContain('What would you like to do with it?');
     expect(text).toMatch(/^Result: BLaST/m);
+    expect(text).toMatch(/^Market rate shown: RM[\d,]+–[\d,]+ to build, RM[\d,]+–[\d,]+ a year$/m);
     expect(text).toMatch(/^Offer: /m);
   });
   it('skips the follow-up when there is no site', () => {

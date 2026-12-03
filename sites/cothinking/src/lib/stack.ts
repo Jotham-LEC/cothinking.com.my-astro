@@ -1,11 +1,10 @@
-// The website calculator's engine (/website-calculator): the questions, the stacks it can recommend, and the
-// scoring that picks one. Plain data and pure functions, so the page renders the questions, scripts/calculator.ts
+// The website cost calculator's engine (/website-cost-calculator): the questions, the stacks it can recommend, the
+// scoring that picks one, and (lib/cost.ts) what the market charges for it. Plain data and pure functions, so the page renders the questions, scripts/calculator.ts
 // runs the scoring in the browser, and tests/stack.test.ts checks every combination.
 //
 // It is a lead-qualifying tool, not an oracle: it only has to point a business owner at a sensible stack, and never
 // at tools that don't work together. Every stack is a fixed set of tools (`variants`), checked against `RULES`.
-import { prices } from '../site.config.ts';
-import { price } from './contact.ts';
+import { estimate, range, type Estimate } from './cost.ts';
 
 // --- The tools ---------------------------------------------------------------------------------------------------
 
@@ -477,15 +476,19 @@ const PLATFORM: Partial<Record<string, StackId>> = {
 
 /**
  * What I would do, and the result's button (`cta`). For the platforms I don't build (website builders, WordPress,
- * online shops) the result still names what fits, then asks whether they would rather rebuild on what I do build.
+ * online shops) the result still names what fits, then offers what I would build instead: `builds` is false, so the
+ * page says "my alternative" rather than "I build this for less". The price is the reply to the form, below the
+ * market rate the result shows.
  */
-export type Offer = { title: string; price: string; text: string; cta: string };
+export type Offer = { title: string; text: string; cta: string; builds: boolean };
 export type Result = {
   best: Stack;
   runnerUp: Stack;
   /** Up to three reasons, from the answers that pointed at `best`. */
   why: string[];
   offer: Offer;
+  /** What the market charges for `best`, given the answers (lib/cost.ts). */
+  market: Estimate;
   /** `stretch`: the budget is below what the needs usually cost. */
   fit: 'good' | 'stretch';
   scores: Record<StackId, number>;
@@ -521,10 +524,18 @@ export function recommend(answers: Answers): Result {
   const why = [...helped].filter(([, weights]) => (weights[best.id] ?? 0) >= 2).map(([reason]) => reason);
   const budget = Number(answers.budget) as Budget;
   const fit = budget >= 1 && budget < best.minBudget ? 'stretch' : 'good';
-  return { best, runnerUp, why: why.slice(0, 3), offer: offerFor(best.id, answers), fit, scores };
+  return {
+    best,
+    runnerUp,
+    why: why.slice(0, 3),
+    offer: offerFor(best.id, answers),
+    market: estimate(best.id, answers),
+    fit,
+    scores,
+  };
 }
 
-/** What I would do for this stack and these answers, and roughly what it costs. */
+/** What I would do for this stack and these answers. */
 export function offerFor(id: StackId, answers: Answers): Offer {
   const hasSite = answers.existing !== undefined && answers.existing !== 'none';
   const quote = 'Get a fixed quote for this';
@@ -533,24 +544,24 @@ export function offerFor(id: StackId, answers: Answers): Offer {
   if ((answers.shop === 'checkout' || answers.shop === 'large') && id !== 'javascript')
     return {
       title: 'Would a catalogue do?',
-      price: `RM${price(prices.complete)} for the Complete Website`,
       text: 'I don’t build online shops with a checkout, so for that you need a shop platform and someone who specialises in it. Many Malaysian businesses sell well without one: a product catalogue on Statamic, with orders by WhatsApp, Shopee or Lazada, which your staff update themselves.',
       cta: 'Ask about a catalogue',
+      builds: false,
     };
   switch (id) {
     case 'static':
       return hasSite
         ? {
             title: 'Website refresh',
-            price: 'From RM750, with a year of hosting',
             text: 'I redesign your existing site as a fast static site on Cloudflare, with your current text and photos, in about a week. You keep your domain.',
             cta: 'Refresh my site',
+            builds: true,
           }
         : {
             title: 'A small static site',
-            price: 'Fixed quote, usually under RM2,000',
             text: 'A few fast pages, a contact form and Google set up. Hosting costs next to nothing; changes go through me, or Pages CMS.',
             cta: quote,
+            builds: true,
           };
     case 'blast': {
       const complete =
@@ -559,61 +570,55 @@ export function offerFor(id: StackId, answers: Answers): Offer {
         answers.shop === 'whatsapp' ||
         answers.budget === '3';
       const title = complete ? 'Complete Website' : 'Starter Website';
-      const cost = complete ? prices.complete : prices.starter;
       const text = complete
         ? `I write the copy and design the site; your staff edit two kinds of content, such as products and case studies.${answers.roles === 'roles' ? ' Roles and approvals need Statamic Pro, a licence of USD 349 for the site.' : ''}`
         : 'Built from your text and photos, with products and articles your staff can edit. Live in about two weeks.';
       // Any site but a Laravel one kept as it is gets rebuilt.
       return hasSite && !(answers.existing === 'laravel' && answers.keep === 'keep')
-        ? {
-            title: `Looking to rebuild your site? The ${title}`,
-            price: `RM${price(cost)} at the launch price`,
-            text,
-            cta: rebuild,
-          }
-        : { title, price: `RM${price(cost)} at the launch price`, text, cta: quote };
+        ? { title: `Looking to rebuild your site? The ${title}`, text, cta: rebuild, builds: true }
+        : { title, text, cta: quote, builds: true };
     }
     case 'wordpress':
       return {
         title: 'Looking to rebuild your site?',
-        price: `From RM${price(prices.starter)} on Statamic`,
         text: 'I don’t take on WordPress work. I rebuild WordPress sites on Statamic, which gives your staff the same kind of control panel with a fraction of the plugins, licences and updates. Your pages and content come across.',
         cta: rebuild,
+        builds: false,
       };
     case 'diy':
       return hasSite
         ? {
             title: 'Looking to rebuild your site?',
-            price: 'From RM750, with a year of hosting',
             text: 'A builder is fine if you are happy editing it yourself, and you may not need a developer. If you would rather own a site that is fast and costs almost nothing to host, I rebuild builder sites in Astro: the website refresh.',
             cta: rebuild,
+            builds: false,
           }
         : {
             title: 'Rather own your site?',
-            price: 'Fixed quote, usually under RM2,000',
             text: 'A builder is a fine way to start on your own, and you may not need a developer. If you would rather own a site that is fast and costs almost nothing to host, I build small static sites in Astro.',
             cta: 'Ask about a site I own',
+            builds: false,
           };
     case 'newsletter':
       return {
         title: 'Newsletter and home page',
-        price: 'Fixed quote, often under RM1,500',
         text: 'I set up Substack on your own domain, and a small, fast home page in Astro that leads readers to it.',
         cta: quote,
+        builds: true,
       };
     case 'laravel-app':
       return {
         title: 'A custom web app',
-        price: 'Written proposal after a short call',
         text: 'Logins, bookings or dashboards, built in Laravel, with the website pages in the same app.',
         cta: 'Tell me about the app',
+        builds: true,
       };
     case 'javascript':
       return {
         title: 'A custom build on your framework',
-        price: 'Written proposal after a short call',
         text: 'I work in the Nuxt or Next.js site you have, and move its content into a CMS your team can edit; or rebuild it on Laravel or Astro if that serves you better.',
         cta: quote,
+        builds: true,
       };
   }
 }
@@ -627,6 +632,7 @@ export function summarise(answers: Answers, result: Result = recommend(answers))
   return [
     ...lines,
     `Result: ${result.best.name} (then ${result.runnerUp.name})${result.fit === 'stretch' ? ', over budget' : ''}`,
-    `Offer: ${result.offer.title}, ${result.offer.price}`,
+    `Market rate shown: ${range(result.market.buildTotal)} to build, ${range(result.market.yearlyTotal)} a year`,
+    `Offer: ${result.offer.title}`,
   ].join('\n');
 }

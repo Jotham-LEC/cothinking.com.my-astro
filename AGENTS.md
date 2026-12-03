@@ -34,7 +34,7 @@ sites/<site>/          one Astro root each: jothamlim, cothinking
   public/              what is served as is: PDFs and their previews, the SVG diagram pairs, favicons, logos, _headers, and jothamlim's /media/profile-400.jpg (a stable URL for the JSON-LD and the home page)
   src/pages/           the site's own routes: one file per view, [slug].astro for the plain pages (the shared ones are injected)
   src/components/      the site's own views; src/styles/site.css imports the garden's and adds its @source folders
-  src/lib/             the site's own helpers on Astro entries (jothamlim: listing.ts, the archives' order; cothinking: problems and work in order, related (reference fields), contact (the email and phone, written once), stack (the website calculator's questions, stacks and scoring), enquiry (the enquiry form's schema, emails and checks))
+  src/lib/             the site's own helpers on Astro entries (jothamlim: listing.ts, the archives' order; cothinking: problems and work in order, related (reference fields), contact (the email and phone, written once), stack (the website cost calculator's questions, stacks and scoring), cost (the market rates it shows: build, yearly, five years, what quotes leave out), enquiry (the enquiry form's schema, emails and checks))
   src/actions/         cothinking only: the Astro Actions (index.ts: `enquiry`, the form's back end; see Deploy)
   tests/               build.test.ts (reads the build: dist/, or dist/client with an adapter), smoke.mjs (Playwright against the preview); cothinking: enquiry.test.ts
 scripts/               snapshot.mjs and diff-snapshot.mjs: compare two builds page by page; dist.mjs: where a build's pages are; note.mjs: `npm run note "Text"`
@@ -109,7 +109,11 @@ from `lib/seo.ts`.
   button opens, light-dismissed, no JS needed; the sticky column from lg
   outside a room: `styles/shell.css`); the palette and keys card are
   `<dialog closedby="any">`, opened with `showModal()`, which puts an open
-  drawer away. Reader mode is `<html data-hide-explorer data-hide-rail>`; a
+  drawer away. Reader mode is `<html data-hide-explorer data-hide-rail>`
+  (a site can turn it off, and the search box down to an icon, with
+  `site.config.ts` `headerTools`; cothink.ing does). The header's last
+  `navigation.header` link is its one filled call to action (cothink.ing:
+  the website cost calculator); a WhatsApp link would be a green one. A
   room is `.shell[data-room]` (its whole `<main>` is in the search index, as
   no `<Entry>` marks it); the status line's mode is CSS (READER from
   `html[data-hide-explorer]`, SEARCH from `body:has(#palette[open])`).

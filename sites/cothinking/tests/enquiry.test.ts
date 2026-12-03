@@ -154,7 +154,7 @@ describe('composeEmail', () => {
     expect(email.subject).toBe('Enquiry from Aisyah (kedai.my) · BLaST: Statamic on Laravel, with Blade');
     expect(email.text).toContain('Stack: BLaST: Statamic on Laravel, with Blade');
     expect(email.text).toContain(
-      '\n\nWebsite calculator:\nWhat should the website do for your business? Bring in enquiries\nResult: BLaST\n\nHi',
+      '\n\nWebsite cost calculator:\nWhat should the website do for your business? Bring in enquiries\nResult: BLaST\n\nHi',
     );
   });
 });

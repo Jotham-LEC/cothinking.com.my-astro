@@ -42,7 +42,7 @@ const described = (name: Field) => ({
   <input type="hidden" name="about" value={values.about ?? about ?? ''} />
   <input type="hidden" name="page" value={values.page ?? path} />
   <input type="hidden" name="started" value="" />
-  {/* Filled by the website calculator's script (scripts/calculator.ts) on the page that has one; else empty. */}
+  {/* Filled by the website cost calculator's script (scripts/calculator.ts) on the page that has one; else empty. */}
   <input type="hidden" name="answers" value={values.answers ?? ''} />
   <input type="hidden" name="stack" value={values.stack ?? ''} />
   {UTM_KEYS.map((k) => (

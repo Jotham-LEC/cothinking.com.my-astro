@@ -99,7 +99,7 @@ export const enquirySchema = z
       .transform((v) => v.trim())
       .pipe(z.string().max(LIMITS.message, MESSAGES.message))
       .optional(),
-    // Filled in by the page: what the enquiry is about, where it was sent from, the website calculator's
+    // Filled in by the page: what the enquiry is about, where it was sent from, the website cost calculator's
     // answers (as lines) and the stack it recommended, and the UTM tags.
     about: filled(LIMITS.about),
     page: z
@@ -203,7 +203,7 @@ export function composeEmail(e: Enquiry, site = 'https://cothink.ing'): Email {
   ];
   const text = [
     ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
-    ...(e.answers ? ['', 'Website calculator:', e.answers] : []),
+    ...(e.answers ? ['', 'Website cost calculator:', e.answers] : []),
     '',
     e.message || '(No message.)',
   ].join('\n');

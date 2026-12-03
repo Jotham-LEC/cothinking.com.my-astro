@@ -4,14 +4,14 @@ description: "Wix or Squarespace, WordPress, Statamic, a static site or a custom
 date: 2026-12-03
 category: choosing-a-provider
 related_pages:
-  - pages/website-calculator
+  - pages/website-cost-calculator
   - pages/websites
 seo:
   title: Which website platform should a small business use?
 ---
 Most small businesses in Malaysia need one of three kinds of site: a website builder such as Wix or Squarespace when the owner edits it and the budget is small, a content management system such as Statamic or WordPress when staff update it every week, or a static site when it changes a few times a year. A custom app on Laravel or a JavaScript framework is for businesses whose customers log in, book or order. Five questions decide which one: what the site must do, who updates it, whether you sell online, who looks after the hosting, and the budget.
 
-To answer them for your business in about a minute, use [the website calculator](../pages/website-calculator.md).
+To answer them for your business, and see what the market charges for the result, use [the website cost calculator](../pages/website-cost-calculator.md).
 
 ## Five questions that decide it
 

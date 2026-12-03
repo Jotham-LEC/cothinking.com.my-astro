@@ -54,12 +54,12 @@ describe.skipIf(!built)('the cothink.ing build', () => {
       'href="https://github.com/Jotham-LEC/cothinking-astro/edit/main/sites/cothinking/src/content/wiki/what-is-dmarc.md"',
     );
   });
-  it('writes the eleven old addresses as 301s in _redirects (the adapter’s, not meta-refresh pages)', () => {
+  it('writes the old addresses as 301s in _redirects (the adapter’s, not meta-refresh pages)', () => {
     const lines = read('_redirects')
       .trim()
       .split('\n')
       .map((l) => l.trim().split(/\s+/));
-    expect(lines).toHaveLength(11);
+    expect(lines).toHaveLength(12);
     expect(lines).toContainEqual(['/articles', '/wiki', '301']);
     expect(lines).toContainEqual(['/wiki/what-is-geo', '/wiki/appearing-in-google-and-ai-search', '301']);
     expect(fs.existsSync(path.join(dist, 'articles.html'))).toBe(false);
@@ -78,8 +78,8 @@ describe.skipIf(!built)('the cothink.ing build', () => {
     // Sessions are off: no KV namespace for Cloudflare to provision.
     expect(worker.kv_namespaces ?? []).toEqual([]);
   });
-  it('prints every question of the website calculator, what it can recommend, and the form for its answers', () => {
-    const html = read('website-calculator.html').replaceAll('&#39;', "'").replaceAll('&amp;', '&');
+  it('prints every question of the website cost calculator, what it can recommend, and the form for its answers', () => {
+    const html = read('website-cost-calculator.html').replaceAll('&#39;', "'").replaceAll('&amp;', '&');
     expect(html).toContain('<div class="shell" data-room>');
     for (const q of QUESTIONS) {
       expect(html).toContain(q.title);
@@ -89,8 +89,12 @@ describe.skipIf(!built)('the cothink.ing build', () => {
     expect(html).toContain('id="what-i-build-with"');
     expect(html).toContain('name="answers"');
     expect(html).toContain('name="stack"');
+    // The market rate to build each platform, in the table, and what quotes leave out.
+    expect(html).toContain('Market rate to build');
+    expect(html).toContain('What quotes often leave out');
     expect(read('wiki/which-website-platform-should-my-business-use.md')).toContain(
-      '(https://cothink.ing/website-calculator)',
+      '(https://cothink.ing/website-cost-calculator)',
     );
+    expect(read('_redirects')).toMatch(/^\/website-calculator\s+\/website-cost-calculator\s+301$/m);
   });
 });

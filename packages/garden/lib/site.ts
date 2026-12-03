@@ -58,6 +58,11 @@ export type SiteConfig = {
   collections: Record<string, CollectionConfig>;
   navigation: { explorer: NavItem[]; header: NavItem[]; footer: NavItem[] };
   /**
+   * The header's tools, each on unless set false: `reader`, reader mode (its button, the `z` key and the choice kept
+   * from a last visit); `searchBox`, the search box (else an icon; ⌘K opens search either way).
+   */
+  headerTools?: { reader?: boolean; searchBox?: boolean };
+  /**
    * The repository's editor for the site's folder, ending in `/` (`https://github.com/<owner>/<repo>/edit/main/sites/<site>/`):
    * a page of a collection with `markdown` links its file, `src/content/<collection>/<id>.md`, there.
    */
