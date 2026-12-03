@@ -213,7 +213,7 @@ async function run({ page, BASE, check, shots }) {
     /didn’t send/.test((await form.locator('[data-quote-error]').textContent()) ?? ''),
   );
 
-  // Without JavaScript the form lands on /enquiry, rendered in the Worker: the errors there, what was typed kept.
+  // Without JavaScript the form lands on /contact/send, rendered in the Worker: the errors there, what was typed kept.
   const noScript = await page.context().browser().newContext({ javaScriptEnabled: false });
   const plainForm = await noScript.newPage();
   await plainForm.goto(`${BASE}/contact`, { waitUntil: 'load' });
@@ -221,11 +221,11 @@ async function run({ page, BASE, check, shots }) {
   await plainForm.fill('form[data-quote-form] [name="email"]', 'smoke@example.com');
   await plainForm.fill('form[data-quote-form] [name="whatsapp"]', '12');
   const [posted] = await Promise.all([
-    plainForm.waitForResponse((r) => r.url().includes('/enquiry')),
+    plainForm.waitForResponse((r) => r.url().includes('/contact/send')),
     plainForm.click('form[data-quote-form] [data-quote-submit]'),
   ]);
   await plainForm.waitForLoadState('load');
-  check('without JavaScript: /enquiry answers 400', posted.status() === 400, String(posted.status()));
+  check('without JavaScript: /contact/send answers 400', posted.status() === 400, String(posted.status()));
   check(
     'without JavaScript: the error under its field',
     /WhatsApp number/.test((await plainForm.locator('#quote-whatsapp-error').textContent()) ?? ''),
@@ -234,10 +234,10 @@ async function run({ page, BASE, check, shots }) {
     'without JavaScript: what was typed is kept',
     (await plainForm.locator('[name="name"]').inputValue()) === 'Smoke Test',
   );
-  await plainForm.screenshot({ path: `${shots}/enquiry-no-js.png`, fullPage: true });
-  const visit = await plainForm.goto(`${BASE}/enquiry`, { waitUntil: 'load' });
+  await plainForm.screenshot({ path: `${shots}/contact/send-no-js.png`, fullPage: true });
+  const visit = await plainForm.goto(`${BASE}/contact/send`, { waitUntil: 'load' });
   check(
-    'a visit to /enquiry goes to /contact',
+    'a visit to /contact/send goes to /contact',
     plainForm.url() === `${BASE}/contact`,
     `${visit?.status()} ${plainForm.url()}`,
   );

@@ -6,7 +6,7 @@ links]]`, backlinks, graph, ⌘K search, feeds, sitemap, JSON-LD, share cards).
 No CMS: content is Markdown edited by hand, reviewed with `astro preview`,
 served by two Cloudflare Workers. Every page is prerendered and served as a
 static asset; the only server code is cothink.ing's enquiry form, an Astro
-Action (`src/actions`) and `/enquiry`, the one page rendered on request,
+Action (`src/actions`) and `/contact/send`, the one page rendered on request,
 through `@astrojs/cloudflare` (jothamlim.com has no adapter). Everything else
 is what Astro ships; the custom parts are listed under "What is custom".
 
@@ -225,7 +225,7 @@ integration), so a site's `src/pages/` holds only its own views. Each reads
   `actions.<name>(formData)` and puts `isInputError(error)`'s `fields`
   under their fields; without JavaScript the form posts to a page with
   `export const prerender = false` that calls `Astro.callAction` and draws
-  the form again with its values and errors (`/enquiry`), listed in
+  the form again with its values and errors (`/contact/send`), listed in
   `wrangler.jsonc` `run_worker_first`. Secrets go in `astro.config.mjs`
   `env.schema` (read from `astro:env/server`), then `wrangler secret put`
   and `.dev.vars`.
@@ -248,7 +248,7 @@ npm test              # vitest: the markdown pipeline, the lib, both sites' cont
 npm run build         # both sites, each into sites/<site>/dist
 npm run build:force   # the same, with Astro's content cache cleared: after changing a Markdown plugin (see Verify)
 npm run dev           # both sites' astro dev in the background: jothamlim :4321, cothinking :4322
-npm run preview       # both sites' last build: jothamlim :4331, cothinking :4332 (in workerd, the form and /enquiry with it)
+npm run preview       # both sites' last build: jothamlim :4331, cothinking :4332 (in workerd, the form and /contact/send with it)
 npm run stop          # stops every dev and preview server
 npm run format        # prettier
 npm run note "Text"   # a new jothamlim note, named for the local minute; prints its path
@@ -285,7 +285,7 @@ is static assets only (`dist/`). cothink.ing's is built by
 pages in `dist/client` are assets, served first and free, and the script in
 `dist/server` (`main: "@astrojs/cloudflare/entrypoints/server"`; the build
 writes the full config to `dist/server/wrangler.json`) runs only for
-`run_worker_first: ["/enquiry", "/_actions/*"]` (listed because a form the
+`run_worker_first: ["/contact/send", "/_actions/*"]` (listed because a form the
 browser posts itself, a navigation, is otherwise answered by the assets with
 a 405). The adapter writes the `redirects` as 301s in `_redirects`. The
 enquiry form (`components/QuoteForm.astro`, on `<Enquiry>` and `/contact`)
@@ -298,7 +298,7 @@ enquiry to the owner through Resend, from `enquiries@cothink.ing` with the
 visitor as Reply-To, then a confirmation to the visitor (fixed words, sent
 in `locals.cfContext.waitUntil` after the answer, so the form can't relay a
 message to a stranger); the script then goes to `/thanks`. Without
-JavaScript the form posts to `/enquiry`, which calls the action with
+JavaScript the form posts to `/contact/send`, which calls the action with
 `Astro.callAction` and redirects to `/thanks` or draws the contact page
 again with the form refilled (Turnstile needs JavaScript, so there the
 visitor is pointed to email and WhatsApp). Secrets: the Worker secrets

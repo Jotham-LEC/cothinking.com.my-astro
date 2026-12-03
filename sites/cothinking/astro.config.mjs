@@ -11,7 +11,7 @@ export default gardenConfig({
   root: new URL('.', import.meta.url),
   site,
   otherSite,
-  // The enquiry form is an Astro Action (src/actions), and /enquiry, where it lands without JavaScript, is
+  // The enquiry form is an Astro Action (src/actions), and /contact/send, where it lands without JavaScript, is
   // rendered on request: both run in the Worker. Every other page is still a static file. Prerendering stays
   // on Node (the garden reads src/content with node:fs; the share cards use resvg), and images are optimised
   // at build with sharp, as before.

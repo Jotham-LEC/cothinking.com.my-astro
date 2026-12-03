@@ -1,6 +1,6 @@
 // The site's Astro Actions: the server code the pages call (https://docs.astro.build/en/guides/actions/).
 // One so far, `enquiry`: the enquiry form (components/QuoteForm.astro). Its script calls it in place
-// (scripts/quote-form.ts); without JavaScript the form posts to /enquiry, which calls it with
+// (scripts/quote-form.ts); without JavaScript the form posts to /contact/send, which calls it with
 // Astro.callAction. Astro checks the fields against the schema first (an input error, by field, never
 // reaches the handler) and refuses a POST from another site (`security.checkOrigin`).
 import { ActionError, defineAction } from 'astro:actions';

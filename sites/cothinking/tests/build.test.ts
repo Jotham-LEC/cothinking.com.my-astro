@@ -64,14 +64,14 @@ describe.skipIf(!built)('the cothink.ing build', () => {
     expect(lines).toContainEqual(['/wiki/what-is-geo', '/wiki/appearing-in-google-and-ai-search', '301']);
     expect(fs.existsSync(path.join(dist, 'articles.html'))).toBe(false);
   });
-  it('keeps /contact a static page, and /enquiry (the form without JavaScript) in the Worker only', () => {
+  it('keeps /contact a static page, and /contact/send (the form without JavaScript) in the Worker only', () => {
     const contact = read('contact.html');
-    expect(contact).toContain('action="/enquiry#get-in-touch"');
+    expect(contact).toContain('action="/contact/send#get-in-touch"');
     // Turnstile's container, with the test key outside CI; its script loads only when the form is used.
     expect(contact).toMatch(/<div data-turnstile data-sitekey="[^"]+"><\/div>/);
     expect(contact).not.toContain('challenges.cloudflare.com');
     expect(contact).toMatch(/aria-describedby="quote-email-error"/);
-    expect(fs.existsSync(path.join(dist, 'enquiry.html'))).toBe(false);
+    expect(fs.existsSync(path.join(dist, 'contact', 'send.html'))).toBe(false);
     const worker = JSON.parse(fs.readFileSync(path.resolve(dist, '../server/wrangler.json'), 'utf8'));
     expect(worker.assets).toMatchObject({ directory: '../client', not_found_handling: '404-page' });
     expect(worker.routes).toEqual([{ pattern: 'cothink.ing', custom_domain: true }]);

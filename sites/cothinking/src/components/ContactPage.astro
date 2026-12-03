@@ -1,6 +1,6 @@
 ---
 // The contact page: its intro (content/pages/contact.md), the enquiry form, then WhatsApp and the email address.
-// /contact draws it as a static page; /enquiry draws it on request, when a form sent without JavaScript comes
+// /contact draws it as a static page; /contact/send draws it on request, when a form sent without JavaScript comes
 // back with errors, the form refilled (`values`, `errors`, `error`: see QuoteForm).
 import { getEntry, render } from 'astro:content';
 import { urlOf } from '@garden/lib/load.ts';

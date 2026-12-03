@@ -1,6 +1,6 @@
 // The cothinking Worker, built by Astro's Cloudflare adapter (`npm run build -w sites/cothinking`): the static
 // pages in dist/client are served as assets, first and free; only what is not a file reaches the script in
-// dist/server: the enquiry form's Astro Action (/_actions/enquiry) and /enquiry, where the form lands without
+// dist/server: the enquiry form's Astro Action (/_actions/enquiry) and /contact/send, where the form lands without
 // JavaScript. The build writes the full config to dist/server/wrangler.json (this file plus the adapter's
 // part), and `wrangler deploy` here finds it through .wrangler/deploy/config.json.
 // Secrets, set once with `wrangler secret put <NAME>` (deploys keep them): RESEND_API_KEY, TURNSTILE_SECRET_KEY.
@@ -21,7 +21,7 @@
     "binding": "ASSETS",
     // The Worker's own addresses go straight to it. Without this, a form posted by the browser itself (a
     // navigation: `Sec-Fetch-Mode: navigate`) is answered by the assets, with a 405, before the Worker sees it.
-    "run_worker_first": ["/enquiry", "/_actions/*"],
+    "run_worker_first": ["/contact/send", "/_actions/*"],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash",
   },

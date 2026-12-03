@@ -1,4 +1,4 @@
-// The enquiry form's behaviour (components/QuoteForm.astro). Without it the form still posts, to /enquiry; with it:
+// The enquiry form's behaviour (components/QuoteForm.astro). Without it the form still posts, to /contact/send; with it:
 // - the visitor's first UTM tags (kept for the session by rememberUtm, which NextStep runs too) and the time the
 //   form loaded go into the hidden fields, so the email names the source and the action can spot a bot;
 // - a link with data-enquiry-about (a package's button), or ?about= on /contact, says what the enquiry is about;

@@ -1,7 +1,7 @@
 ---
 // The enquiry form. With JavaScript, scripts/quote-form.ts sends it to the `enquiry` Astro Action
 // (src/actions/index.ts) in place: errors show under their fields, and success goes to /thanks. Without it, the
-// form posts to /enquiry (rendered on request), which calls the same action and either goes to /thanks or shows
+// form posts to /contact/send (rendered on request), which calls the same action and either goes to /thanks or shows
 // the form again through this component, with what was typed (`values`) and what is wrong (`errors` by field,
 // `error` for the rest). The fields, their limits and types are lib/enquiry.ts's, as is every rule.
 // `about` names what the enquiry is about (the page, a package…); the hidden fields carry the page and the
@@ -35,7 +35,7 @@ const described = (name: Field) => ({
 
 <form
   method="post"
-  action="/enquiry#get-in-touch"
+  action="/contact/send#get-in-touch"
   class="not-prose mt-6 grid max-w-3xl gap-5 sm:grid-cols-2"
   data-quote-form
 >
