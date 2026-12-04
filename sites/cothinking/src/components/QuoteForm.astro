@@ -11,12 +11,14 @@ import Button from '@garden/components/Button.astro';
 import { LIMITS, UTM_KEYS, type Field, type FieldErrors, type FieldValues } from '@site/lib/enquiry.ts';
 type Props = {
   about?: string | null;
+  /** The free-text field's label: an IT fault's by default, a website's on the website pages. */
+  question?: string;
   path: string;
   values?: FieldValues;
   errors?: FieldErrors;
   error?: string | null;
 };
-const { about = null, path, values = {}, errors = {}, error = null } = Astro.props;
+const { about = null, question = 'What is happening?', path, values = {}, errors = {}, error = null } = Astro.props;
 const field =
   'rounded-site border-rule-strong bg-bg text-fg placeholder:text-subtle focus:border-accent aria-invalid:border-danger mt-1 block w-full border px-3 py-2 font-sans text-base focus:outline-none';
 const label = 'text-heading block font-sans text-sm font-semibold';
@@ -135,7 +137,7 @@ const described = (name: Field) => ({
   </div>
   <div class="sm:col-span-2">
     <label class={label} for={id('message')}>
-      What is happening? <span class="text-subtle font-normal">optional</span>
+      {question} <span class="text-subtle font-normal">optional</span>
     </label>
     <textarea
       class={`${field} min-h-32`}

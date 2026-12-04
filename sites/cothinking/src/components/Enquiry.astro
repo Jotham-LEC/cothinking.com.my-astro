@@ -5,11 +5,12 @@ import SectionHeading from '@garden/components/SectionHeading.astro';
 import { contact } from '@site/lib/contact.ts';
 import QuoteForm from './QuoteForm.astro';
 import Whatsapp from './Whatsapp.astro';
-type Props = { title?: string; intro?: string; about?: string | null; path: string };
+type Props = { title?: string; intro?: string; about?: string | null; question?: string; path: string };
 const {
   title = 'Get in touch',
   intro = 'Tell me what is happening. I will reply with what I think is wrong and a fixed price, before any work starts.',
   about = null,
+  question,
   path,
 } = Astro.props;
 ---
@@ -22,7 +23,7 @@ const {
   <SectionHeading id="get-in-touch" title={title} />
   <p class="text-muted mt-3 max-w-3xl">{intro}</p>
   <p class="text-muted mt-3 max-w-3xl">I reply within 3 business days.</p>
-  <QuoteForm about={about} path={path} />
+  <QuoteForm about={about} question={question} path={path} />
   <div class="border-rule mt-8 flex max-w-3xl flex-col gap-3 border-t pt-6 font-sans sm:flex-row sm:items-center">
     <p class="text-muted text-sm">Rather message me?</p>
     <Whatsapp about={about} />

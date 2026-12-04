@@ -1,6 +1,7 @@
 // The website calculator's engine (src/lib/stack.ts): every stack is a set of tools that work together, typical
 // business owners get the stack I would recommend, and every combination of answers gets a result.
 import { describe, expect, it } from 'vitest';
+import { campaignOn } from '../src/lib/campaign.ts';
 import {
   type Answers,
   compatible,
@@ -9,6 +10,7 @@ import {
   SECTIONS,
   recommend,
   STACKS,
+  offerFor,
   summarise,
   TOOLS,
   type Tool,
@@ -168,6 +170,18 @@ describe('recommend', () => {
 
   it('offers the refresh to an existing site that goes static', () => {
     expect(recommend(personas[0]![1]).offer).toMatchObject({ title: 'Website refresh', builds: true });
+  });
+
+  it('prices the refresh until the campaign’s last day (Malaysian time), then leaves it to the quote', () => {
+    const last = new Date('2027-01-15T23:59:00+08:00');
+    const after = new Date('2027-01-16T00:01:00+08:00');
+    expect(campaignOn(last)).toBe(true);
+    expect(campaignOn(after)).toBe(false);
+    const refresh = (today: Date) => offerFor('static', personas[0]![1], today);
+    expect(refresh(last).text).toContain('RM750 for 5 businesses that book by 15 January 2027.');
+    expect(refresh(after).text).not.toContain('RM');
+    expect(refresh(after).more).toBe('/website-refresh');
+    expect(refresh(last).text).not.toMatch(/week|days/);
   });
 
   it('names WordPress, builders and shops when they fit, then nudges towards a rebuild I do', () => {

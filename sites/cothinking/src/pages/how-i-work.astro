@@ -1,16 +1,15 @@
 ---
-// /how-i-work: its copy is this file, in Entry's `body` slot; the landing
-// entry gives the title and the head.
+// /how-i-work, a room: its copy is this file; the landing entry gives the title and the head. A longer summary is
+// /terms (content/pages/terms.md), with the fine print.
 import { getEntry } from 'astro:content';
-import { longDate } from '@garden/lib/dates.ts';
-import Entry from '@garden/components/Entry.astro';
+import Layout from '@garden/layouts/Layout.astro';
+import PageHeader from '@garden/components/PageHeader.astro';
 import { urlOf } from '@garden/lib/load.ts';
 import Prose from '@garden/components/Prose.astro';
 import SectionHeading from '@garden/components/SectionHeading.astro';
-import { contact, price, whatsappHref } from '@site/lib/contact.ts';
-import { relatedPages } from '@site/lib/related.ts';
+import { price } from '@site/lib/contact.ts';
 import { testimonialOf, workEntries } from '@site/lib/work.ts';
-import { prices, terms } from '@site/site.config.ts';
+import { prices } from '@site/site.config.ts';
 import AboutMe from '@site/components/AboutMe.astro';
 import EnquiryButton from '@site/components/EnquiryButton.astro';
 import Enquiry from '@site/components/Enquiry.astro';
@@ -20,7 +19,6 @@ import Related from '@site/components/Related.astro';
 import Timeline from '@site/components/Timeline.astro';
 const entry = (await getEntry('pages', 'how-i-work'))!;
 const testimonial = testimonialOf(await workEntries());
-const termsDate = longDate(new Date(terms.date));
 const jobs: [string, string | null][] = [
   ['Emails going to spam', '/emails-going-to-spam'],
   ['A website form that stopped sending enquiries', '/website-form-not-sending-emails'],
@@ -32,21 +30,11 @@ const jobs: [string, string | null][] = [
   ['Business email for your team', '/set-up-business-email'],
   ['Changes to your website', null],
 ];
-// The outline: the view's own h2s (the old site read them off the rendered body).
-const outline = [
-  ['prices', 'What a job costs'],
-  ['how-a-job-runs', 'How a job runs'],
-  ['common-jobs', 'Jobs I am often asked to do'],
-  ['care-plan', 'Care Plans'],
-  ['terms', 'The terms, in short'],
-  ...((await relatedPages(entry.data.related_wiki)).length ? [['related-wiki', 'Read more on the Wiki']] : []),
-  ['about-me', 'About me'],
-  ['get-in-touch', 'Get in touch'],
-].map(([id, text]) => ({ level: 2, id: id!, text: text! }));
 ---
 
-<Entry entry={entry} extraHeadings={outline}>
-  <div class="font-prose" slot="body">
+<Layout entry={entry} path={urlOf(entry)} room>
+  <div class="font-prose mx-auto max-w-4xl">
+    <PageHeader title={entry.data.title} />
     <Prose>
       <p>
         Every job has a fixed price, which I give you in writing before I start. The price holds even if the work takes
@@ -77,7 +65,7 @@ const outline = [
           },
           {
             title: 'I send you a price',
-            text: 'A fixed price in writing, with what it covers, usually within a day or two.',
+            text: 'A fixed price in writing, with what it covers, within 3 business days.',
           },
           {
             title: 'You approve it',
@@ -119,7 +107,7 @@ const outline = [
         If I built your site, a Care Plan keeps it hosted, backed up, updated, and monitored. Changes to the site are
         priced like any other job, so you pay only for the changes you ask for. Every website I build comes with its
         first 3 months of the Care Plan free, and in that time I fix, at no charge, anything that doesn't work as we
-        agreed. After those 3 months there is no support unless you subscribe to a Care Plan.
+        agreed. After those 3 months, a Care Plan keeps it looked after.
       </p>
       <div class="mt-8 grid gap-6 md:grid-cols-2">
         <article class="rounded-site border-rule bg-bg-elev border p-6">
@@ -145,39 +133,25 @@ const outline = [
         </article>
       </div>
       <p class="text-muted mt-6 max-w-3xl">
-        If the site goes down or is hacked, I start on it the same day, on a best-effort basis. You can leave with 30
-        days' notice, and I hand over everything.
+        If the site goes down or is hacked, it comes before my other work. You can leave with 30 days' notice, and I
+        hand over everything.
       </p>
     </section>
 
     <section class="mt-16 max-w-3xl" aria-labelledby="terms">
       <SectionHeading id="terms" title="The terms, in short" />
-      <p class="mt-4">
-        Before I start, we sign a one-page engagement letter with my Terms of Service attached. The signed terms are
-        what count. This is a summary of version {terms.version}, dated {termsDate}:
-      </p>
       <Prose class="mt-4">
         <ul>
           <li>Every job has a fixed price that you approve in writing. It changes only if the job changes.</li>
           <li>Your domain, email, and accounts stay in your name.</li>
           <li>What I make is yours once it is paid for. Your data is always yours.</li>
-          <li>
-            Payments more than 14 days overdue carry interest of 1% a month, and new work pauses at 30 days. I never
-            switch off a live site to chase a bill.
-          </li>
           <li>You can stop at any time. A Care Plan needs 30 days' notice.</li>
         </ul>
       </Prose>
-      <p class="mt-4">
-        To read the full Terms before you sign anything, ask me by
-        <a class="text-accent underline underline-offset-2" href={`mailto:${contact.email}`}>
-          email
-        </a>{' '}
-        or on
-        <a class="text-accent underline underline-offset-2" href={whatsappHref(entry.data.title)}>
-          WhatsApp
+      <p class="mt-4 font-sans text-sm">
+        <a class="text-accent" href="/terms">
+          Terms and fine print →
         </a>
-        .
       </p>
     </section>
 
@@ -201,4 +175,4 @@ const outline = [
 
     <Enquiry about={entry.data.title} path={urlOf(entry)} />
   </div>
-</Entry>
+</Layout>

@@ -3,7 +3,7 @@
 // career on jothamlim.com.
 import { Image } from 'astro:assets';
 import Prose from '@garden/components/Prose.astro';
-import portrait from '@garden/assets/portrait.jpg';
+import portrait from '@site/assets/jotham-portrait.webp';
 import { site } from '@site/site.config.ts';
 type Props = { heading: string; id: string; class?: string };
 const { heading, id, class: className } = Astro.props;
@@ -18,9 +18,10 @@ const jothamlim = site.otherSite.url;
     </h2>
     <Prose class="mt-2">
       <p>
-        I'm currently the Head of Global Marketing at Moojing, a China-based market-intelligence company. I also run
-        CoThinking, a web, IT and marketing consultancy based in Petaling Jaya. Before that I was a business journalist
-        at The Edge Malaysia, where I interviewed more than 700 business leaders.
+        I run CoThinking from Petaling Jaya, building and looking after websites for small businesses. I was a business
+        journalist at The Edge Malaysia, where I interviewed more than 700 business leaders, and I am also the Head of
+        Global Marketing at Moojing, a market-intelligence company. Both taught me what a website has to do for a
+        business: be found, be believed and bring in enquiries.
       </p>
     </Prose>
     <slot />

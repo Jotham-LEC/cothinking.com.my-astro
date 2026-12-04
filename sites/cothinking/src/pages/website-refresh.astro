@@ -1,0 +1,208 @@
+---
+// /website-refresh, a room: the website refresh, a redesign of an existing site as a static one, and its
+// limited-time campaign (lib/campaign.ts: the price, the places and the last day). While the campaign is on, the
+// page shows its price; after it, the refresh is quoted for each site. Its copy is written here.
+import { getEntry } from 'astro:content';
+import { urlOf } from '@garden/lib/load.ts';
+import Layout from '@garden/layouts/Layout.astro';
+import Button from '@garden/components/Button.astro';
+import Prose from '@garden/components/Prose.astro';
+import SectionHeading from '@garden/components/SectionHeading.astro';
+import { campaignEnds, campaignOn, REFRESH_PAGES, refreshCampaign } from '@site/lib/campaign.ts';
+import { BUILD, range } from '@site/lib/cost.ts';
+import { workEntries } from '@site/lib/work.ts';
+import EnquiryButton from '@site/components/EnquiryButton.astro';
+import Enquiry from '@site/components/Enquiry.astro';
+import Related from '@site/components/Related.astro';
+import Timeline from '@site/components/Timeline.astro';
+import WorkTiles from '@site/components/WorkTiles.astro';
+const entry = (await getEntry('pages', 'website-refresh'))!;
+const path = urlOf(entry);
+const on = campaignOn();
+const ends = campaignEnds();
+const { price, places } = refreshCampaign;
+// Sites built for clients, not the in-house ones.
+const clients = (await workEntries()).filter((w) => w.data.kind?.startsWith('CoThinking client')).slice(0, 3);
+const market = range(BUILD.static);
+const description = on
+  ? `A redesign of your existing website as a fast static site, with a blog your team updates and a year of hosting. RM${price} for ${places} businesses that book by ${ends}.`
+  : undefined;
+const included = [
+  ...REFRESH_PAGES,
+  'A blog or news page your team updates in a browser, with Pages CMS',
+  'Your current text and photos, lightly edited',
+  'A design that works on phones and loads fast',
+  'A contact form that emails you',
+  'Set up so Google can read it, with visitor numbers',
+  'A year of hosting',
+];
+---
+
+<Layout entry={entry} path={path} room seo={{ description }}>
+  <div class="font-prose mx-auto max-w-5xl">
+    <header class="max-w-3xl">
+      {on && (
+        <p class="text-accent font-sans text-sm font-semibold tracking-wide uppercase">
+          {places} places · book by {ends}
+        </p>
+      )}
+      <h1 class="text-heading font-heading mt-2 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
+        {on ? `Your website, redesigned for RM${price}` : 'Your website, redesigned'}
+      </h1>
+      <Prose class="mt-6">
+        <p>
+          If your website works but looks dated, I redesign it as a fast, modern site with your current text and photos,
+          a blog your team can update, and a year of hosting. You keep your domain, and everything stays in your name.
+        </p>
+        <p class="flex flex-wrap gap-3">
+          <EnquiryButton onPage about="the website refresh">
+            Ask for a refresh
+          </EnquiryButton>
+          <Button href="/website-cost-calculator" secondary>
+            What should my website cost?
+          </Button>
+        </p>
+      </Prose>
+    </header>
+
+    <section
+      class="rounded-site border-rule border-l-accent bg-bg-elev mt-16 grid gap-8 border border-l-4 p-6 sm:p-10 md:grid-cols-2"
+      aria-labelledby="price"
+    >
+      <div>
+        <SectionHeading id="price" title="The price" />
+        {on ? (
+          <>
+            <p class="mt-6 font-sans">
+              <span class="text-heading text-5xl font-extrabold">RM{price}</span>
+            </p>
+            <p class="text-muted mt-2 font-sans text-sm">
+              With a year of hosting. A fixed price, agreed before I start.
+            </p>
+          </>
+        ) : (
+          <p class="mt-6">A fixed price for your site, agreed before I start, with a year of hosting.</p>
+        )}
+      </div>
+      <Prose>
+        {on ? (
+          <p>
+            For {places} businesses that book by {ends} and agree to let me publish a before-and-after of their site and
+            a short testimonial. After that, I quote each refresh for the site.
+          </p>
+        ) : (
+          <p>Send me your website's address and I will reply with what I would change and a fixed price.</p>
+        )}
+        <p>
+          A small website in Malaysia typically costs {market} to design and build:{' '}
+          <a href="/website-cost-calculator#market-rates">see the market rates</a>. I can charge less because I build
+          with AI coding agents and write the parts that matter by hand:{' '}
+          <a href="/wiki/why-i-build-with-ai-and-by-hand">why I work this way</a>.
+        </p>
+      </Prose>
+    </section>
+
+    <section class="mt-24" aria-labelledby="included">
+      <SectionHeading id="included" title="What you get" />
+      <Prose class="mt-6 max-w-3xl">
+        <ul>
+          {included.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+        <p>
+          Extra pages, new copywriting, logos and photography are quoted separately. Your domain stays in your name, and
+          you pay for it directly.
+        </p>
+      </Prose>
+    </section>
+
+    <section class="mt-24 max-w-3xl" aria-labelledby="fit">
+      <SectionHeading id="fit" title="Is your site a good fit?" />
+      <div class="mt-8 grid gap-8 sm:grid-cols-2">
+        <div>
+          <h3 class="text-heading font-heading text-lg font-extrabold">A good fit</h3>
+          <Prose class="mt-2">
+            <ul>
+              <li>A company site of about ten pages or fewer</li>
+              <li>Text that changes a few times a year, plus news or articles</li>
+              <li>A simple contact form</li>
+              <li>A WordPress, Wix or old HTML site that looks dated</li>
+            </ul>
+          </Prose>
+        </div>
+        <div>
+          <h3 class="text-heading font-heading text-lg font-extrabold">Better as a full website</h3>
+          <Prose class="mt-2">
+            <ul>
+              <li>An online shop or payments</li>
+              <li>Logins, member areas or bookings</li>
+              <li>Staff who edit products or pages every week</li>
+              <li>Hundreds of products, or years of posts</li>
+            </ul>
+          </Prose>
+        </div>
+      </div>
+      <p class="mt-6">
+        If your site isn't a good fit, I will say so in my reply and suggest what would work. My{' '}
+        <a class="text-accent underline underline-offset-2" href="/websites">
+          website packages
+        </a>{' '}
+        cover the rest.
+      </p>
+    </section>
+
+    <section class="mt-24" aria-labelledby="how-it-works">
+      <SectionHeading id="how-it-works" title="How it works" />
+      <Timeline
+        steps={[
+          { title: 'Send your address', text: 'The form below, with your current website.' },
+          {
+            title: 'A fixed quote',
+            text: 'I reply within 3 business days with what I would change and the price.',
+          },
+          {
+            title: 'Deposit',
+            text: 'A deposit of RM200, part of the price and not refundable, and any new text or photos.',
+          },
+          { title: 'Preview', text: 'I build it and show you at a private address. One round of changes.' },
+          { title: 'Live', text: 'You pay the balance, and it goes live on your own domain.' },
+        ]}
+      />
+    </section>
+
+    {clients.length > 0 && (
+      <section class="mt-24" aria-labelledby="clients">
+        <SectionHeading id="clients" title="Sites I have built for clients" />
+        <WorkTiles clients={clients} />
+      </section>
+    )}
+
+    <section class="mt-24 max-w-3xl" aria-labelledby="fine-print">
+      <SectionHeading id="fine-print" title="The fine print" />
+      <Prose class="mt-6">
+        <ul>
+          <li>The RM200 deposit starts the work. It is part of the price, and it is not refundable.</li>
+          <li>One round of changes is included. You pay the balance before the site goes live.</li>
+          <li>After the first year, hosting is a yearly fee, or you can move to a Care Plan instead.</li>
+          {on && (
+            <li>At the campaign price, you agree that I can publish a before-and-after and a short testimonial.</li>
+          )}
+        </ul>
+        <p>
+          The rest is in my <a href="/terms">terms</a>.
+        </p>
+      </Prose>
+    </section>
+
+    <Related keys={entry.data.related_wiki} id="related-wiki" title="Read more on the Wiki" />
+
+    <Enquiry
+      path={path}
+      title="Ask for a refresh"
+      intro="Send me your website's address. I will reply with what I would change and a fixed price, before any work starts."
+      about="the website refresh"
+      question="What should the site do better?"
+    />
+  </div>
+</Layout>

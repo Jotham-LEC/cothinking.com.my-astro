@@ -8,8 +8,10 @@ import Button from '@garden/components/Button.astro';
 import Prose from '@garden/components/Prose.astro';
 import SectionHeading from '@garden/components/SectionHeading.astro';
 import ComputerDesktop from '@site/assets/icons/computer-desktop.svg';
+import Sparkles from '@site/assets/icons/sparkles.svg';
 import WrenchScrewdriver from '@site/assets/icons/wrench-screwdriver.svg';
-import desk from '@site/assets/jotham-desk.webp';
+import studio from '@site/assets/jotham-studio.webp';
+import { campaignEnds, campaignOn, refreshCampaign } from '@site/lib/campaign.ts';
 import { price } from '@site/lib/contact.ts';
 import { problemsInOrder } from '@site/lib/problems.ts';
 import { testimonialOf, workEntries } from '@site/lib/work.ts';
@@ -23,7 +25,39 @@ import WorkTiles from '@site/components/WorkTiles.astro';
 const home = (await getEntry('pages', 'home'))!;
 const problems = (await problemsInOrder()).slice(0, 5);
 const work = await workEntries();
+// Client work first: the in-house sites are on /work.
+const clientWork = work.filter((w) => w.data.kind?.startsWith('CoThinking client'));
 const testimonial = testimonialOf(work);
+// While the refresh campaign is on, the hero is its offer (lib/campaign.ts); after it, the general one.
+const campaign = campaignOn();
+const rungs = [
+  {
+    icon: Sparkles,
+    title: 'Website refresh',
+    price: campaign ? `RM${refreshCampaign.price}` : 'A fixed quote',
+    text: campaign
+      ? `Your dated site redesigned, with a blog and a year of hosting. For ${refreshCampaign.places} businesses that book by ${campaignEnds()}.`
+      : 'Your dated site redesigned, with a blog and a year of hosting.',
+    href: '/website-refresh',
+    link: 'The website refresh',
+  },
+  {
+    icon: ComputerDesktop,
+    title: 'A new website',
+    price: `From RM${price(prices.starter)}`,
+    text: 'A site your staff update themselves: products, articles and case studies.',
+    href: '/websites',
+    link: 'Website packages',
+  },
+  {
+    icon: WrenchScrewdriver,
+    title: 'Care and IT jobs',
+    price: `From RM${price(prices.carePlanCore)} a month`,
+    text: 'A Care Plan for a site I built, and email and IT jobs at a fixed price each, billed monthly.',
+    href: '/how-i-work',
+    link: 'How I work and prices',
+  },
+];
 ---
 
 <Layout entry={home} path={urlOf(home)} room>
@@ -32,29 +66,53 @@ const testimonial = testimonialOf(work);
       {/* The page's largest paint: `priority` loads it first (eager, fetchpriority="high").
           It is at most 384px wide, and about 450px beside the text from lg. */}
       <Image
-        src={desk}
-        alt="Jotham Lim at his desk, with a client's website and its code open side by side on his laptop"
+        src={studio}
+        alt="Jotham Lim, smiling, seated in a white T-shirt against a plain background"
         widths={[480, 960]}
         sizes="(min-width: 1024px) 452px, 384px"
         priority
-        class="rounded-site border-rule bg-bg-elev mb-8 aspect-[3/2] w-full max-w-sm border object-cover object-[50%_30%] lg:order-last lg:col-span-5 lg:mb-0 lg:aspect-auto lg:max-w-none"
+        class="rounded-site border-rule bg-bg-elev mb-8 aspect-[4/3] w-full max-w-sm border object-cover object-[50%_12%] lg:order-last lg:col-span-5 lg:mb-0 lg:aspect-[4/5] lg:max-w-none"
       />
       <div class="max-w-3xl lg:col-span-7 lg:max-w-none">
+        {campaign && (
+          <p class="text-accent mb-3 font-sans text-sm font-semibold tracking-wide uppercase">
+            Website refresh · {refreshCampaign.places} places · book by {campaignEnds()}
+          </p>
+        )}
         <h1 class="after:bg-accent motion-safe:after:animate-blink text-heading font-heading text-3xl font-extrabold tracking-tight text-balance after:ml-[0.2em] after:inline-block after:h-[0.85em] after:w-[0.5em] after:align-[-0.05em] after:content-[''] sm:text-5xl print:after:hidden">
-          Web, IT and marketing services for Malaysian SMEs
+          {campaign
+            ? `Your website, redesigned for RM${refreshCampaign.price}`
+            : 'Websites for Malaysian small businesses, at a fixed price'}
         </h1>
         <Prose class="mt-6">
-          <p>
-            Most SMEs understand that IT and the web matter, but they are never urgent, until something breaks. Based in
-            Petaling Jaya, I help business owners fix immediate technical issues and set up a solid foundation, so that
-            you can focus on running your core business.
-          </p>
-          {/* The cost calculator first: a visitor not ready to write can still find out what a site should cost. */}
+          {campaign ? (
+            <p>
+              Based in Petaling Jaya, I redesign dated small-business websites with your current text and photos, a blog
+              your team can update, and a year of hosting. For {refreshCampaign.places} businesses that book by{' '}
+              {campaignEnds()}.
+            </p>
+          ) : (
+            <p>
+              I'm Jotham, a web developer in Petaling Jaya. I build websites that your business owns, at a price agreed
+              before I start, and I look after them, along with the email and IT problems that come with them.
+            </p>
+          )}
+          {/* The campaign's page first while it is on; else the cost calculator, for a visitor not ready to write. */}
           <p class="flex flex-wrap gap-3">
-            <Button href="/website-cost-calculator">What should my website cost?</Button>
-            <EnquiryButton onPage secondary>
-              Get a quote
-            </EnquiryButton>
+            {campaign ? (
+              <Button href="/website-refresh">See the website refresh</Button>
+            ) : (
+              <Button href="/website-cost-calculator">What should my website cost?</Button>
+            )}
+            {campaign ? (
+              <Button href="/website-cost-calculator" secondary>
+                What should my website cost?
+              </Button>
+            ) : (
+              <EnquiryButton onPage secondary>
+                Get a quote
+              </EnquiryButton>
+            )}
           </p>
         </Prose>
       </div>
@@ -62,11 +120,11 @@ const testimonial = testimonialOf(work);
 
     {work.length > 0 && (
       <section class="mt-24" aria-labelledby="websites">
-        <SectionHeading id="websites" title="Websites I have built" />
-        <WorkTiles clients={work.slice(0, 3)} />
+        <SectionHeading id="websites" title="Sites I have built for clients" />
+        <WorkTiles clients={clientWork.slice(0, 3)} />
         <p class="mt-8 font-sans text-sm">
           <a class="text-accent" href="/work">
-            Past projects →
+            All my work →
           </a>
         </p>
       </section>
@@ -81,43 +139,48 @@ const testimonial = testimonialOf(work);
       </figure>
     )}
 
-    <section
-      class="rounded-site border-rule border-l-accent bg-bg-elev mt-24 max-w-4xl border border-l-4 p-6 sm:p-10"
-      aria-labelledby="how-i-work"
-    >
-      <SectionHeading id="how-i-work" title="Start small" />
+    {/* Three ways to start, cheapest first: the refresh, a website, then the care and the jobs after it. */}
+    <section class="mt-24" aria-labelledby="how-i-work">
+      <SectionHeading id="how-i-work" title="Three ways to work with me" />
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        {rungs.map((r) => (
+          <a
+            href={r.href}
+            class="group rounded-site border-rule bg-bg-elev hover:border-accent flex flex-col border p-6 no-underline"
+          >
+            <span class="bg-accent-soft text-accent flex size-12 items-center justify-center rounded-full">
+              <r.icon class="size-6" />
+            </span>
+            <h3 class="text-heading group-hover:text-accent font-heading mt-4 text-lg font-extrabold">{r.title}</h3>
+            <p class="text-heading mt-2 font-sans text-xl font-extrabold">{r.price}</p>
+            <p class="mt-2 flex-1">{r.text}</p>
+            <p class="text-accent mt-4 font-sans text-sm">{r.link} →</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="mt-24 max-w-4xl" aria-labelledby="ai-and-by-hand">
+      <SectionHeading id="ai-and-by-hand" title="Built with AI, and by hand" />
       <div class="mt-8 grid gap-8 sm:grid-cols-2">
-        <div class="flex gap-4">
-          <span class="bg-accent-soft text-accent flex size-12 shrink-0 items-center justify-center rounded-full">
-            <ComputerDesktop class="size-6" />
-          </span>
-          <div>
-            <h3 class="text-heading font-heading text-lg font-extrabold">Websites</h3>
-            <p class="mt-1">
-              Two website packages, from RM{price(prices.starter)} at the launch price, for the first five clients who
-              agree to a short case study. Not sure what you need?{' '}
-              <a class="text-accent underline underline-offset-2" href="/website-cost-calculator">
-                See what your website should cost
-              </a>
-              .
-            </p>
-          </div>
+        <div>
+          <h3 class="text-heading font-heading text-lg font-extrabold">AI to keep the price down</h3>
+          <p class="mt-1">
+            AI coding agents write the repetitive parts and review my work before it goes live. Not using them would
+            mean charging you for hours a machine can save.
+          </p>
         </div>
-        <div class="flex gap-4">
-          <span class="bg-accent-soft text-accent flex size-12 shrink-0 items-center justify-center rounded-full">
-            <WrenchScrewdriver class="size-6" />
-          </span>
-          <div>
-            <h3 class="text-heading font-heading text-lg font-extrabold">Web, IT and marketing jobs</h3>
-            <p class="mt-1">
-              You pay only for the jobs you ask for after they are done with a monthly billing, with no minimum spend.
-            </p>
-          </div>
+        <div>
+          <h3 class="text-heading font-heading text-lg font-extrabold">By hand for what matters</h3>
+          <p class="mt-1">
+            I write the structure and the risky parts myself (where enquiries go, personal data, email records) and
+            review everything else. So I know the site is right, and where to look when something breaks.
+          </p>
         </div>
       </div>
       <p class="mt-8 font-sans text-sm">
-        <a class="text-accent" href="/how-i-work">
-          How I work and prices →
+        <a class="text-accent" href="/wiki/why-i-build-with-ai-and-by-hand">
+          Why I work this way →
         </a>
       </p>
     </section>

@@ -4,6 +4,7 @@
 //
 // It is a lead-qualifying tool, not an oracle: it only has to point a business owner at a sensible stack, and never
 // at tools that don't work together. Every stack is a fixed set of tools (`variants`), checked against `RULES`.
+import { campaignEnds, campaignOn, refreshCampaign } from './campaign.ts';
 import { estimate, range, type Estimate } from './cost.ts';
 
 // --- The tools ---------------------------------------------------------------------------------------------------
@@ -773,9 +774,9 @@ const PLATFORM: Partial<Record<string, StackId>> = {
  * What I would do, and the result's button (`cta`). For the platforms I don't build (website builders, WordPress,
  * online shops) the result still names what fits, then offers what I would build instead: `builds` is false, so the
  * page says "my alternative" rather than "I build this for less". The price is the reply to the form, below the
- * market rate the result shows.
+ * market rate the result shows. `more` is a page about the offer, linked beside the button (the refresh's).
  */
-export type Offer = { title: string; text: string; cta: string; builds: boolean };
+export type Offer = { title: string; text: string; cta: string; builds: boolean; more?: string };
 export type Result = {
   best: Stack;
   runnerUp: Stack;
@@ -832,7 +833,13 @@ export function recommend(answers: Answers): Result {
 }
 
 /** What I would do for this stack and these answers. */
-export function offerFor(id: StackId, answers: Answers): Offer {
+/** The refresh's price while the campaign is on (its places and last day), else nothing: it is quoted. */
+const refreshPrice = (today: Date): string =>
+  campaignOn(today)
+    ? ` RM${refreshCampaign.price} for ${refreshCampaign.places} businesses that book by ${campaignEnds()}.`
+    : '';
+
+export function offerFor(id: StackId, answers: Answers, today: Date = new Date()): Offer {
   const hasSite = answers.existing !== undefined && answers.existing !== 'none';
   const quote = 'Get a fixed quote for this';
   const rebuild = 'Rebuild my site';
@@ -849,9 +856,10 @@ export function offerFor(id: StackId, answers: Answers): Offer {
       return hasSite
         ? {
             title: 'Website refresh',
-            text: 'I redesign your existing site as a fast static site on Cloudflare, with your current text and photos, in about a week. You keep your domain.',
+            text: `I redesign your existing site as a fast static site: Home, About, Contact, up to three pages for your services, and a blog your team updates in a browser, with your current text and photos and a year of hosting. You keep your domain.${refreshPrice(today)}`,
             cta: 'Refresh my site',
             builds: true,
+            more: '/website-refresh',
           }
         : {
             title: 'A small static site',
@@ -868,7 +876,7 @@ export function offerFor(id: StackId, answers: Answers): Offer {
       const title = complete ? 'Complete Website' : 'Starter Website';
       const text = complete
         ? `I write the copy and design the site; your staff edit two kinds of content, such as products and case studies.${answers.roles === 'roles' ? ' Roles and approvals need Statamic Pro, a licence of USD 349 for the site.' : ''}`
-        : 'Built from your text and photos, with products and articles your staff can edit. Live in about two weeks.';
+        : 'Built from your text and photos, with products and articles your staff can edit.';
       // Any site but a Laravel one kept as it is gets rebuilt.
       return hasSite && !(answers.existing === 'laravel' && answers.keep === 'keep')
         ? { title: `Looking to rebuild your site? The ${title}`, text, cta: rebuild, builds: true }
@@ -885,9 +893,10 @@ export function offerFor(id: StackId, answers: Answers): Offer {
       return hasSite
         ? {
             title: 'Looking to rebuild your site?',
-            text: 'A builder is fine if you are happy editing it yourself, and you may not need a developer. If you would rather own a site that is fast and costs almost nothing to host, I rebuild builder sites in Astro: the website refresh.',
+            text: `A builder is fine if you are happy editing it yourself, and you may not need a developer. If you would rather own a site that is fast and costs almost nothing to host, I rebuild builder sites in Astro: the website refresh.${refreshPrice(today)}`,
             cta: rebuild,
             builds: false,
+            more: '/website-refresh',
           }
         : {
             title: 'Rather own your site?',

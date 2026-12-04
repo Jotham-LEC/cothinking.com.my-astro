@@ -215,6 +215,9 @@ function finish(): void {
   set('offer-title', result.offer.title);
   set('offer-text', result.offer.text);
   set('cta', result.offer.cta);
+  const more = $(r, '[data-r="more"]')!;
+  more.hidden = !result.offer.more;
+  if (result.offer.more) more.querySelector('a')!.href = result.offer.more;
 
   // The enquiry form below: what the calculator learned, so the email arrives with it.
   const site = String(new FormData(c.form).get('site') ?? '').trim();

@@ -4,6 +4,7 @@
 // the JSON-LD below build on.
 import type { SiteConfig } from '@garden/lib/site.ts';
 // Relative: astro.config.mjs loads this file before the @site alias exists.
+import { campaignOn } from './lib/campaign.ts';
 import { businessLine, contact, telephone, whatsappHref } from './lib/contact.ts';
 
 export const site = {
@@ -53,32 +54,35 @@ export const site = {
       { title: 'Home', entry: 'pages/home' },
       { entry: 'pages/problem-statements' },
       { entry: 'pages/websites' },
+      { entry: 'pages/website-refresh' },
       { entry: 'pages/website-cost-calculator' },
       { entry: 'pages/how-i-work' },
       { entry: 'pages/work' },
       { entry: 'pages/wiki' },
+      { entry: 'pages/contact' },
     ],
-    // The last link is the header's one call to action (garden/components/Header.astro): the cost calculator.
-    // WhatsApp is beside every enquiry form and in the footer instead.
+    // What a buyer needs, and one button: the last link is the header's call to action (garden/components/Header.astro),
+    // the cost calculator. Problems, the wiki and the contact page are in the footer and the menu; WhatsApp is beside
+    // every enquiry form and in the footer. While the refresh campaign is on (lib/campaign.ts), its page follows Websites; the build after it ends drops it.
     header: [
-      { title: 'Problems I fix', entry: 'pages/problem-statements' },
       { entry: 'pages/websites' },
-      { title: 'Prices', entry: 'pages/how-i-work' },
+      ...(campaignOn() ? [{ entry: 'pages/website-refresh' }] : []),
       { entry: 'pages/work' },
-      { entry: 'pages/wiki' },
-      { title: 'Get in touch', entry: 'pages/contact' },
+      { title: 'Prices', entry: 'pages/how-i-work' },
       { title: 'Get an estimate', entry: 'pages/website-cost-calculator' },
     ],
     footer: [
       {
         title: 'CoThinking',
         children: [
-          { title: 'Problems I fix', entry: 'pages/problem-statements' },
           { entry: 'pages/websites' },
+          { entry: 'pages/website-refresh' },
           { entry: 'pages/website-cost-calculator' },
           { entry: 'pages/how-i-work' },
           { entry: 'pages/work' },
+          { title: 'Problems I fix', entry: 'pages/problem-statements' },
           { entry: 'pages/wiki' },
+          { entry: 'pages/terms' },
           { entry: 'pages/privacy' },
         ],
       },
@@ -145,9 +149,7 @@ export const site = {
 /** Prices in RM, as printed by the Websites and How I work pages. */
 export const prices = {
   starter: 3900,
-  starterList: 6500,
   complete: 5900,
-  completeList: 9900,
   carePlanCore: 130,
   carePlanComplete: 230,
 };

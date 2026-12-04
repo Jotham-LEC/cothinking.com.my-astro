@@ -1,14 +1,13 @@
 ---
-// /websites: its copy is this file, in Entry's `body` slot; the prices come
-// from site.config.ts.
+// /websites, a room: its copy is this file; the prices come from site.config.ts.
 import { getEntry } from 'astro:content';
-import Entry from '@garden/components/Entry.astro';
+import Layout from '@garden/layouts/Layout.astro';
+import PageHeader from '@garden/components/PageHeader.astro';
 import { urlOf } from '@garden/lib/load.ts';
 import Button from '@garden/components/Button.astro';
 import Prose from '@garden/components/Prose.astro';
 import SectionHeading from '@garden/components/SectionHeading.astro';
 import { price } from '@site/lib/contact.ts';
-import { relatedPages } from '@site/lib/related.ts';
 import { workEntries } from '@site/lib/work.ts';
 import { prices } from '@site/site.config.ts';
 import EnquiryButton from '@site/components/EnquiryButton.astro';
@@ -17,23 +16,12 @@ import Related from '@site/components/Related.astro';
 import Timeline from '@site/components/Timeline.astro';
 import WorkTiles from '@site/components/WorkTiles.astro';
 const entry = (await getEntry('pages', 'websites'))!;
-const clients = (await workEntries()).slice(0, 3);
-// The outline: the view's own h2s (the old site read them off the rendered body).
-const outline = [
-  ['cost-calculator', 'Website cost calculator'],
-  ['packages', 'Packages'],
-  ['how-a-build-runs', 'How a build runs'],
-  ['not-included', "What's not included"],
-  ['after-launch', 'After launch'],
-  ['custom-web-apps', 'Custom web apps'],
-  ...(clients.length ? [['websites', 'Websites I have built']] : []),
-  ...((await relatedPages(entry.data.related_wiki)).length ? [['related-wiki', 'Read more on the Wiki']] : []),
-  ['get-in-touch', 'Ask about a website'],
-].map(([id, text]) => ({ level: 2, id: id!, text: text! }));
+const clients = (await workEntries()).filter((w) => w.data.kind?.startsWith('CoThinking client')).slice(0, 3);
 ---
 
-<Entry entry={entry} extraHeadings={outline}>
-  <div class="font-prose" slot="body">
+<Layout entry={entry} path={urlOf(entry)} room>
+  <div class="font-prose mx-auto max-w-5xl">
+    <PageHeader title={entry.data.title} />
     <Prose class="max-w-3xl">
       <p>
         I build websites in two packages. Most of the small businesses I work with need the same things: a site that
@@ -64,7 +52,7 @@ const outline = [
       <h2 id="packages" class="sr-only">
         Packages
       </h2>
-      <div class="grid gap-6">
+      <div class="grid gap-6 md:grid-cols-2">
         <article
           id="starter-website"
           class="rounded-site border-rule bg-bg-elev min-w-0 scroll-mt-20 border p-6 wrap-break-word sm:p-8"
@@ -73,8 +61,7 @@ const outline = [
           <p class="mt-3 font-sans">
             <span class="text-heading text-4xl font-extrabold">RM{price(prices.starter)}</span>
           </p>
-          <p class="text-muted mt-1 font-sans text-sm">Launch price, normally RM{price(prices.starterList)}.</p>
-          <p class="text-muted mt-2 text-sm">Built from your text and photos. Live in about two weeks.</p>
+          <p class="text-muted mt-2 text-sm">Built from your text and photos.</p>
           <Prose class="mt-4">
             <ul>
               <li>Home, About and Contact</li>
@@ -100,8 +87,7 @@ const outline = [
           <p class="mt-3 font-sans">
             <span class="text-heading text-4xl font-extrabold">RM{price(prices.complete)}</span>
           </p>
-          <p class="text-muted mt-1 font-sans text-sm">Launch price, normally RM{price(prices.completeList)}.</p>
-          <p class="text-muted mt-2 text-sm">I write the copy and design the site. Live in about four weeks.</p>
+          <p class="text-muted mt-2 text-sm">I write the copy and design the site.</p>
           <Prose class="mt-4">
             <ul>
               <li>Everything in the Starter</li>
@@ -122,8 +108,7 @@ const outline = [
         </article>
       </div>
       <p class="text-muted mt-6 max-w-3xl">
-        The launch prices are for the first five clients who agree to a short case study that you approve. NGOs always
-        pay the launch price. You pay half up front and half before the site goes live. Two rounds of changes are
+        You pay half up front and half before the site goes live, and NGOs get a discount. Two rounds of changes are
         included, and you have 7 business days to review each one.
       </p>
       <p class="text-muted mt-4 max-w-3xl">
@@ -165,7 +150,7 @@ const outline = [
         </h2>
         <p class="mt-3">
           Every website comes with 3 months of the Care Plan free, and in that time I fix, at no charge, anything that
-          doesn't work as we agreed. After that there is no support unless you subscribe to a Care Plan: RM
+          doesn't work as we agreed. After that, a Care Plan keeps the site hosted, backed up and looked after: RM
           {price(prices.carePlanCore)} a month for the Starter, or RM{price(prices.carePlanComplete)} for the Complete.
           <a class="text-accent underline underline-offset-2" href="/how-i-work#care-plan">
             More on Care Plans
@@ -191,8 +176,8 @@ const outline = [
 
     {clients.length > 0 && (
       <section class="mt-16" aria-labelledby="websites">
-        <SectionHeading id="websites" title="Websites I have built" />
-        <WorkTiles clients={clients} narrow />
+        <SectionHeading id="websites" title="Sites I have built for clients" />
+        <WorkTiles clients={clients} />
       </section>
     )}
 
@@ -203,6 +188,7 @@ const outline = [
       title="Ask about a website"
       intro="Tell me about your business and what the site is for. I will tell you which package fits and what would cost extra."
       about={entry.data.title}
+      question="What should the site do better?"
     />
   </div>
-</Entry>
+</Layout>

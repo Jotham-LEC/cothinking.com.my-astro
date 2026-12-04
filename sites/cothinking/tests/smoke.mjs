@@ -24,7 +24,12 @@ async function both(page, shots, name) {
 async function run({ page, BASE, check, shots }) {
   // A room: the home page.
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  check('home h1', (await page.locator('main h1').textContent())?.includes('Web, IT and marketing'));
+  // The general hero, or the website refresh's while its campaign is on (lib/campaign.ts).
+  const h1 = (await page.locator('main h1').textContent()) ?? '';
+  check('home h1', h1.includes('Websites for Malaysian small businesses') || h1.includes('redesigned for RM'));
+  await page.goto(`${BASE}/website-refresh`, { waitUntil: 'networkidle' });
+  check('website refresh page', (await page.locator('main h1').textContent())?.includes('Your website, redesigned'));
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   // The header: one call to action, the cost calculator; no WhatsApp, reader mode or search box (an icon instead).
   const header = page.locator('header nav[aria-label="Header"]');
   check(
@@ -49,7 +54,9 @@ async function run({ page, BASE, check, shots }) {
   await page.setViewportSize({ width: 1100, height: 900 });
   await page.click('button[popovertarget="explorer"]');
   check('room drawer opens at lg', await page.locator('#explorer').evaluate((el) => el.matches(':popover-open')));
-  check('room drawer lists the menu', (await page.locator('[data-drawer-menu] a').count()) >= 5);
+  // A room's drawer is the header's links but the call to action (Websites, Work, Prices, and the refresh during its
+  // campaign); the rest of the site is in the footer.
+  check('room drawer lists the menu', (await page.locator('[data-drawer-menu] a').count()) >= 3);
   await page.screenshot({ path: `${shots}/home-drawer.png` });
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -363,7 +370,7 @@ async function run({ page, BASE, check, shots }) {
     'room drawer opens without JavaScript',
     await plain.locator('#explorer').evaluate((el) => el.matches(':popover-open')),
   );
-  check('menu links reachable without JavaScript', (await plain.locator('[data-drawer-menu] a').count()) >= 5);
+  check('menu links reachable without JavaScript', (await plain.locator('[data-drawer-menu] a').count()) >= 3);
   await noJs.close();
 }
 

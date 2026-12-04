@@ -18,6 +18,7 @@ export async function getStaticPaths() {
     'wiki',
     'contact',
     'website-cost-calculator',
+    'website-refresh',
   ];
   const pages = await getCollection('pages', (p) => !p.data.draft && !OWN.includes(p.id));
   const problems = await getCollection('problems', (p) => !p.data.draft);

@@ -22,7 +22,17 @@ describe.skipIf(!built)('the cothink.ing build', () => {
     expect(home).toContain('ns.html?id=GTM-K59BBZ9S');
   });
   it('draws the rooms on the terminal ground, without the rail or the status line', () => {
-    for (const room of ['index.html', 'privacy.html', 'work/ultimate-circle.html']) {
+    // The sales pages too: a buyer sees the offer, not the wiki's columns.
+    for (const room of [
+      'index.html',
+      'privacy.html',
+      'work/ultimate-circle.html',
+      'websites.html',
+      'how-i-work.html',
+      'work.html',
+      'website-refresh.html',
+      'terms.html',
+    ]) {
       const html = read(room);
       expect(html).toMatch(/<body[^>]*class="[^"]*bg-terminal/);
       expect(html).toContain('<div class="shell" data-room>');

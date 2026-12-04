@@ -1,29 +1,44 @@
 ---
-// /work: its introduction, written here, then the work collection as tiles
-// in its order.
+// /work, a room: its introduction, written here, then the work collection as tiles in its order: the sites built for
+// CoThinking clients first, then the ones I built in-house as a marketing manager.
 import { getEntry } from 'astro:content';
-import Entry from '@garden/components/Entry.astro';
+import { urlOf } from '@garden/lib/load.ts';
+import Layout from '@garden/layouts/Layout.astro';
+import PageHeader from '@garden/components/PageHeader.astro';
 import Prose from '@garden/components/Prose.astro';
+import SectionHeading from '@garden/components/SectionHeading.astro';
 import NextStep from '@site/components/NextStep.astro';
 import WorkTiles from '@site/components/WorkTiles.astro';
 import { workEntries } from '@site/lib/work.ts';
 const entry = (await getEntry('pages', 'work'))!;
+const work = await workEntries();
+const isClient = (w: (typeof work)[number]) => w.data.kind?.startsWith('CoThinking client') ?? false;
+const clients = work.filter(isClient);
+const inHouse = work.filter((w) => !isClient(w));
 ---
 
-<Entry entry={entry}>
-  <Fragment slot="body">
-    <Prose>
+<Layout entry={entry} path={urlOf(entry)} room>
+  <div class="font-prose mx-auto max-w-6xl">
+    <PageHeader title={entry.data.title} />
+    <Prose class="max-w-3xl">
       <p>
-        Websites I have built, all of them live. I built the Innov8tif and Pixaproof sites in-house while I was their
-        marketing manager, and the others are CoThinking clients. A tile with a case study opens it, and the others open
-        the site itself.
+        Websites I have built, all of them live. A tile with a case study opens it, and the others open the site itself.
       </p>
     </Prose>
 
-    {/* The tiles' titles are h3s: this keeps the outline in order. */}
-    <h2 class="sr-only">Websites I have built</h2>
-    <WorkTiles clients={await workEntries()} narrow />
+    <section class="mt-12" aria-labelledby="clients">
+      <SectionHeading id="clients" title="For clients" />
+      <WorkTiles clients={clients} />
+    </section>
+
+    {inHouse.length > 0 && (
+      <section class="mt-20" aria-labelledby="in-house">
+        <SectionHeading id="in-house" title="In-house, as a marketing manager" />
+        <p class="text-muted mt-3 max-w-3xl">Sites I wrote and built while I was the company's marketing manager.</p>
+        <WorkTiles clients={inHouse} />
+      </section>
+    )}
 
     <NextStep about={entry.data.title} />
-  </Fragment>
-</Entry>
+  </div>
+</Layout>
