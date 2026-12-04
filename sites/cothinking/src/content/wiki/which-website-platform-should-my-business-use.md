@@ -35,7 +35,7 @@ If you have a website already, add a sixth: keep its platform, or start again? A
 | Laravel with Inertia, Vue or React | Logins, bookings, dashboards: a web app | Staff, in screens built for the job | A server, and a developer to look after it | Low to medium: standard frameworks, custom code |
 | Nuxt (Vue) or Next.js (React) | A site already built on them, or one that is the main sales channel | Staff, through a CMS beside it | Hosting for the framework, plus the CMS | Medium: tied to the framework |
 
-*Statamic's prices as of October 2026; see [why I build on BLaST](blast-stack.md) for the plugins a typical WordPress site pays for each year.*
+*Statamic's prices as of October 2026; see [why I build on BLaST](./blast-stack.md) for the plugins a typical WordPress site pays for each year.*
 
 ## Which tools work together
 
