@@ -37,4 +37,4 @@ DEV_FILES/
 .claude/settings.local.json
 
 # Marketing projects: kept local while the repo is public (see projects/*/README.org)
-projects/
+/projects/

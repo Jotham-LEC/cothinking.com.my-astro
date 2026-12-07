@@ -58,6 +58,11 @@
     content: '↗';
   }
 
+  /* A linked picture: the arrow would sit alone on the line below it. */
+  .external-link:has(> img)::after {
+    content: none;
+  }
+
   /* ── Images ─────────────────────────────────────────────────────── */
 
   .zoomable {

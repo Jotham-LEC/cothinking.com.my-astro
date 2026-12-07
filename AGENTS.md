@@ -34,7 +34,7 @@ sites/<site>/          one Astro root each: jothamlim, cothinking
   public/              what is served as is: PDFs and their previews, the SVG diagram pairs, favicons, logos, _headers, and jothamlim's /media/profile-400.jpg (a stable URL for the JSON-LD and the home page)
   src/pages/           the site's own routes: one file per view, [slug].astro for the plain pages (the shared ones are injected)
   src/components/      the site's own views (cothinking's calculator/: a question as its kind asks, and the icon map); src/styles/site.css imports the garden's and adds its @source folders
-  src/lib/             the site's own helpers on Astro entries (jothamlim: listing.ts, the archives' order; cothinking: problems and work in order, related (reference fields), contact (the email and phone, written once), stack (the website cost calculator's questions in four steps, single, multiple or slider, its stacks with their layers, and the scoring), cost (the market rates it shows, and the page prints as tables for crawlers: build, what each need adds, yearly, five years, what quotes leave out), enquiry (the enquiry form's schema, emails and checks), campaign (the website refresh's scope and its limited-time price, places and last day: /website-refresh, the home hero, the header link and the calculator read it))
+  src/lib/             the site's own helpers on Astro entries (jothamlim: listing.ts, the archives' order, and projects.ts, the AI labels; cothinking: problems and work in order, related (reference fields), contact (the email and phone, written once), stack (the website cost calculator's questions in four steps, single, multiple or slider, its stacks with their layers, and the scoring), cost (the market rates it shows, and the page prints as tables for crawlers: build, what each need adds, yearly, five years, what quotes leave out), enquiry (the enquiry form's schema, emails and checks), campaign (the website refresh's scope and its limited-time price, places and last day: /website-refresh, the home hero, the header link and the calculator read it))
   src/actions/         cothinking only: the Astro Actions (index.ts: `enquiry`, the form's back end; see Deploy)
   tests/               build.test.ts (reads the build: dist/, or dist/client with an adapter), smoke.mjs (Playwright against the preview); cothinking: enquiry.test.ts
 scripts/               snapshot.mjs and diff-snapshot.mjs: compare two builds page by page; dist.mjs: where a build's pages are; note.mjs: `npm run note "Text"`
@@ -194,6 +194,15 @@ integration), so a site's `src/pages/` holds only its own views. Each reads
   takes), `type: photo` when it shows a picture or video (else `text`, the
   default); pictures under `src/assets/media/notes/`, a video under
   `public/media/notes/` as a raw `<video>`.
+- **A project** (jothamlim, the portfolio): a page in
+  `src/content/projects/` with `category` (`site.config.ts`
+  `collections.projects.categories`, also `/projects`'s sections), and where
+  they apply `order` within it, `role` (what the owner did), `client`, `ai`
+  (`assisted` or `none`, printed as such) and `image` (its card and share
+  image; wanted in campaigns, websites and videos, which are picture cards).
+  Open with what it is and who it was for; the technical detail goes under
+  "How it works". The Writing section and the Ultimate Circle card are
+  written in `src/pages/projects/index.astro`.
 - **A page with its own view**: a file in `src/pages/` that `getEntry`s the
   landing entry, and its id in `[slug].astro`'s `OWN` list (a page in both
   places fails the build: `prerenderConflictBehavior`).
