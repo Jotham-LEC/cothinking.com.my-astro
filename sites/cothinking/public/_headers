@@ -7,8 +7,14 @@
 /*.md
   Content-Type: text/markdown; charset=utf-8
 
+# The home page points agents at the site's machine-readable files (RFC 8288).
+/
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </sitemap-index.xml>; rel="sitemap"; type="application/xml"
+
 # Security headers on every response. The CSP leaves scripts alone (GTM and the
 # inline scripts would need hashes): it only stops framing, <base> and plugins.
+# Content-Signal repeats robots.txt's policy on every response, which Cloudflare's
+# Markdown for Agents keeps (without it, its Markdown pages say ai-train=yes).
 /*
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
@@ -17,3 +23,4 @@
   Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
   Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), browsing-topics=()
+  Content-Signal: search=yes, ai-train=no, use=reference
