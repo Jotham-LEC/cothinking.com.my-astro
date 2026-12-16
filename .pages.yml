@@ -1,0 +1,289 @@
+# Pages CMS (https://pagescms.org/docs/configuration/): both sites' content
+# collections, their fields as each site's src/content.config.ts has them.
+# The body is a Markdown code editor, not rich text, so [[wiki links]],
+# :::directives, callouts and raw HTML are saved exactly as written.
+# Pictures go to each site's src/assets/media, written into the front matter
+# as ../../assets/media/… (every collection is one folder deep, as Astro's
+# image() wants). packages/garden/tests/pages-cms.test.ts keeps this file in
+# step with the sites: every collection, every front-matter key, every choice.
+
+settings:
+  content:
+    merge: true # a key this file does not describe is kept, not dropped
+
+media:
+  - name: jothamlim
+    label: jothamlim.com
+    input: sites/jothamlim/src/assets/media
+    output: ../../assets/media
+    categories: [image]
+  - name: cothinking
+    label: cothinking.com.my
+    input: sites/cothinking/src/assets/media
+    output: ../../assets/media
+    categories: [image]
+
+components:
+  title:
+    type: string
+    required: true
+  description:
+    type: text
+    description: What the page is about, for search results and share cards. Left empty, the opening paragraph is used.
+  date:
+    type: date
+    required: true
+    options:
+      time: true
+      format: "yyyy-MM-dd'T'HH:mm:ssXXX"
+  updated:
+    type: date
+    default: ''
+    options:
+      time: true
+      format: "yyyy-MM-dd'T'HH:mm:ssXXX"
+  draft:
+    type: boolean
+    description: A draft is left out of the build.
+  order:
+    type: number
+    description: The order within its list, lowest first.
+  seo:
+    type: object
+    label: SEO
+    fields:
+      - { name: title, type: string, description: The title for search results, if not the page's. }
+      - { name: description, type: text }
+      - { name: canonical, type: string, pattern: '^https://', description: Where the page was first published. }
+      - name: og_type
+        type: select
+        description: "`profile` on a person's home page only."
+        options: { values: [profile] }
+      - { name: noindex, type: boolean, description: Keep the page out of search engines, the sitemap and llms.txt. }
+  reference:
+    type: string
+    list: true
+    pattern:
+      regex: '^[a-z_]+/[\w-]+$'
+      message: 'collection/id, such as wiki/what-is-a-domain'
+  body:
+    type: code
+    label: Body
+    description: 'Markdown. Headings start at `##`; `[[Title]]` links a page on either site.'
+    options: { format: markdown }
+
+content:
+  - name: jothamlim
+    label: jothamlim.com
+    type: group
+    items:
+      - name: jothamlim-pages
+        label: Pages
+        type: collection
+        path: sites/jothamlim/src/content/pages
+        filename: { template: '{primary}.md', field: create }
+        view: { fields: [title, order], sort: [order, title], default: { sort: order, order: asc } }
+        fields:
+          - { name: title, component: title }
+          - { name: description, component: description }
+          - { name: image, type: image, options: { media: jothamlim } }
+          - { name: order, component: order, required: true }
+          - { name: updated, component: updated }
+          - { name: draft, component: draft }
+          - { name: seo, component: seo }
+          - { name: body, component: body }
+
+      - name: jothamlim-essays
+        label: Essays
+        type: collection
+        path: sites/jothamlim/src/content/essays
+        filename: { template: '{primary}.md', field: create }
+        view: { fields: [title, date], sort: [date, title], default: { sort: date, order: desc } }
+        fields:
+          - { name: title, component: title }
+          - { name: description, component: description }
+          - { name: date, component: date }
+          - { name: image, type: image, options: { media: jothamlim } }
+          - { name: updated, component: updated }
+          - { name: draft, component: draft }
+          - { name: seo, component: seo }
+          - { name: body, component: body }
+
+      - name: jothamlim-notes
+        label: Notes
+        type: collection
+        path: sites/jothamlim/src/content/notes
+        # The id is the date and minute (the server's clock: UTC).
+        filename: '{year}-{month}-{day}-{hour}{minute}.md'
+        view: { fields: [title, date, type], sort: [date], default: { sort: date, order: desc } }
+        fields:
+          - { name: title, component: title }
+          - { name: description, component: description }
+          - { name: date, component: date }
+          - name: type
+            type: select
+            description: '`photo` when the note shows a picture or video.'
+            default: text
+            options: { values: [text, photo] }
+          - { name: image, type: image, options: { media: jothamlim } }
+          - { name: updated, component: updated }
+          - { name: draft, component: draft }
+          - { name: seo, component: seo }
+          - { name: body, component: body }
+
+      - name: jothamlim-projects
+        label: Projects
+        type: collection
+        path: sites/jothamlim/src/content/projects
+        filename: { template: '{primary}.md', field: create }
+        view: { fields: [title, category, date], sort: [date, category, title], default: { sort: date, order: desc } }
+        fields:
+          - { name: title, component: title }
+          - { name: description, component: description }
+          - { name: date, component: date }
+          - name: category
+            type: select
+            required: true
+            options: { values: [campaigns, websites, videos, marketing-systems, open-source] }
+          - { name: order, component: order }
+          - { name: role, type: string, description: What I did. }
+          - { name: client, type: string }
+          - name: ai
+            type: select
+            label: AI
+            description: Whether AI helped make it (left empty, nothing is said).
+            options: { values: [assisted, none] }
+          - {
+              name: image,
+              type: image,
+              options: { media: jothamlim },
+              description: The card and share picture; wanted for campaigns,
+              websites and videos.,
+            }
+          - { name: updated, component: updated }
+          - { name: draft, component: draft }
+          - { name: seo, component: seo }
+          - { name: body, component: body }
+
+      - name: jothamlim-publications
+        label: Publications
+        type: collection
+        path: sites/jothamlim/src/content/publications
+        filename: { template: '{primary}.md', field: create }
+        view: { fields: [title, outlet, date], sort: [date, title], default: { sort: date, order: desc } }
+        fields:
+          - { name: title, component: title }
+          - { name: description, component: description }
+          - { name: date, component: date }
+          - name: outlet
+            type: select
+            required: true
+            options: { values: [the-edge, property-insight, entrepreneur-insight, report, press-mentions] }
+          - { name: image, type: image, options: { media: jothamlim } }
+          - { name: updated, component: updated }
+          - { name: draft, component: draft }
+          - { name: seo, component: seo }
+          - { name: body, component: body }
+
+  - name: cothinking
+    label: cothinking.com.my
+    type: group
+    items:
+      - name: cothinking-pages
+        label: Pages
+        type: collection
+        path: sites/cothinking/src/content/pages
+        filename: { template: '{primary}.md', field: create }
+        view: { fields: [title, order], sort: [order, title], default: { sort: order, order: asc } }
+        fields:
+          - { name: title, component: title }
+          - { name: description, component: description }
+          - { name: image, type: image, options: { media: cothinking } }
+          - { name: order, component: order, required: true }
+          - { name: related_wiki, component: reference, label: Related wiki articles }
+          - { name: updated, component: updated }
+          - { name: draft, component: draft }
+          - { name: seo, component: seo }
+          - { name: body, component: body }
+
+      - name: cothinking-problems
+        label: Problems
+        type: collection
+        path: sites/cothinking/src/content/problems
+        filename: { template: '{primary}.md', field: create }
+        view: { fields: [title, order], sort: [order, title], default: { sort: order, order: asc } }
+        fields:
+          - { name: title, component: title }
+          - { name: description, component: description }
+          - { name: date, component: date }
+          - { name: order, component: order, required: true }
+          - { name: what_i_do, type: text, label: What I do }
+          - { name: case_study, component: reference, label: Case study, list: { max: 1 } }
+          - { name: case_study_line, type: string, label: Case study line }
+          - { name: image, type: image, options: { media: cothinking } }
+          - { name: updated, component: updated }
+          - { name: draft, component: draft }
+          - { name: seo, component: seo }
+          - { name: body, component: body }
+
+      - name: cothinking-wiki
+        label: Wiki
+        type: collection
+        path: sites/cothinking/src/content/wiki
+        filename: { template: '{primary}.md', field: create }
+        view: { fields: [title, category, date], sort: [date, category, title], default: { sort: date, order: desc } }
+        fields:
+          - { name: title, component: title }
+          - { name: description, component: description }
+          - { name: date, component: date }
+          - name: category
+            type: select
+            options:
+              values:
+                [
+                  choosing-a-provider,
+                  email-and-security,
+                  leads-and-measurement,
+                  search,
+                  ownership-and-compliance,
+                  setting-up-it,
+                ]
+          - { name: order, component: order }
+          - { name: series, type: string }
+          - { name: part, type: number, description: The part within its series. }
+          - { name: related_pages, component: reference, label: Related pages }
+          - { name: image, type: image, options: { media: cothinking } }
+          - { name: updated, component: updated }
+          - { name: draft, component: draft }
+          - { name: seo, component: seo }
+          - { name: body, component: body }
+
+      - name: cothinking-work
+        label: Work
+        type: collection
+        path: sites/cothinking/src/content/work
+        filename: { template: '{primary}.md', field: create }
+        view: { fields: [title, year, order], sort: [order, year, title], default: { sort: order, order: asc } }
+        fields:
+          - { name: title, component: title }
+          - { name: description, component: description }
+          - { name: order, component: order, required: true }
+          - { name: website, type: string, pattern: '^https?://' }
+          - { name: year, type: number }
+          - { name: kind, type: string }
+          - { name: eyebrow, type: string }
+          - { name: image, type: image, options: { media: cothinking } }
+          - { name: quote, type: text }
+          - { name: quote_by, type: string, label: Quote by }
+          - { name: quote_role, type: string, label: Quote role }
+          - { name: quote_photo, type: image, label: Quote photo, options: { media: cothinking } }
+          - name: stats
+            type: object
+            list: true
+            fields:
+              - { name: value, type: string, required: true }
+              - { name: label, type: string, required: true }
+          - { name: updated, component: updated }
+          - { name: draft, component: draft }
+          - { name: seo, component: seo }
+          - { name: body, component: body }

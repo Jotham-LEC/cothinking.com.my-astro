@@ -3,7 +3,8 @@
 Two Astro 7 sites in one npm workspace: the owner's digital gardens,
 Markdown content collections with a garden layer on top (Explorer, `[[wiki
 links]]`, backlinks, graph, ⌘K search, feeds, sitemap, JSON-LD, share cards).
-No CMS: content is Markdown edited by hand, reviewed with `astro preview`,
+Content is Markdown edited by hand or in Pages CMS (`.pages.yml`, which
+commits to the repo like anyone else), reviewed with `astro preview`,
 served by two Cloudflare Workers. Every page is prerendered and served as a
 static asset; the only server code is cothinking.com.my's enquiry form, an Astro
 Action (`src/actions`) and `/contact/send`, the one page rendered on request,
@@ -14,6 +15,7 @@ is what Astro ships; the custom parts are listed under "What is custom".
 
 ```
 package.json           workspaces: packages/garden, sites/*; root scripts run both sites
+.pages.yml             Pages CMS: both sites' collections and fields, the body a Markdown code editor (tests/pages-cms.test.ts keeps it in step)
 packages/garden/       @cothinking/garden: the shared code and its runtime dependencies (no site's name in it)
   config.mjs           gardenConfig({ root, site, otherSite, adapter?, env? }): the Astro config both sites use
   content.ts           the schema pieces: base(image), dated, loader (content.config.ts imports it as @garden/content.ts)
@@ -24,7 +26,7 @@ packages/garden/       @cothinking/garden: the shared code and its runtime depen
   scripts/             one TypeScript module per client behaviour, each imported by the component that owns the markup
   styles/              tokens.css (the only colours), shell.css (the grid and its states), components.css, site.css
   assets/              fonts (woff2 for the pages, ttf for the cards), icons (SVG components), portrait.jpg (the header, the share cards, cothinking.com.my's About me)
-  tests/               markdown, garden (the lib on a made-up site), sites (both real sites), tokens
+  tests/               markdown, garden (the lib on a made-up site), sites (both real sites), tokens, pages-cms
 sites/<site>/          one Astro root each: jothamlim, cothinking
   astro.config.mjs     gardenConfig(...) with the site's config and the other site's
   src/site.config.ts   the site: name, URL, collections, navigation, redirects, author, SEO, GTM (`satisfies SiteConfig`)
@@ -207,9 +209,12 @@ integration), so a site's `src/pages/` holds only its own views. Each reads
   landing entry, and its id in `[slug].astro`'s `OWN` list (a page in both
   places fails the build: `prerenderConflictBehavior`).
 - **A front-matter field**: the collection's schema in `content.config.ts`;
-  views read `entry.data.<field>`. A field the garden should read on every
-  site goes into `SiteEntry` and `toSiteEntry`.
-- **A collection**: a schema in `content.config.ts`, its entry in
+  views read `entry.data.<field>`; and its field in `.pages.yml` (a choice
+  from `site.config.ts` listed there too: the test says when it is not). A
+  field the garden should read on every site goes into `SiteEntry` and
+  `toSiteEntry`.
+- **A collection**: a schema in `content.config.ts`, its collection in
+  `.pages.yml`, its entry in
   `site.config.ts` `collections` (with a `path` if its pages should not sit
   under the landing page), a landing page and its `explorer` item, a
   page file for its route (`src/pages/<landing>/[slug].astro`), and the
