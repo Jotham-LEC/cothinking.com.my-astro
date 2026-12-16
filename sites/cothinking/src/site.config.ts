@@ -1,4 +1,4 @@
-// cothink.ing: what the garden needs to know about the site (the shape is
+// cothinking.com.my: what the garden needs to know about the site (the shape is
 // garden/lib/site.ts), and the site's own settings: the prices and the terms.
 // How to get in touch is lib/contact.ts, which the navigation, the footer and
 // the JSON-LD below build on.
@@ -9,7 +9,7 @@ import { businessLine, contact, telephone, whatsappHref } from './lib/contact.ts
 
 export const site = {
   name: 'CoThinking',
-  url: 'https://cothink.ing',
+  url: 'https://cothinking.com.my',
   locale: 'en_MY',
   lang: 'en',
   logo: '/images/cothinking/logo.svg',

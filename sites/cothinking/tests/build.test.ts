@@ -1,4 +1,4 @@
-// cothink.ing's built site (sites/cothinking/dist/client/, the static half of the adapter's build, from `npm run build -w sites/cothinking`):
+// cothinking.com.my's built site (sites/cothinking/dist/client/, the static half of the adapter's build, from `npm run build -w sites/cothinking`):
 // what only shows once Astro has put the pages together. Skipped, loudly, when there is no build.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +15,7 @@ if (!built)
   );
 const read = (file: string) => fs.readFileSync(path.join(dist, file), 'utf8');
 
-describe.skipIf(!built)('the cothink.ing build', () => {
+describe.skipIf(!built)('the cothinking.com.my build', () => {
   it("prints the site's own Google Tag Manager container", () => {
     const home = read('index.html');
     expect(home).toContain('"GTM-K59BBZ9S"');
@@ -52,13 +52,13 @@ describe.skipIf(!built)('the cothink.ing build', () => {
     for (const page of pages) expect(fs.existsSync(path.join(dist, 'wiki', page.replace(/\.html$/, '.md')))).toBe(true);
     const md = read('wiki/what-is-dmarc.md');
     expect(md).toMatch(/^# What is DMARC\?\n\n> /);
-    expect(md).toContain('See [Why are our emails going to spam?](https://cothink.ing/wiki/why-emails-go-to-spam).');
-    expect(md).toContain('[business email compromise](https://cothink.ing/wiki/business-email-compromise-malaysia)');
+    expect(md).toContain('See [Why are our emails going to spam?](https://cothinking.com.my/wiki/why-emails-go-to-spam).');
+    expect(md).toContain('[business email compromise](https://cothinking.com.my/wiki/business-email-compromise-malaysia)');
     expect(md).not.toContain('[[');
     expect(read('wiki/blast-stack.md')).toMatch(
-      /!\[[^\]]*\]\(https:\/\/cothink\.ing\/_astro\/01-blueprint\.[^)]+\.webp\)/,
+      /!\[[^\]]*\]\(https:\/\/cothinking\.com\.my\/_astro\/01-blueprint\.[^)]+\.webp\)/,
     );
-    expect(read('llms.txt')).toContain('(https://cothink.ing/wiki/what-is-dmarc.md)');
+    expect(read('llms.txt')).toContain('(https://cothinking.com.my/wiki/what-is-dmarc.md)');
     const html = read('wiki/what-is-dmarc.html');
     expect(html).toContain('data-copy-markdown="/wiki/what-is-dmarc.md"');
     expect(html).toContain(
@@ -85,7 +85,10 @@ describe.skipIf(!built)('the cothink.ing build', () => {
     expect(fs.existsSync(path.join(dist, 'contact', 'send.html'))).toBe(false);
     const worker = JSON.parse(fs.readFileSync(path.resolve(dist, '../server/wrangler.json'), 'utf8'));
     expect(worker.assets).toMatchObject({ directory: '../client', not_found_handling: '404-page' });
-    expect(worker.routes).toEqual([{ pattern: 'cothink.ing', custom_domain: true }]);
+    expect(worker.routes).toEqual([
+      { pattern: 'cothinking.com.my', custom_domain: true },
+      { pattern: 'cothink.ing', custom_domain: true },
+    ]);
     // Sessions are off: no KV namespace for Cloudflare to provision.
     expect(worker.kv_namespaces ?? []).toEqual([]);
   });
@@ -120,7 +123,7 @@ describe.skipIf(!built)('the cothink.ing build', () => {
     );
     expect(ld.some((d) => d['@type'] === 'WebApplication' && d.offers?.price === '0')).toBe(true);
     expect(read('wiki/which-website-platform-should-my-business-use.md')).toContain(
-      '(https://cothink.ing/website-cost-calculator)',
+      '(https://cothinking.com.my/website-cost-calculator)',
     );
     expect(read('_redirects')).toMatch(/^\/website-calculator\s+\/website-cost-calculator\s+301$/m);
   });

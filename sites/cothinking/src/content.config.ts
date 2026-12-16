@@ -1,4 +1,4 @@
-// cothink.ing's collections: the shared pieces (the base fields, the seo
+// cothinking.com.my's collections: the shared pieces (the base fields, the seo
 // block, the loader) from garden/content.ts; the enums from site.config.ts.
 // A reference names another entry as `collection/id` (the tests' content
 // check says when it names no page).

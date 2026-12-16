@@ -1,13 +1,13 @@
 ---
 title: Privacy
-description: What I collect when you contact me through cothink.ing, why I use it, who else handles it, how long I keep it, and how to see or correct it.
+description: What I collect when you contact me through cothinking.com.my, why I use it, who else handles it, how long I keep it, and how to see or correct it.
 updated: 2026-12-03T12:00:00+00:00
 order: 6
 ---
-This notice explains how I handle personal data on cothink.ing, under the Personal Data Protection Act 2010.
+This notice explains how I handle personal data on cothinking.com.my, under the Personal Data Protection Act 2010.
 
 - **Who is responsible:** I am, Jotham Lim. CoThinking is the trading name of Thinkers Collective Enterprise (SSM 202503229808 (PG0575749-P)).
-- **Contact:** [jotham@cothink.ing](mailto:jotham@cothink.ing), for questions, requests, and complaints.
+- **Contact:** [jotham@cothinking.com.my](mailto:jotham@cothinking.com.my), for questions, requests, and complaints.
 
 ## What I collect
 

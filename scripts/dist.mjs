@@ -1,4 +1,4 @@
-// Where a site's built pages are: dist/client for a site built with an adapter (cothink.ing: Astro puts the
+// Where a site's built pages are: dist/client for a site built with an adapter (cothinking.com.my: Astro puts the
 // static files there and the Worker in dist/server), else dist/ (jothamlim.com). The build tests and
 // snapshot.mjs read the site from here.
 import fs from 'node:fs';

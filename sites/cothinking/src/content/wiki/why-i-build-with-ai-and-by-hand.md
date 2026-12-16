@@ -17,7 +17,7 @@ AI coding agents can now write, test and review a good share of a website's code
 
 An agent takes the shortest path to code that runs. Left unchecked, that produces a site that passes a quick look and fails in ways nobody planned for: an unusual phone, a customer who types their number with spaces, an email provider that is stricter than the one it was tested with. Websites meet a far wider range of people and devices than any test does, and whatever can go wrong eventually will.
 
-A real example: an enquiry form that emails a confirmation to the visitor. It is a common request, and an agent will build it in minutes, and it works. It also lets anyone type a stranger's address into your form and have your domain send them mail, which is how a business's email ends up marked as spam. Nothing in the working version shows the problem. You see it only if you understand what the code does, and that understanding comes from having built such things yourself. (On cothink.ing the form sends a confirmation only behind a spam check, with fixed words, so it can't be used to relay a message.)
+A real example: an enquiry form that emails a confirmation to the visitor. It is a common request, and an agent will build it in minutes, and it works. It also lets anyone type a stranger's address into your form and have your domain send them mail, which is how a business's email ends up marked as spam. Nothing in the working version shows the problem. You see it only if you understand what the code does, and that understanding comes from having built such things yourself. (On cothinking.com.my the form sends a confirmation only behind a spam check, with fixed words, so it can't be used to relay a message.)
 
 ## What I write by hand
 

@@ -4,7 +4,7 @@ description: A summary of CoThinking's Terms of Service, and the fine print for 
 updated: 2026-12-04T12:00:00+00:00
 order: 11
 ---
-Before I start, we sign a one-page engagement letter with my Terms of Service attached. The signed terms are what count. This is a summary of version 3, dated 20 October 2026. To read the full Terms before you sign anything, ask me by [email](mailto:jotham@cothink.ing) or on [WhatsApp](https://wa.me/60176421337).
+Before I start, we sign a one-page engagement letter with my Terms of Service attached. The signed terms are what count. This is a summary of version 3, dated 20 October 2026. To read the full Terms before you sign anything, ask me by [email](mailto:jotham@cothinking.com.my) or on [WhatsApp](https://wa.me/60176421337).
 
 ## Prices and payment
 

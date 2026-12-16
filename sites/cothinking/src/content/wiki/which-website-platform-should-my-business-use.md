@@ -56,7 +56,7 @@ I work in the Laravel and Astro ecosystems:
 
 - **Most small-business sites:** Statamic on Laravel, with Blade templates. Staff edit the site themselves, there are few plugins to keep up, and the running cost is predictable.
 - **A web app:** Laravel with Inertia and Vue or React, when customers log in, book or order.
-- **A site that rarely changes:** Astro, hosted almost free on Cloudflare. cothink.ing is built this way, and so is my website refresh for dated sites, from RM750 with a year of hosting.
+- **A site that rarely changes:** Astro, hosted almost free on Cloudflare. cothinking.com.my is built this way, and so is my website refresh for dated sites, from RM750 with a year of hosting.
 - **A site already on a JavaScript framework:** Nuxt or Next.js, with its content moved into a CMS your team can edit.
 - **A newsletter:** Substack on your own domain, with a small Astro home page beside it.
 

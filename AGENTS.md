@@ -1,11 +1,11 @@
-# jothamlim.com and cothink.ing (Astro)
+# jothamlim.com and cothinking.com.my (Astro)
 
 Two Astro 7 sites in one npm workspace: the owner's digital gardens,
 Markdown content collections with a garden layer on top (Explorer, `[[wiki
 links]]`, backlinks, graph, ⌘K search, feeds, sitemap, JSON-LD, share cards).
 No CMS: content is Markdown edited by hand, reviewed with `astro preview`,
 served by two Cloudflare Workers. Every page is prerendered and served as a
-static asset; the only server code is cothink.ing's enquiry form, an Astro
+static asset; the only server code is cothinking.com.my's enquiry form, an Astro
 Action (`src/actions`) and `/contact/send`, the one page rendered on request,
 through `@astrojs/cloudflare` (jothamlim.com has no adapter). Everything else
 is what Astro ships; the custom parts are listed under "What is custom".
@@ -23,14 +23,14 @@ packages/garden/       @cothinking/garden: the shared code and its runtime depen
   components/          23 .astro components; layouts/Layout.astro is the shell
   scripts/             one TypeScript module per client behaviour, each imported by the component that owns the markup
   styles/              tokens.css (the only colours), shell.css (the grid and its states), components.css, site.css
-  assets/              fonts (woff2 for the pages, ttf for the cards), icons (SVG components), portrait.jpg (the header, the share cards, cothink.ing's About me)
+  assets/              fonts (woff2 for the pages, ttf for the cards), icons (SVG components), portrait.jpg (the header, the share cards, cothinking.com.my's About me)
   tests/               markdown, garden (the lib on a made-up site), sites (both real sites), tokens
 sites/<site>/          one Astro root each: jothamlim, cothinking
   astro.config.mjs     gardenConfig(...) with the site's config and the other site's
   src/site.config.ts   the site: name, URL, collections, navigation, redirects, author, SEO, GTM (`satisfies SiteConfig`)
   src/content.config.ts  the collections' schemas (zod, strict)
   src/content/<collection>/<id>.md   the pages
-  src/assets/          the pictures the views draw with <Image> (cothink.ing's hero), icons, and media/: the pictures the content embeds (Astro optimises them all)
+  src/assets/          the pictures the views draw with <Image> (cothinking.com.my's hero), icons, and media/: the pictures the content embeds (Astro optimises them all)
   public/              what is served as is: PDFs and their previews, the SVG diagram pairs, favicons, logos, _headers, and jothamlim's /media/profile-400.jpg (a stable URL for the JSON-LD and the home page)
   src/pages/           the site's own routes: one file per view, [slug].astro for the plain pages (the shared ones are injected)
   src/components/      the site's own views (cothinking's calculator/: a question as its kind asks, and the icon map); src/styles/site.css imports the garden's and adds its @source folders
@@ -111,8 +111,8 @@ from `lib/seo.ts`.
   `<dialog closedby="any">`, opened with `showModal()`, which puts an open
   drawer away. Reader mode is `<html data-hide-explorer data-hide-rail>`
   (a site can turn it off, and the search box down to an icon, with
-  `site.config.ts` `headerTools`; cothink.ing does). The header's last
-  `navigation.header` link is its one filled call to action (cothink.ing:
+  `site.config.ts` `headerTools`; cothinking.com.my does). The header's last
+  `navigation.header` link is its one filled call to action (cothinking.com.my:
   the website cost calculator); a WhatsApp link would be a green one. A
   room is `.shell[data-room]` (its whole `<main>` is in the search index, as
   no `<Entry>` marks it); the status line's mode is CSS (READER from
@@ -170,7 +170,7 @@ integration), so a site's `src/pages/` holds only its own views. Each reads
 | `/<path>.md` | `[...uri].md.ts` | a page of a `markdown` collection as Markdown, its links full addresses (`lib/markdownCopy.ts`), resolved against the pipeline's link index (`virtual:garden/link-index`, from `config.mjs`) |
 | `/og.png` | `og.png.ts` | the home page's share card (`lib/ogCard.ts`) |
 | `/og/<path>.png` | `og/[...uri].png.ts` | every other page's share card |
-| `/robots.txt` | `robots.txt.ts` | the base file: every crawler allowed, and the sitemap (`lib/textFiles.ts`); which bots to turn away is the zone's, not the repo's (cothink.ing's Cloudflare managed robots.txt puts its AI-training block in front of it) |
+| `/robots.txt` | `robots.txt.ts` | the base file: every crawler allowed, and the sitemap (`lib/textFiles.ts`); which bots to turn away is the zone's, not the repo's (cothinking.com.my's Cloudflare managed robots.txt puts its AI-training block in front of it) |
 
 ## Recipes
 
@@ -291,8 +291,8 @@ when that page is next saved (or on restart), as its render is cached too.
 
 Each site is a Worker (`wrangler.jsonc`: `not_found_handling: "404-page"`,
 `html_handling: "drop-trailing-slash"`), a Custom Domain at jothamlim.com
-and cothink.ing, both in the owner's account (`account_id`). jothamlim.com's
-is static assets only (`dist/`). cothink.ing's is built by
+and cothinking.com.my, both in the owner's account (`account_id`). jothamlim.com's
+is static assets only (`dist/`). cothinking.com.my's is built by
 `@astrojs/cloudflare` (`astro.config.mjs`: `prerenderEnvironment: 'node'`,
 `imageService: 'compile'`; `config.mjs` turns sessions off, so no KV): the
 pages in `dist/client` are assets, served first and free, and the script in
@@ -307,7 +307,7 @@ calls the `enquiry` action (`src/actions/index.ts`, its rules in
 field) and the origin; the handler drops spam silently (a honeypot, the fill
 time), checks Turnstile's token (`siteverify`; the widget renders when the
 visitor first moves into the form, `scripts/turnstile.ts`), and emails the
-enquiry to the owner through Resend, from `enquiries@cothink.ing` with the
+enquiry to the owner through Resend, from `enquiries@cothinking.com.my` with the
 visitor as Reply-To, then a confirmation to the visitor (fixed words, sent
 in `locals.cfContext.waitUntil` after the answer, so the form can't relay a
 message to a stranger); the script then goes to `/thanks`. Without
@@ -325,7 +325,7 @@ Cloudflare's test key anywhere else. **Every push to `main` deploys both**
 (after the build, so the test that every entry has its page in the build
 runs), the site's build tests, then `wrangler deploy`, with the repository
 secret `CLOUDFLARE_API_TOKEN`, a token scoped to Workers Scripts and the two
-zones, and for cothink.ing the variable `TURNSTILE_SITE_KEY`, without which
+zones, and for cothinking.com.my the variable `TURNSTILE_SITE_KEY`, without which
 a deploy stops; pull requests only build). CI is the only way to deploy: there is no
 manual deploy script; to ship, merge to `main`. `public/_headers` caches `/_astro/*` a year (pages are revalidated) and
 sets the security headers on every response (HSTS without subdomains,
@@ -343,7 +343,7 @@ policy, a permissions policy, and a CSP that leaves scripts alone:
 | **`live`** | `garden().live`: the published entries (no `draft: true`), the ones a reader can see. |
 | **Landing page** | The `pages` entry a section hangs under (`/essays` for the essays); a collection's `landing` in `site.config.ts` names it. |
 | **Section** | A collection with a landing page: its pages are children in breadcrumbs, the Explorer and the graph. |
-| **Room** | A full-width page with no Explorer column and no rail (`<Layout room>`): every cothink.ing page that sells (home, Websites, How I work, Work, the website refresh, the calculator, contact), its plain pages (privacy, terms) and case studies; the wiki and the problems keep the shell. |
+| **Room** | A full-width page with no Explorer column and no rail (`<Layout room>`): every cothinking.com.my page that sells (home, Websites, How I work, Work, the website refresh, the calculator, contact), its plain pages (privacy, terms) and case studies; the wiki and the problems keep the shell. |
 | **Rail** | The right-hand column about the current page: graph, outline, "Linked from" (`components/Rail.astro`). |
 | **Explorer** | The site as one tree on the left, from `navigation.explorer` plus each section's pages (`lib/explorer.ts`). |
 | **Link index** | Lower-cased title and `collection/id` → address over both sites' published pages: what `[[Title]]` and `[text](x.md)` resolve against (`lib/linkIndex.ts`). |
@@ -355,7 +355,7 @@ Custom: `lib/*` (the garden layer), the Markdown plugins, the scripts, the
 satori share cards, the smoke tests, the snapshot scripts. Native: content
 collections, `render()`, `getStaticPaths`/`paginate`, endpoints, `redirects`
 (jothamlim.com: meta-refresh pages, status 200, by the owner's choice;
-cothink.ing: 301s in `_redirects`, the adapter's, accepted by the owner on
+cothinking.com.my: 301s in `_redirects`, the adapter's, accepted by the owner on
 2026-12-03), Astro Actions, `astro:env`, the fonts API, `<Image>`, Shiki,
 `@astrojs/sitemap`, `@astrojs/rss`, `@astrojs/cloudflare`, Pagefind
 (`astro-pagefind`), Tailwind through Vite, popovers and dialogs.

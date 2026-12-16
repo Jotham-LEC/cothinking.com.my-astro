@@ -140,10 +140,10 @@ describe('composeEmail', () => {
     const email = composeEmail(
       enquiryOf({ ...valid, whatsapp: '012-345 6789', utm_campaign: '2026-12-website-refresh' }),
     );
-    expect(email).toMatchObject({ to: ['jotham@cothink.ing'], reply_to: 'aisyah@example.com' });
+    expect(email).toMatchObject({ to: ['jotham@cothinking.com.my'], reply_to: 'aisyah@example.com' });
     expect(email.subject).toBe('Enquiry from Aisyah (kedai.my)');
     expect(email.text).toContain('WhatsApp: 012-345 6789 (https://wa.me/60123456789)');
-    expect(email.text).toContain('Sent from: https://cothink.ing/websites');
+    expect(email.text).toContain('Sent from: https://cothinking.com.my/websites');
     expect(email.text).toContain('utm_campaign: 2026-12-website-refresh');
     expect(email.text.endsWith('\n\nHi')).toBe(true);
   });
@@ -165,7 +165,7 @@ describe('composeConfirmation', () => {
 
   it('thanks the visitor by first name, and replies come to me', () => {
     const email = confirmation('Aisyah Rahman');
-    expect(email).toMatchObject({ to: ['aisyah@example.com'], reply_to: 'jotham@cothink.ing' });
+    expect(email).toMatchObject({ to: ['aisyah@example.com'], reply_to: 'jotham@cothinking.com.my' });
     expect(email.text.startsWith('Hi Aisyah,\n')).toBe(true);
     expect(email.text).toContain('within 3 business days');
   });
@@ -187,14 +187,14 @@ describe('sendEnquiry', () => {
     }) as unknown as typeof fetch;
     return { calls, fetcher };
   };
-  const options = { key: 're_test', origin: 'https://cothink.ing' };
+  const options = { key: 're_test', origin: 'https://cothinking.com.my' };
 
   it('sends mine to Resend, then the visitor’s confirmation', async () => {
     const { calls, fetcher } = resend(200);
     expect(await sendEnquiry(enquiryOf(valid), { ...options, fetcher })).toBe(true);
     expect(calls).toHaveLength(2);
     expect(new Headers(calls[0]!.headers).get('authorization')).toBe('Bearer re_test');
-    expect(JSON.parse(String(calls[0]!.body)).to).toEqual(['jotham@cothink.ing']);
+    expect(JSON.parse(String(calls[0]!.body)).to).toEqual(['jotham@cothinking.com.my']);
     expect(JSON.parse(String(calls[1]!.body)).to).toEqual(['aisyah@example.com']);
   });
 

@@ -62,7 +62,7 @@ Below is a preview. Each content type has a blueprint: a set of fields that staf
 
 ![The page being edited](../../assets/media/essays/blast-stack/02-entry-edit.png)
 
-![The same page on cothink.ing](../../assets/media/essays/blast-stack/03-live-page.png)
+![The same page on cothinking.com.my](../../assets/media/essays/blast-stack/03-live-page.png)
 
 When the business needs a new kind of content, such as case studies or job openings, it can add a new collection with its own blueprint in the control panel and start adding entries straight away, without any deployment step. Someone with a little technical confidence can do it without a developer.
 
@@ -158,7 +158,7 @@ If you want to try it, start with Statamic itself and its documentation. For the
 
 ![Marketing Toolkit's overview](../../assets/media/essays/blast-stack/04-marketing-overview.png)
 
-And if you would rather have the site built for you, that is what I do at [CoThinking](https://cothink.ing).
+And if you would rather have the site built for you, that is what I do at [CoThinking](https://cothinking.com.my).
 
 ## When BLaST is the wrong choice
 

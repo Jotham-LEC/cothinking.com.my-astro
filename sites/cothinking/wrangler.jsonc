@@ -14,8 +14,13 @@
   "account_id": "f89b94f04c7ad8999c9dcc3afea694eb",
   "compatibility_date": "2026-10-22",
   "main": "@astrojs/cloudflare/entrypoints/server",
-  // Served at cothink.ing (a Custom Domain: Cloudflare keeps its DNS record and certificate).
-  "routes": [{ "pattern": "cothink.ing", "custom_domain": true }],
+  // Served at cothinking.com.my (a Custom Domain: Cloudflare keeps its DNS record and certificate). cothink.ing,
+  // the old domain, stays attached so it never goes dark: its zone's redirect rule answers first with a 301 to
+  // cothinking.com.my, so the Worker only serves it until that rule is on. Remove it once the rule is live.
+  "routes": [
+    { "pattern": "cothinking.com.my", "custom_domain": true },
+    { "pattern": "cothink.ing", "custom_domain": true },
+  ],
   "assets": {
     // The directory is the adapter's (dist/client).
     "binding": "ASSETS",

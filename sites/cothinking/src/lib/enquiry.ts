@@ -189,7 +189,7 @@ export async function verifyTurnstile(
 export type Email = { from: string; to: string[]; subject: string; text: string; reply_to: string };
 
 /** The email to me: subject, Reply-To (the visitor), and a plain-text body with every field. */
-export function composeEmail(e: Enquiry, site = 'https://cothink.ing'): Email {
+export function composeEmail(e: Enquiry, site = 'https://cothinking.com.my'): Email {
   const host = e.website ? new URL(e.website).hostname : '';
   const rows: [string, string][] = [
     ['Name', e.name],
@@ -208,7 +208,7 @@ export function composeEmail(e: Enquiry, site = 'https://cothink.ing'): Email {
     e.message || '(No message.)',
   ].join('\n');
   return {
-    from: 'cothink.ing enquiries <enquiries@cothink.ing>',
+    from: 'cothinking.com.my enquiries <enquiries@cothinking.com.my>',
     to: [contact.email],
     subject: `Enquiry from ${e.name}${host ? ` (${host})` : ''}${e.stack ? ` · ${e.stack}` : ''}`,
     text,
@@ -237,15 +237,15 @@ export function composeConfirmation(e: Enquiry): Email {
     'Or reply to this email.',
     '',
     'Jotham Lim',
-    'CoThinking · https://cothink.ing',
+    'CoThinking · https://cothinking.com.my',
     `WhatsApp ${contact.phone}`,
     '',
     '--',
-    'You are getting this because this address was entered in the enquiry form on cothink.ing.',
+    'You are getting this because this address was entered in the enquiry form on cothinking.com.my.',
     'If that was not you, ignore this email: you will not hear from me again.',
   ].join('\n');
   return {
-    from: 'Jotham Lim (CoThinking) <enquiries@cothink.ing>',
+    from: 'Jotham Lim (CoThinking) <enquiries@cothinking.com.my>',
     to: [e.email],
     reply_to: contact.email,
     subject: 'Thanks for your enquiry · CoThinking',

@@ -7,9 +7,9 @@ import { codeBlock } from '../lib/markdown/shiki-code-block.ts';
 import type { LinkIndex } from '../lib/linkIndex.ts';
 
 const index: LinkIndex = {
-  titles: { 'older essay': '/essays/older-essay', cothinking: 'https://cothink.ing/' },
+  titles: { 'older essay': '/essays/older-essay', cothinking: 'https://cothinking.com.my/' },
   files: { 'essays/older-essay': '/essays/older-essay' },
-  otherFiles: { 'pages/home': 'https://cothink.ing/' },
+  otherFiles: { 'pages/home': 'https://cothinking.com.my/' },
   otherFolder: 'cothinking',
 };
 /** The site's folder and a page in it, for the links to a page's file. */
@@ -114,14 +114,14 @@ describe('wiki links', () => {
     );
     expect(html).toContain('<a href="/essays/older-essay" class="wiki-link">the older one</a>');
     expect(html).toContain('<a href="/essays/older-essay#a-part" class="wiki-link">a part</a>');
-    expect(html).toContain('<a href="https://cothink.ing/" class="wiki-link external-link">CoThinking</a>');
+    expect(html).toContain('<a href="https://cothinking.com.my/" class="wiki-link external-link">CoThinking</a>');
     expect(html).toContain('<span class="wiki-link-missing" data-title="nowhere">nowhere</span>');
     expect(await render('[a file](notes.txt) and [a site](https://x.test/a.md)')).not.toContain('wiki-link');
   });
 
   it('link the other site by its full address, marked external', async () => {
     expect(await render('See [[CoThinking]].')).toContain(
-      '<a class="wiki-link external-link" href="https://cothink.ing/">CoThinking</a>',
+      '<a class="wiki-link external-link" href="https://cothinking.com.my/">CoThinking</a>',
     );
   });
 });

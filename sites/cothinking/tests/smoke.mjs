@@ -1,4 +1,4 @@
-// cothink.ing's smoke steps (`npm run smoke`, against `astro preview` on
+// cothinking.com.my's smoke steps (`npm run smoke`, against `astro preview` on
 // PREVIEW_URL, else :4332): the rooms (terminal ground, no rail, the drawer
 // at every width, with and without JavaScript), the header's one call to action,
 // the panels starting open, the wiki's categories and its section-wide graph, the
