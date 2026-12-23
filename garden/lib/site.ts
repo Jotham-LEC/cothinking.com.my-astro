@@ -1,4 +1,4 @@
-// What a site tells the garden about itself: `sites/<site>/src/site.config.ts`
+// What a site tells the garden about itself: `src/site.config.ts`
 // exports one of these (`satisfies SiteConfig`). Nothing here names a site.
 
 export type NavItem = {
@@ -63,7 +63,7 @@ export type SiteConfig = {
    */
   headerTools?: { reader?: boolean; searchBox?: boolean };
   /**
-   * The repository's editor for the site's folder, ending in `/` (`https://github.com/<owner>/<repo>/edit/main/sites/<site>/`):
+   * The repository's editor for the site's folder, ending in `/` (`https://github.com/<owner>/<repo>/edit/main/`):
    * a page of a collection with `markdown` links its file, `src/content/<collection>/<id>.md`, there.
    */
   editUrl?: string;

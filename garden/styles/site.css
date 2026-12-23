@@ -10,7 +10,7 @@
    class scanner cannot see them. */
 @import 'tailwindcss' source(none);
 
-/* The garden's own files; each site's stylesheet adds its pages and components. */
+/* The garden's own files; the site's stylesheet (src/styles/site.css) adds its pages and components. */
 @source '../components';
 @source '../layouts';
 @source '../scripts';

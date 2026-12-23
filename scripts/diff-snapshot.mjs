@@ -11,7 +11,7 @@ import fs from 'node:fs';
 const args = process.argv.slice(2);
 const allowAt = args.indexOf('--allow');
 const allowFile = allowAt === -1 ? null : args[allowAt + 1];
-const [beforeFile, afterFile] = allowAt === -1 ? args : args.filter((a, i) => i !== allowAt && i !== allowAt + 1);
+const [beforeFile, afterFile] = allowAt === -1 ? args : args.filter((_, i) => i !== allowAt && i !== allowAt + 1);
 if (!beforeFile || !afterFile) {
   console.error('Usage: node scripts/diff-snapshot.mjs <before.json> <after.json> [--allow allow.txt]');
   process.exit(2);

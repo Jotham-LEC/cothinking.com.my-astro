@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** @param {string} siteRoot the site's folder (sites/<site>) @returns {string} */
+/** @param {string} siteRoot the site's folder (the repository's root) @returns {string} */
 export function builtDir(siteRoot) {
   const dist = path.join(siteRoot, 'dist');
   const client = path.join(dist, 'client');

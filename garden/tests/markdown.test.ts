@@ -11,7 +11,7 @@ const index: LinkIndex = {
   files: { 'essays/older-essay': '/essays/older-essay' },
 };
 /** The site's folder and a page in it, for the links to a page's file. */
-const root = '/sites/jothamlim';
+const root = '/site';
 const page = pathToFileURL(`${root}/src/content/essays/this-one.md`);
 let processor: Awaited<ReturnType<typeof createMarkdownProcessor>>;
 let render: (md: string) => Promise<string>;

@@ -1,5 +1,5 @@
 // @ts-check
-// The Astro config every site shares; each site's astro.config.mjs calls
+// The Astro config; astro.config.mjs calls
 // `gardenConfig({ root, site })`.
 import { fileURLToPath } from 'node:url';
 import { defineConfig, fontProviders } from 'astro/config';
@@ -26,7 +26,7 @@ const font = (file, weight, style) => ({
 });
 
 /**
- * The routes every site has, from routes/: Astro adds each to the site's own src/pages.
+ * The garden's routes, from routes/: Astro adds each to the site's own src/pages.
  * @type {[pattern: string, file: string][]}
  */
 const ROUTES = [
@@ -76,7 +76,7 @@ const linkIndexModule = (rootUrl) => ({
 
 /**
  * @param {object} options
- * @param {URL} options.root the site's folder (sites/<site>/)
+ * @param {URL} options.root the site's folder (the repository's root)
  * @param {import('./lib/site.ts').SiteConfig} options.site the site's config (src/site.config.ts)
  * @param {import('astro').AstroUserConfig['adapter']} [options.adapter] a site with server code (Astro Actions, a page
  *   rendered on request) passes its adapter; without one the site is all static files. Sessions stay off either way.

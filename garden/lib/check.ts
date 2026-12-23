@@ -1,4 +1,4 @@
-// The content rules a schema cannot see, one function each (run by tests/sites.test.ts over every site).
+// The content rules a schema cannot see, one function each (run by tests/site.test.ts).
 // DEV_FILES/wiki/01-content-and-sites.md, "The content check", lists them.
 import fs from 'node:fs';
 import path from 'node:path';

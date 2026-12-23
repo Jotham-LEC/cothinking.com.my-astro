@@ -1,4 +1,4 @@
-// .pages.yml (Pages CMS) in step with the sites: a collection for each of a
+// .pages.yml (Pages CMS) in step with the site: a collection for each of the
 // site's, at its folder; a field for every front-matter key a page uses (Pages
 // CMS would otherwise hide it); a select's choices the site config's own.
 import fs from 'node:fs';
@@ -23,37 +23,32 @@ type Config = {
   media: { name: string; input: string }[];
 };
 
-const repo = path.resolve(__dirname, '../../..');
-const config = parse(fs.readFileSync(path.join(repo, '.pages.yml'), 'utf8')) as Config;
+const root = path.resolve(__dirname, '../..');
+const config = parse(fs.readFileSync(path.join(root, '.pages.yml'), 'utf8')) as Config;
 const collections = config.content.flatMap((i) => (i.type === 'group' ? (i.items ?? []) : [i]));
 /** A field with its component's definition under it. */
 const resolve = (f: Field): Field => (f.component ? { ...config.components[f.component], ...f } : f);
 const values = (f: Field) => (f.options?.values ?? []).map((v) => (typeof v === 'string' ? v : v.value));
 
-const sitesDir = path.join(repo, 'sites');
-const names = fs.readdirSync(sitesDir).filter((n) => fs.existsSync(path.join(sitesDir, n, 'src/site.config.ts')));
-
-describe.each(names)('.pages.yml for %s', async (name) => {
-  const root = path.join(sitesDir, name);
+describe('.pages.yml', async () => {
   const mod = (await import(pathToFileURL(path.join(root, 'src/site.config.ts')).href)) as {
     site: SiteConfig;
     outlets?: Record<string, string>;
   };
   const raws = scanRaw(root);
-  const at = (collection: string) => collections.find((c) => c.path === `sites/${name}/src/content/${collection}`);
+  const at = (collection: string) => collections.find((c) => c.path === `src/content/${collection}`);
 
   it('has a collection for each of the site’s, and nothing else under it', () => {
     const folders = fs.readdirSync(path.join(root, 'src/content')).sort();
     expect(Object.keys(mod.site.collections).sort()).toEqual(folders);
     for (const c of folders) expect(at(c), c).toBeDefined();
-    const ours = collections.filter((c) => c.path?.startsWith(`sites/${name}/`)).length;
-    expect(ours).toBe(folders.length);
+    expect(collections.length).toBe(folders.length);
   });
 
   it('has a media library at the site’s src/assets/media, which its pictures use', () => {
-    const lib = config.media.find((m) => m.input === `sites/${name}/src/assets/media`);
+    const lib = config.media.find((m) => m.input === 'src/assets/media');
     expect(lib).toBeDefined();
-    for (const c of collections.filter((c) => c.path?.startsWith(`sites/${name}/`)))
+    for (const c of collections)
       for (const f of (c.fields ?? []).map(resolve).filter((f) => f.type === 'image'))
         expect(f.options?.media, `${c.name}.${f.name}`).toBe(lib!.name);
   });

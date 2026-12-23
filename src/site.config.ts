@@ -16,7 +16,7 @@ export const site = {
   logoDark: '/images/cothinking/logo-dark.svg',
   favicon: '/images/cothinking/favicon.svg',
   footerText: businessLine,
-  editUrl: 'https://github.com/Jotham-LEC/cothinking-astro/edit/main/sites/cothinking/',
+  editUrl: 'https://github.com/Jotham-LEC/cothinking.com.my-astro/edit/main/',
   collections: {
     pages: { title: 'CoThinking pages', order: 'order' },
     problems: {

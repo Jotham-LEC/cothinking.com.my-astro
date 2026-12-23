@@ -1,4 +1,4 @@
-// The schema pieces every site's src/content.config.ts shares: the base
+// The schema pieces src/content.config.ts builds on: the base
 // fields of a page (with Astro's `image()` for its picture), the `seo` block,
 // a dated collection's date, and the loader for a content collection.
 import { z } from 'astro/zod';

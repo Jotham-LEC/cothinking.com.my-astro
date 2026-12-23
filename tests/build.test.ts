@@ -1,18 +1,15 @@
-// cothinking.com.my's built site (sites/cothinking/dist/client/, the static half of the adapter's build, from `npm run build -w sites/cothinking`):
+// cothinking.com.my's built site (dist/client/, the static half of the adapter's build, from `npm run build`):
 // what only shows once Astro has put the pages together. Skipped, loudly, when there is no build.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { builtDir } from '../../../scripts/dist.mjs';
+import { builtDir } from '../scripts/dist.mjs';
 import { estimate, LEFT_OUT, RATES, range } from '../src/lib/cost.ts';
 import { QUESTIONS, SECTIONS, STACKS } from '../src/lib/stack.ts';
 
 const dist = builtDir(path.resolve(__dirname, '..'));
 const built = fs.existsSync(path.join(dist, 'index.html'));
-if (!built)
-  console.warn(
-    'sites/cothinking/dist is missing: run `npm run build -w sites/cothinking`; its build tests are skipped.',
-  );
+if (!built) console.warn('dist is missing: run `npm run build`; its build tests are skipped.');
 const read = (file: string) => fs.readFileSync(path.join(dist, file), 'utf8');
 
 describe.skipIf(!built)('the cothinking.com.my build', () => {
@@ -52,8 +49,12 @@ describe.skipIf(!built)('the cothinking.com.my build', () => {
     for (const page of pages) expect(fs.existsSync(path.join(dist, 'wiki', page.replace(/\.html$/, '.md')))).toBe(true);
     const md = read('wiki/what-is-dmarc.md');
     expect(md).toMatch(/^# What is DMARC\?\n\n> /);
-    expect(md).toContain('See [Why are our emails going to spam?](https://cothinking.com.my/wiki/why-emails-go-to-spam).');
-    expect(md).toContain('[business email compromise](https://cothinking.com.my/wiki/business-email-compromise-malaysia)');
+    expect(md).toContain(
+      'See [Why are our emails going to spam?](https://cothinking.com.my/wiki/why-emails-go-to-spam).',
+    );
+    expect(md).toContain(
+      '[business email compromise](https://cothinking.com.my/wiki/business-email-compromise-malaysia)',
+    );
     expect(md).not.toContain('[[');
     expect(read('wiki/blast-stack.md')).toMatch(
       /!\[[^\]]*\]\(https:\/\/cothinking\.com\.my\/_astro\/01-blueprint\.[^)]+\.webp\)/,
@@ -62,7 +63,7 @@ describe.skipIf(!built)('the cothinking.com.my build', () => {
     const html = read('wiki/what-is-dmarc.html');
     expect(html).toContain('data-copy-markdown="/wiki/what-is-dmarc.md"');
     expect(html).toContain(
-      'href="https://github.com/Jotham-LEC/cothinking-astro/edit/main/sites/cothinking/src/content/wiki/what-is-dmarc.md"',
+      'href="https://github.com/Jotham-LEC/cothinking.com.my-astro/edit/main/src/content/wiki/what-is-dmarc.md"',
     );
   });
   it('writes the old addresses as 301s in _redirects (the adapter’s, not meta-refresh pages)', () => {

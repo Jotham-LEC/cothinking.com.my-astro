@@ -3,7 +3,7 @@
 // `describeEntry`, `siteEntryOf`. DEV_FILES/wiki/01-content-and-sites.md, "Two shapes of one page".
 import { getCollection, getEntry, render, type CollectionEntry, type CollectionKey } from 'astro:content';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-// `@site/*` is the site being built: each site's tsconfig.json maps it to its own src/ (AGENTS.md, "Aliases").
+// `@site/*` is the site being built: tsconfig.json maps it to src/ (AGENTS.md, "Aliases").
 import { site as siteConfig } from '@site/site.config.ts';
 import { descriptionOf, keyOf, published, toSiteEntry, makeUrlOf, type SiteEntry } from './entry.ts';
 import { explorerRows, type Row } from './explorer.ts';

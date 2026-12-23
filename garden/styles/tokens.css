@@ -1,4 +1,4 @@
-/* Every colour on both sites, and the only file that holds one. site.css
+/* Every colour on the site, and the only file that holds one. site.css
    hands these to Tailwind's utilities by reference (@theme inline), so a view
    writes `text-accent` and gets var(--site-accent); nothing else names a colour.
 

@@ -2,6 +2,6 @@ dist/
 node_modules/
 .astro/
 DEV_FILES/
-sites/*/public/
-sites/*/src/content/
+public/
+src/content/
 *.md

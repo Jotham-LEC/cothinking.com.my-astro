@@ -3,7 +3,7 @@
 // tsconfig aliases do not exist yet when it loads.
 import cloudflare from '@astrojs/cloudflare';
 import { envField } from 'astro/config';
-import { gardenConfig } from '../../packages/garden/config.mjs';
+import { gardenConfig } from './garden/config.mjs';
 import { site } from './src/site.config.ts';
 
 export default gardenConfig({

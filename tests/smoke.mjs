@@ -5,7 +5,7 @@
 // series and wiki pager, Copy as Markdown, the Pagefind palette and the 404's suggestions, with
 // screenshots of rooms and garden pages in light and dark.
 import { fileURLToPath } from 'node:url';
-import { smoke } from '../../../packages/garden/tests/smoke.mjs';
+import { smoke } from '../garden/tests/smoke.mjs';
 
 // The 404 page's own status, and the enquiry action's answers when the smoke test sends the form wrong on purpose
 // (Chromium logs a 4xx/5xx fetch as a console error).
@@ -376,7 +376,7 @@ async function run({ page, BASE, check, shots }) {
 
 await smoke({
   base: process.env.PREVIEW_URL ?? 'http://localhost:4332',
-  shots: fileURLToPath(new URL('../../../DEV_FILES/cothinking/screenshots', import.meta.url)),
+  shots: fileURLToPath(new URL('../DEV_FILES/screenshots', import.meta.url)),
   run,
   ignoreError,
 });
