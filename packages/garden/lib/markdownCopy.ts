@@ -76,14 +76,14 @@ export function markdownCopy(
       }
       case 'link': {
         const link = node as Node & { url: string; children: Node[] };
-        if (isFileLink(link.url)) relink(link, resolveFile(index, fileTarget(index, fileOf(page), link.url)));
+        if (isFileLink(link.url)) relink(link, resolveFile(index, fileTarget(fileOf(page), link.url)));
         else if (isSitePath(link.url)) relink(link, link.url);
         break;
       }
       case 'definition': {
         const definition = node as Node & { url: string; label?: string | null };
         const url = isFileLink(definition.url)
-          ? resolveFile(index, fileTarget(index, fileOf(page), definition.url))
+          ? resolveFile(index, fileTarget(fileOf(page), definition.url))
           : definition.url;
         if (url && (url !== definition.url || isSitePath(url))) replace(node, `[${definition.label}]: ${full(url)}`);
         break;

@@ -40,7 +40,7 @@ The HBR authors found leads pulled from the CRM once a day, salespeople busy wit
 
 - **The form emails `info@`, and nobody owns `info@`.**
 - **The notification goes to spam**, because the domain has no proper SPF, DKIM, and DMARC. See [[Why are our emails going to spam?]].
-- **The enquiry arrives on WhatsApp on one person's phone**, and that person is on leave. See [[How to connect WhatsApp enquiries to your CRM]].
+- **The enquiry arrives on WhatsApp on one person's phone**, and that person is on leave. See [How to connect WhatsApp enquiries to your CRM](https://jothamlim.com/essays/whatsapp-to-crm).
 - **The reply waits for a price** that needs someone else.
 - **Enquiries arrive after hours**, when buyers do their research.
 
@@ -73,7 +73,7 @@ That takes two minutes on a phone. The full quote can follow tomorrow.
 - **One inbox.** Form notifications, WhatsApp, and the Contact page email all land where the person on duty looks: a CRM lead view, or a shared mailbox.
 - **A first-reply template per product line**, so replies are fast and still specific.
 - **An out-of-hours message with a time** ("by 10am tomorrow"), and keep it.
-- **One number a week**: the median time to first human reply. Tag where each lead came from too, with [[UTM parameters: a naming convention your team will keep|a UTM naming convention]].
+- **One number a week**: the median time to first human reply. Tag where each lead came from too, with [a UTM naming convention](https://jothamlim.com/essays/utm-naming-convention).
 
 None of this needs new software.
 

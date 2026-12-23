@@ -32,37 +32,13 @@ export function scanRaw(root: URL | string): RawEntry[] {
 export const scanEntries = (root: URL | string, site: SiteConfig): SiteEntry[] =>
   scanRaw(root).map((raw) => toSiteEntry(raw, site));
 
-type Scan = { root: URL | string; site: SiteConfig };
-
-/** The link index for a site: its published pages over the other site's (`folder` is its folder under sites/). */
-function scanIndex(site: Scan, other: Scan & { url: string; folder: string }): LinkIndex {
-  return linkIndex(
-    published(scanEntries(site.root, site.site)),
-    published(scanEntries(other.root, other.site)),
-    other.url,
-    other.folder,
-  );
-}
-
-/** `scanIndex`, read once in a build and on every call in dev. */
-function lazyIndex(site: Scan, other: Scan & { url: string; folder: string }): () => LinkIndex {
+/** The link index of a site's folder (`root`): read once in a build, and on every call in dev. */
+export function siteIndex(root: URL | string, site: SiteConfig): () => LinkIndex {
+  const scan = () => linkIndex(published(scanEntries(root, site)));
   let cached: LinkIndex | null = null;
   return () => {
-    if (process.env.NODE_ENV !== 'production') return scanIndex(site, other);
-    cached ??= scanIndex(site, other);
+    if (process.env.NODE_ENV !== 'production') return scan();
+    cached ??= scan();
     return cached;
   };
-}
-
-/** `lazyIndex` for a site's folder (`root`, sites/<site>/), with the other site beside it under sites/. */
-export function siteIndex(root: URL, site: SiteConfig, otherSite: SiteConfig): () => LinkIndex {
-  return lazyIndex(
-    { root, site },
-    {
-      root: new URL(`../${site.otherSite.folder}/`, root),
-      site: otherSite,
-      url: site.otherSite.url,
-      folder: site.otherSite.folder,
-    },
-  );
 }

@@ -126,7 +126,7 @@ export const site = {
     bio: 'I run CoThinking, a web, IT and marketing service for small businesses in Malaysia. I am also the Head of Global Marketing at Moojing, a China-based market-intelligence company.',
     url: 'https://jothamlim.com/career',
   },
-  otherSite: { name: 'Jotham Lim', url: 'https://jothamlim.com', folder: 'jothamlim' },
+  otherSite: { name: 'Jotham Lim', url: 'https://jothamlim.com' },
   seo: {
     defaultDescription:
       'Web, IT and marketing for small businesses in Malaysia, all in one service. Start small, and pay only when you need something done.',

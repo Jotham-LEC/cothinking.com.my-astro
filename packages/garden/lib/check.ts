@@ -1,4 +1,4 @@
-// The content rules a schema cannot see, one function each (run by tests/sites.test.ts over both sites).
+// The content rules a schema cannot see, one function each (run by tests/sites.test.ts over every site).
 // DEV_FILES/wiki/01-content-and-sites.md, "The content check", lists them.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,8 +15,6 @@ type CheckInput = {
   root: URL | string;
   site: SiteConfig;
   raws: RawEntry[];
-  /** The other site's published entries, address and folder under sites/, for the link index and the uniqueness of titles. */
-  other: { entries: SiteEntry[]; url: string; folder: string };
 };
 
 /** What every rule reads: the site, its entries (drafts too) and published ones, the link index, the path rule. */
@@ -54,17 +52,11 @@ function checkNavigation({ site, live }: Context): string[] {
   );
 }
 
-/** Every redirect leaves an address no page uses, for a page that exists on this site or the other. */
-function checkRedirects({ site, other, urls, pathProblem }: Context): string[] {
+/** Every redirect leaves an address no page uses, for a page that exists (one to another site is not checked). */
+function checkRedirects({ site, urls, pathProblem }: Context): string[] {
   const problems: string[] = [];
-  const otherBase = other.url.replace(/\/$/, '');
   for (const [from, to] of Object.entries(site.redirects ?? {})) {
     if (urls.has(pathOf(from))) problems.push(`redirects: ${from} is a page's own address.`);
-    if (to.startsWith(`${otherBase}/`)) {
-      const path = pathOf(to.slice(otherBase.length));
-      if (!other.entries.some((e) => e.url === path)) problems.push(`redirects: ${from} → ${to} is not a page.`);
-      continue;
-    }
     if (!to.startsWith('/')) continue;
     const problem = pathProblem(decodeURIComponent(to.split(/[?#]/)[0]!));
     if (problem) problems.push(`redirects: ${from} → ${problem}`);
@@ -80,7 +72,7 @@ function checkLinks({ live, index, pathProblem }: Context): string[] {
     for (const title of wikiLinksIn(body))
       if (!resolveTitle(index, title)) problems.push(`${where(page)}: [[${title}]] names no published page.`);
     for (const link of fileLinksIn(page.body))
-      if (!resolveFile(index, fileTarget(index, fileOf(page), link)))
+      if (!resolveFile(index, fileTarget(fileOf(page), link)))
         problems.push(`${where(page)}: (${link}) names no published page.`);
     for (const target of localTargets(body)) {
       const problem = pathProblem(decodeURIComponent(target.split(/[?#]/)[0]!));
@@ -114,14 +106,13 @@ function checkReferences({ site, raws, entries }: Context): string[] {
   return problems;
 }
 
-/** Every title can be linked (remark-wiki-link cannot parse `[`, `]` or `|` inside [[…]]) and is unique across both sites, drafts included. */
-function checkTitles({ entries, other }: Context): string[] {
+/** Every title can be linked (remark-wiki-link cannot parse `[`, `]` or `|` inside [[…]]) and is unique, drafts included. */
+function checkTitles({ entries }: Context): string[] {
   const problems: string[] = [];
   for (const page of entries)
     if (/[[\]|]/.test(page.title))
       problems.push(`${where(page)}: its title "${page.title}" has [, ] or |, so [[wiki links]] cannot name it.`);
   const seen = new Map<string, string[]>();
-  for (const e of other.entries) seen.set(normaliseTitle(e.title), [`${other.url}${e.url}`]);
   for (const page of entries) {
     const key = normaliseTitle(page.title);
     if (!key) continue;
@@ -134,7 +125,7 @@ function checkTitles({ entries, other }: Context): string[] {
 }
 
 export function check(input: CheckInput): string[] {
-  const { root, site, raws, other } = input;
+  const { root, site, raws } = input;
   const dir = typeof root === 'string' ? root : fileURLToPath(root);
   const entries = raws.map((raw) => toSiteEntry(raw, site));
   const live = published(entries);
@@ -164,7 +155,7 @@ export function check(input: CheckInput): string[] {
     ...input,
     entries,
     live,
-    index: linkIndex(live, other.entries, other.url, other.folder),
+    index: linkIndex(live),
     urls,
     pathProblem: (p) => {
       if (publicDirs.some((d) => p.startsWith(d))) return inPublic(p) ? null : `${p} is missing from public/.`;

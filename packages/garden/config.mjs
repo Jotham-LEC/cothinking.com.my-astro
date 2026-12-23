@@ -1,6 +1,6 @@
 // @ts-check
 // The Astro config every site shares; each site's astro.config.mjs calls
-// `gardenConfig({ root, site, otherSite })`.
+// `gardenConfig({ root, site })`.
 import { fileURLToPath } from 'node:url';
 import { defineConfig, fontProviders } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
@@ -57,10 +57,9 @@ const LINK_INDEX = 'virtual:garden/link-index';
  * `virtual:garden/link-index`: the link index the Markdown pipeline resolves against, for the routes (the Markdown
  * copies), which cannot import this config: the same `siteIndex` on the same files. virtual.d.ts types it.
  * @param {URL} rootUrl
- * @param {import('./lib/site.ts').SiteConfig} site
  * @returns {import('vite').Plugin}
  */
-const linkIndexModule = (rootUrl, site) => ({
+const linkIndexModule = (rootUrl) => ({
   name: 'garden-link-index',
   resolveId: (id) => (id === LINK_INDEX ? `\0${LINK_INDEX}` : undefined),
   load(id) {
@@ -70,8 +69,7 @@ const linkIndexModule = (rootUrl, site) => ({
     return [
       `import { siteIndex } from ${file('./lib/scan.ts', new URL(import.meta.url))};`,
       `import { site } from ${file('src/site.config.ts', rootUrl)};`,
-      `import { site as otherSite } from ${file(`../${site.otherSite.folder}/src/site.config.ts`, rootUrl)};`,
-      `export const linkIndex = siteIndex(new URL(${JSON.stringify(rootUrl.href)}), site, otherSite);`,
+      `export const linkIndex = siteIndex(new URL(${JSON.stringify(rootUrl.href)}), site);`,
     ].join('\n');
   },
 });
@@ -80,15 +78,14 @@ const linkIndexModule = (rootUrl, site) => ({
  * @param {object} options
  * @param {URL} options.root the site's folder (sites/<site>/)
  * @param {import('./lib/site.ts').SiteConfig} options.site the site's config (src/site.config.ts)
- * @param {import('./lib/site.ts').SiteConfig} options.otherSite the other site's config (sites/<site.otherSite.folder>), for links to its pages
  * @param {import('astro').AstroUserConfig['adapter']} [options.adapter] a site with server code (Astro Actions, a page
  *   rendered on request) passes its adapter; without one the site is all static files. Sessions stay off either way.
  * @param {import('astro').AstroUserConfig['env']} [options.env] the site's `astro:env` schema, if it reads variables
  */
-export function gardenConfig({ root: rootUrl, site, otherSite, adapter, env }) {
-  // The link index (`[[Title]]` and `[text](../essays/x.md)`), from both sites' content on disk: read once in a
+export function gardenConfig({ root: rootUrl, site, adapter, env }) {
+  // The link index (`[[Title]]` and `[text](../essays/x.md)`), from the site's content on disk: read once in a
   // build, on every render in dev.
-  const index = siteIndex(rootUrl, site, otherSite);
+  const index = siteIndex(rootUrl, site);
 
   return defineConfig({
     site: site.url,
@@ -101,7 +98,7 @@ export function gardenConfig({ root: rootUrl, site, otherSite, adapter, env }) {
         gfm: true,
         // `--`, `...` and straight quotes stay as typed.
         smartypants: false,
-        remarkPlugins: wikiRemarkPlugins({ index, siteUrl: site.url, root: fileURLToPath(rootUrl) }),
+        remarkPlugins: wikiRemarkPlugins({ index, root: fileURLToPath(rootUrl) }),
         rehypePlugins: wikiRehypePlugins({ siteUrl: site.url }),
       }),
       // Shiki in both modes (styles/components.css picks the colour by light-dark()), each block in its chrome.
@@ -113,7 +110,7 @@ export function gardenConfig({ root: rootUrl, site, otherSite, adapter, env }) {
       },
     },
     integrations: [sharedRoutes, sitemap(sitemapOptions(scanEntries(rootUrl, site), site)), pagefind()],
-    vite: { plugins: [tailwindcss(), linkIndexModule(rootUrl, site)] },
+    vite: { plugins: [tailwindcss(), linkIndexModule(rootUrl)] },
     // Aporetic Sans for the shell and headings (400 and 700 with italics, 800 for headings), Aporetic Sans Mono
     // for code; layouts/Layout.astro loads them. Prose is in the system sans (styles/site.css `--font-prose`).
     fonts: [

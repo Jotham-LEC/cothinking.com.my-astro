@@ -71,8 +71,8 @@ export type SiteConfig = {
   redirects?: Record<string, string>;
   /** Who writes the articles, for the byline: the owner, named as on the other site, whose publisher (a Person) the JSON-LD names by `@id`. Absent when the publisher is the author. */
   author?: { name: string; url: string; bio: string };
-  /** The owner's other site, and its folder under sites/: `[[wiki links]]` reach its pages, and the JSON-LD names it. */
-  otherSite: { name: string; url: string; folder: string };
+  /** The owner's other site: the JSON-LD names it (an Organization's founder, an article's author). */
+  otherSite: { name: string; url: string };
   seo: {
     defaultDescription: string;
     /** Who is behind the site, for the JSON-LD: a Person or an Organization. */

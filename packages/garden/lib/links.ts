@@ -71,12 +71,11 @@ export function linkedPages(entry: SiteEntry, index: LinkIndex, pagesByUrl: Map<
   const out: SiteEntry[] = [];
   for (const title of wikiLinks) {
     const url = resolveTitle(index, title);
-    const page = url && !url.startsWith('http') ? pagesByUrl.get(url) : undefined;
+    const page = url ? pagesByUrl.get(url) : undefined;
     if (page) out.push(page);
   }
   for (const link of files) {
-    const target = fileTarget(index, fileOf(entry), link);
-    const url = target.site === 'own' ? resolveFile(index, { ...target, hash: '' }) : null;
+    const url = resolveFile(index, { ...fileTarget(fileOf(entry), link), hash: '' });
     const page = url ? pagesByUrl.get(url) : undefined;
     if (page) out.push(page);
   }

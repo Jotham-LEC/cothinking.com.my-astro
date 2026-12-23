@@ -46,7 +46,7 @@ The full list of accounts is in [[Website ownership checklist: who should hold y
 | 15. Will it be set up for search and for tracking enquiries? | Titles, descriptions, a sitemap, Search Console, analytics, and form tracking, in your accounts. | "SEO is a separate package." |
 | 16. What happens to enquiries from the website's forms? | To an address you choose, tested; or to your CRM or WhatsApp. | No plan. |
 
-A developer who asks how you name your campaign links is a good sign; see [[UTM parameters: a naming convention your team will keep]].
+A developer who asks how you name your campaign links is a good sign; see [UTM parameters: a naming convention your team will keep](https://jothamlim.com/essays/utm-naming-convention).
 
 ## After launch
 

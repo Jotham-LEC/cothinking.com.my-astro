@@ -48,7 +48,7 @@ The same "corporate website" can cost RM3,000 or RM30,000. These are the usual r
 | Pages and templates | Twenty pages on two layouts cost less than ten that all differ. |
 | Template or custom design | A template is cheaper and quicker. A custom design costs more and fits better. |
 | Copywriting | It is often excluded, and writing a good page takes longer than building it. |
-| Integrations | A form that emails you is simple. One that creates a CRM lead and alerts sales on WhatsApp is a small project (see [[How to connect WhatsApp enquiries to your CRM]]). |
+| Integrations | A form that emails you is simple. One that creates a CRM lead and alerts sales on WhatsApp is a small project (see [How to connect WhatsApp enquiries to your CRM](https://jothamlim.com/essays/whatsapp-to-crm)). |
 | A product catalogue or shop | Hundreds of products with specifications and filters take building, and the data has to be imported. |
 | Languages | English, Bahasa Malaysia and Chinese mean three versions of every page. |
 | Revisions | Two rounds per page is common, and every round after that is billed. |

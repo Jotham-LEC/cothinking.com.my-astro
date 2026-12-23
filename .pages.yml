@@ -69,7 +69,7 @@ components:
   body:
     type: code
     label: Body
-    description: 'Markdown. Headings start at `##`; `[[Title]]` links a page on either site.'
+    description: 'Markdown. Headings start at `##`; `[[Title]]` links a page of the site.'
     options: { format: markdown }
 
 content:

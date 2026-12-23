@@ -1,12 +1,12 @@
 // How to get in touch, written once: the email address and the phone number,
-// and the WhatsApp link built from them. Both sites' site.config.ts import this for
-// the footer (and cothinking.com.my's for its navigation and JSON-LD), and the views
-// for their buttons, so it imports nothing from the site.
+// and the WhatsApp link built from them. site.config.ts imports this for the
+// footer, the navigation and the JSON-LD, and the views for their buttons, so
+// it imports nothing from the site.
 
 /** The address, and the number as written in Malaysia (WhatsApp is on it). */
 export const contact = { email: 'jotham@cothinking.com.my', phone: '017-642 1337' };
 
-/** The business, as the footer of both sites names it (jothamlim.com imports this too). */
+/** The business, as the footer names it (jothamlim.com's footer repeats it, in its own site.config.ts). */
 export const businessLine = `Thinkers Collective Enterprise (trading as CoThinking), Petaling Jaya, Selangor · SSM 202503229808 (PG0575749-P) · WhatsApp: ${contact.phone}`;
 
 /** The number as written abroad: Malaysia's 60 for the leading 0 (`+60 17-642 1337`). */
@@ -19,7 +19,9 @@ export const whatsappMessageHref = (message: string): string =>
 /** A wa.me link whose message names the page (`about`), else the site. */
 export function whatsappHref(about: string | null = null): string {
   return whatsappMessageHref(
-    about ? `Hi Jotham, I read your page on ${about} on cothinking.com.my.` : 'Hi Jotham, I found you on cothinking.com.my.',
+    about
+      ? `Hi Jotham, I read your page on ${about} on cothinking.com.my.`
+      : 'Hi Jotham, I found you on cothinking.com.my.',
   );
 }
 

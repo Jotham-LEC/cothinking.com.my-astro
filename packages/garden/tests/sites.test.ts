@@ -1,7 +1,7 @@
 // Every site in sites/*: its config and content, scanned off the disk, pass
 // the content check (garden/lib/check.ts) and hold together: a home page, a
 // landing page per section, the Explorer's folders, a graph with a node per
-// page, a title for every [[wiki link]] either site makes to the other. When
+// page. When
 // a site is built, every published page has its file in dist/ (dist/client with an adapter).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,29 +27,15 @@ const loaded: Loaded[] = await Promise.all(
     return { name, root, site };
   }),
 );
-const otherOf = (s: Loaded) =>
-  loaded.find((o) => o.name === s.site.otherSite.folder && o.site.url === s.site.otherSite.url) ?? null;
 
 describe.each(loaded)('$name', (s) => {
   const raws = scanRaw(s.root);
   const entries = raws.map((r) => toSiteEntry(r, s.site));
   const live = published(entries);
-  const other = otherOf(s);
-  const otherEntries = other ? published(scanRaw(other.root).map((r) => toSiteEntry(r, other.site))) : [];
   const dist = builtDir(s.root);
 
-  it('names its other site, which is in sites/ too', () => {
-    expect(other).not.toBeNull();
-  });
   it('passes the content check', () => {
-    expect(
-      check({
-        root: s.root,
-        site: s.site,
-        raws,
-        other: { entries: otherEntries, url: s.site.otherSite.url, folder: s.site.otherSite.folder },
-      }),
-    ).toEqual([]);
+    expect(check({ root: s.root, site: s.site, raws })).toEqual([]);
   });
   it('has a home page and a landing page for every section', () => {
     const urls = indexByUrl(live);
@@ -69,7 +55,7 @@ describe.each(loaded)('$name', (s) => {
     const folders = rows.filter((r) => r.kind === 'folder');
     expect(folders.length).toBeGreaterThan(0);
     for (const folder of folders) expect(folder.children.length, folder.title).toBeGreaterThan(0);
-    const index = linkIndex(live, otherEntries, s.site.otherSite.url, s.site.otherSite.folder);
+    const index = linkIndex(live);
     const graph = buildGraph(live, s.site, index);
     expect(graph.nodes.length).toBe(live.length);
     expect(graph.links.length).toBeGreaterThan(0);

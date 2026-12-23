@@ -17,7 +17,7 @@ is what Astro ships; the custom parts are listed under "What is custom".
 package.json           workspaces: packages/garden, sites/*; root scripts run both sites
 .pages.yml             Pages CMS: both sites' collections and fields, the body a Markdown code editor (tests/pages-cms.test.ts keeps it in step)
 packages/garden/       @cothinking/garden: the shared code and its runtime dependencies (no site's name in it)
-  config.mjs           gardenConfig({ root, site, otherSite, adapter?, env? }): the Astro config both sites use
+  config.mjs           gardenConfig({ root, site, adapter?, env? }): the Astro config both sites use
   content.ts           the schema pieces: base(image), dated, loader (content.config.ts imports it as @garden/content.ts)
   lib/                 the garden layer, plain TypeScript (tests cover it): see "How a page is built"
   lib/markdown/        the remark/rehype plugins and the Shiki transformer
@@ -28,7 +28,7 @@ packages/garden/       @cothinking/garden: the shared code and its runtime depen
   assets/              fonts (woff2 for the pages, ttf for the cards), icons (SVG components), portrait.jpg (the header, the share cards, cothinking.com.my's About me)
   tests/               markdown, garden (the lib on a made-up site), sites (both real sites), tokens, pages-cms
 sites/<site>/          one Astro root each: jothamlim, cothinking
-  astro.config.mjs     gardenConfig(...) with the site's config and the other site's
+  astro.config.mjs     gardenConfig(...) with the site's config
   src/site.config.ts   the site: name, URL, collections, navigation, redirects, author, SEO, GTM (`satisfies SiteConfig`)
   src/content.config.ts  the collections' schemas (zod, strict)
   src/content/<collection>/<id>.md   the pages
@@ -89,14 +89,14 @@ from `lib/seo.ts`.
   `/`, a page is `/<id>`, any other entry `<path>/<id>`. It is pure, so the
   Astro config and the tests use it too. `[[wiki links]]` and links to a
   page's file (`[text](../essays/x.md)`, the kind Emacs's markdown-mode
-  follows; the other site's as `../../../../<folder>/src/content/…`) resolve
-  against the link index (`lib/linkIndex.ts` `linkIndex`: lower-cased title and
-  `collection/id` → path on this site, full address on the other;
-  `fileTarget` reads a link's path from the page's own file) scanned off both
-  sites' `src/content` with Astro's own front-matter reader (`lib/scan.ts`
-  `lazyIndex`): once per build, on every render in `astro dev`. `garden()`
-  builds the graph from this site's own index; the content check builds its
-  own from the raw files. The sitemap lists what `inSitemap` (`seo.ts`)
+  follows) resolve against the link index (`lib/linkIndex.ts` `linkIndex`:
+  lower-cased title and `collection/id` → path; `fileTarget` reads a link's
+  path from the page's own file) scanned off the site's `src/content` with
+  Astro's own front-matter reader (`lib/scan.ts` `siteIndex`): once per build,
+  on every render in `astro dev`. A build reads only its own site: a page on
+  the other site is linked by its full address, as any other site is, and
+  nothing checks that it exists. `garden()` builds the graph from the same
+  index; the content check builds its own from the raw files. The sitemap lists what `inSitemap` (`seo.ts`)
   allows, as llms.txt does.
 - **The Markdown pipeline** (`lib/markdown/index.ts`, in `config.mjs`): remark
   `wiki-links`, `file-links` (a link to a page's `.md` file → its address),
@@ -180,11 +180,10 @@ integration), so a site's `src/pages/` holds only its own views. Each reads
   `title`, `date` on a dated collection, optional `description`, `image`
   (a file under `src/assets/media`, referenced relatively), `updated`,
   `draft: true`, `seo` (`title`, `description`, `canonical`, `og_type`
-  (only `profile`, on a person's home page), `noindex`; a noindex page is left out of the sitemap and llms.txt). Headings start at `##` (the check fails otherwise); `[[Title]]` links a page on
-  either site, and so does `[text](../<collection>/<id>.md)` by its file (the
-  one `C-c C-o` follows in Emacs; the other site's by its path into that site,
-  `../../../../<folder>/src/content/…`), and the check fails on one that names
-  no published page; `> [!NOTE] Title` is a callout; `:::tabs` (a
+  (only `profile`, on a person's home page), `noindex`; a noindex page is left out of the sitemap and llms.txt). Headings start at `##` (the check fails otherwise); `[[Title]]` links a page of
+  the site, and so does `[text](../<collection>/<id>.md)` by its file (the
+  one `C-c C-o` follows in Emacs), and the check fails on one that names
+  no published page (a page on the other site takes its full address); `> [!NOTE] Title` is a callout; `:::tabs` (a
   `::tab[Label]` before each panel), `:::cards` (around a list) and
   `:::steps` (around an ordered list) are the content components (a fence
   holding another takes one more colon: `::::steps`), and a page's `.md`
@@ -251,10 +250,8 @@ integration), so a site's `src/pages/` holds only its own views. Each reads
   `wrangler.jsonc`, `package.json`, `src/site.config.ts`,
   `src/content.config.ts`, `src/styles/site.css`, `src/pages/`, and a
   `pages` collection with a `home` entry (the garden's one named
-  collection: `/`); name it in
-  the other site's `site.config.ts` `otherSite` (`folder` is its folder
-  under `sites/`) and import its config as `otherSite` in the other site's
-  `astro.config.mjs`. Give it a dev and a
+  collection: `/`); `otherSite` in its `site.config.ts` is the name and
+  address its JSON-LD gives the owner's other site. Give it a dev and a
   preview port in the root `package.json` `dev` and `preview` scripts, and
   the preview port as `PREVIEW_URL`'s default in its `tests/smoke.mjs`.
 
@@ -351,7 +348,7 @@ policy, a permissions policy, and a CSP that leaves scripts alone:
 | **Room** | A full-width page with no Explorer column and no rail (`<Layout room>`): every cothinking.com.my page that sells (home, Websites, How I work, Work, the website refresh, the calculator, contact), its plain pages (privacy, terms) and case studies; the wiki and the problems keep the shell. |
 | **Rail** | The right-hand column about the current page: graph, outline, "Linked from" (`components/Rail.astro`). |
 | **Explorer** | The site as one tree on the left, from `navigation.explorer` plus each section's pages (`lib/explorer.ts`). |
-| **Link index** | Lower-cased title and `collection/id` → address over both sites' published pages: what `[[Title]]` and `[text](x.md)` resolve against (`lib/linkIndex.ts`). |
+| **Link index** | Lower-cased title and `collection/id` → path over the site's published pages: what `[[Title]]` and `[text](x.md)` resolve against (`lib/linkIndex.ts`). |
 | **`OWN`** | The list in a site's `src/pages/[slug].astro` of the `pages` entries with a view of their own file (the home page, the landings); `[slug].astro` builds the rest. |
 
 ## What is custom, and deviations

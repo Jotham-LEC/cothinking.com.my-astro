@@ -56,7 +56,7 @@ const site: SiteConfig = {
     footer: [{ title: 'Garden', children: [{ entry: 'pages/about' }, { title: 'Mail', url: 'mailto:x@y' }] }],
   },
   author: { name: 'Me', url: 'https://other.test/me', bio: 'Writes.' },
-  otherSite: { name: 'Other', url: 'https://other.test', folder: 'other' },
+  otherSite: { name: 'Other', url: 'https://other.test' },
   seo: { defaultDescription: 'A garden.', publisher: { type: 'Person' } },
   marketing: {},
 };
@@ -85,7 +85,7 @@ const raws: RawEntry[] = [
     collection: 'essays',
     id: 'older',
     data: { title: 'Older Essay', date: new Date('2023-01-02T00:00:00Z'), series: 's', part: 1 },
-    body: 'Hello world, see [[Other Page]].',
+    body: 'Hello world, see [Other Page](https://other.test/other-page).',
   },
   {
     collection: 'essays',
@@ -110,8 +110,7 @@ const raws: RawEntry[] = [
 ];
 const entries = raws.map((r) => toSiteEntry(r, site));
 const live = published(entries);
-const other = [toSiteEntry({ collection: 'pages', id: 'other-page', data: { title: 'Other Page' } }, site)];
-const index = linkIndex(live, other, site.otherSite.url, site.otherSite.folder);
+const index = linkIndex(live);
 const at = (url: string) => live.find((e) => e.url === url)!;
 
 describe('entries', () => {
@@ -243,25 +242,20 @@ describe('links and the graph', () => {
     );
     expect(linkedPages(page, index, urls).map((e) => e.url)).toEqual(['/about', '/', '/essays/older']);
   });
-  it('resolves a link to a file by its path from the page, on either site', () => {
+  it('resolves a link to a file by its path from the page, and no file outside the content', () => {
     const from = 'src/content/essays/older.md';
-    expect(fileTarget(index, from, '../pages/about.md#team')).toEqual({
-      site: 'own',
-      key: 'pages/about',
-      hash: '#team',
-    });
-    expect(fileTarget(index, from, '../../../../other/src/content/pages/other-page.md').site).toBe('other');
-    expect(fileTarget(index, from, '../../../../elsewhere/src/content/pages/other-page.md').site).toBeNull();
-    const resolve = (link: string) => resolveFile(index, fileTarget(index, from, link));
+    expect(fileTarget(from, '../pages/about.md#team')).toEqual({ key: 'pages/about', hash: '#team' });
+    expect(fileTarget(from, '../../../../elsewhere/src/content/pages/about.md').key).toBeNull();
+    const resolve = (link: string) => resolveFile(index, fileTarget(from, link));
     expect(resolve('newer.md')).toBe('/essays/newer');
     expect(resolve('../pages/about.md#team')).toBe('/about#team');
-    expect(resolve('../../../../other/src/content/pages/other-page.md')).toBe('https://other.test/other-page');
+    expect(resolve('../../../../elsewhere/src/content/pages/about.md')).toBeNull();
     expect(resolve('draft.md')).toBeNull();
   });
-  it('resolves titles case-insensitively, on this site over the other, trimming a table cell backslash', () => {
+  it('resolves titles case-insensitively, trimming a table cell backslash', () => {
     expect(resolveTitle(index, 'older essay')).toBe('/essays/older');
     expect(resolveTitle(index, 'Older Essay\\')).toBe('/essays/older');
-    expect(resolveTitle(index, 'Other Page')).toBe('https://other.test/other-page');
+    expect(resolveTitle(index, 'Other Page')).toBeNull();
     expect(resolveTitle(index, 'Draft')).toBeNull();
   });
   it('has a node per published page and an edge per link, with backlinks by title', () => {
@@ -482,7 +476,7 @@ describe('head and generated files', () => {
         body: [
           '## Part',
           '',
-          'See [[About|the about page]], [[Other Page]], [[Draft]], [older](older.md#top), [gone](draft.md) and [home](/).',
+          'See [[About|the about page]], [Other Page](https://other.test/other-page), [[Draft]], [older](older.md#top), [gone](draft.md) and [home](/).',
           '',
           '[![Shot](../../assets/a.png)](/about) ![Logo](/media/l.svg) [ext](https://x.test/a)',
           '',
@@ -603,7 +597,6 @@ describe('content check', () => {
       root: '/nowhere',
       site: config,
       raws: [...raws, ...extra],
-      other: { entries: other, url: site.otherSite.url, folder: site.otherSite.folder },
     });
   it('passes a sound site', () => {
     expect(run()).toEqual([]);
@@ -635,7 +628,7 @@ describe('content check', () => {
     const drafted = { ...sound, navigation: { ...sound.navigation, header: [{ entry: 'essays/draft' }] } };
     expect(run([], drafted)).toContainEqual(expect.stringContaining('navigation.header: essays/draft'));
   });
-  it('flags a redirect from a page, or to a page that does not exist on either site', () => {
+  it('flags a redirect from a page, or to a page that does not exist (another site is not checked)', () => {
     const bad = {
       ...sound,
       redirects: {
@@ -648,12 +641,11 @@ describe('content check', () => {
     expect(run([], bad)).toEqual([
       "redirects: /about is a page's own address.",
       'redirects: /old → /nowhere is not a page.',
-      'redirects: /away → https://other.test/nothing is not a page.',
     ]);
   });
-  it('flags a title used twice, on either site', () => {
-    expect(run([{ collection: 'essays', id: 'x', data: { title: 'other page', date: new Date() } }])).toContainEqual(
-      expect.stringContaining('"other page" is the title of 2 pages'),
+  it('flags a title used twice', () => {
+    expect(run([{ collection: 'essays', id: 'x', data: { title: 'older essay', date: new Date() } }])).toContainEqual(
+      expect.stringContaining('"older essay" is the title of 2 pages'),
     );
   });
 });

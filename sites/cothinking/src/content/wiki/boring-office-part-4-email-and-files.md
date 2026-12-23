@@ -65,4 +65,4 @@ Each kind of record has one system. Customers belong in the CRM, invoices and pa
 
 - [[Setting up IT for a small company, Part 1: The Boring Office]]
 - [[Google Workspace vs Microsoft 365 for Malaysian companies]]
-- [[How to connect WhatsApp enquiries to your CRM]]
+- [How to connect WhatsApp enquiries to your CRM](https://jothamlim.com/essays/whatsapp-to-crm)

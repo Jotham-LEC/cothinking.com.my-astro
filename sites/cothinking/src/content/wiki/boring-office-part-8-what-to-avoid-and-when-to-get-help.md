@@ -24,7 +24,7 @@ A mail server of your own, or the free mailboxes that come with cheap web hostin
 
 When customers' details live only on a salesperson's personal WhatsApp account or phone number, the company doesn't own its leads. When the salesperson leaves, the customers go with them.
 
-- **Instead:** record every customer in a CRM that the company owns, and give sales staff company numbers or WhatsApp Business accounts where possible. See [[How to connect WhatsApp enquiries to your CRM]].
+- **Instead:** record every customer in a CRM that the company owns, and give sales staff company numbers or WhatsApp Business accounts where possible. See [How to connect WhatsApp enquiries to your CRM](https://jothamlim.com/essays/whatsapp-to-crm).
 - **If you already do:** export the contacts into the CRM now, while the staff are still with you, and make the CRM the only place where customers are recorded from then on.
 
 ### Letting someone else register the domain

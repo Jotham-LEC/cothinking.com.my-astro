@@ -18,7 +18,7 @@ import remarkFileLinks from './remark-file-links.ts';
 import remarkWikiLinks from './remark-wiki-links.ts';
 
 /** `root` is the site's folder (a page's file links are read from its path there). */
-type PipelineOptions = { index: () => LinkIndex; siteUrl: string; root: string };
+type PipelineOptions = { index: () => LinkIndex; root: string };
 
 /** remark-wiki-link, parsing only: remark-wiki-links resolves the nodes. */
 export const wikiLinkSyntax = (): [RemarkPlugin, unknown][] => [
@@ -33,12 +33,12 @@ export const wikiLinkSyntax = (): [RemarkPlugin, unknown][] => [
  * both resolved against the link index; then the `:::tabs`, `:::cards` and
  * `:::steps` fences (remark-directive's syntax) made their markup.
  */
-export function wikiRemarkPlugins({ index, siteUrl, root }: PipelineOptions): RemarkPlugins {
+export function wikiRemarkPlugins({ index, root }: PipelineOptions): RemarkPlugins {
   return [
     ...wikiLinkSyntax(),
     remarkDirective,
-    [remarkWikiLinks, { index, siteUrl }],
-    [remarkFileLinks, { index, siteUrl, root }],
+    [remarkWikiLinks, { index }],
+    [remarkFileLinks, { index, root }],
     remarkDirectives,
   ];
 }
@@ -69,7 +69,7 @@ export const externalLinks = (siteUrl: string): RehypePlugins => [
  * items' checkboxes labelled; the excerpt; then each heading made a link to itself. Astro parses the raw HTML
  * and optimises the images after these.
  */
-export function wikiRehypePlugins({ siteUrl }: Pick<PipelineOptions, 'siteUrl'>): RehypePlugins {
+export function wikiRehypePlugins({ siteUrl }: { siteUrl: string }): RehypePlugins {
   return [
     ...externalLinks(siteUrl),
     rehypeCleanHeadingIds,
