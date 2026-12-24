@@ -1,0 +1,76 @@
+---
+// The header: the logo, search, the `header` navigation, the theme toggle and
+// the menu button that opens the Explorer's drawer.
+import { site } from '../site.config.ts';
+import type { Link } from '../lib/explorer.ts';
+import Bars from '../assets/icons/bars-3.svg';
+import MagnifyingGlass from '../assets/icons/magnifying-glass.svg';
+import Moon from '../assets/icons/moon.svg';
+import Sun from '../assets/icons/sun.svg';
+type Props = { room: boolean; hasExplorer: boolean; hasDrawer: boolean; links: Link[] };
+const { room, hasExplorer, hasDrawer, links } = Astro.props;
+const last = links.length - 1;
+const icon =
+  'text-muted hover:bg-bg-elev hover:text-fg flex size-9 shrink-0 items-center justify-center rounded-lg pointer-coarse:size-11';
+---
+
+<header class="border-rule bg-bg/90 sticky top-0 z-30 flex min-h-14 flex-wrap items-center gap-1 border-b px-4 backdrop-blur sm:gap-3 sm:px-6 print:hidden">
+  <a class="text-heading flex shrink-0 items-center gap-2.5 font-semibold whitespace-nowrap no-underline" href="/">
+    {/* The site's wordmark, with its dark-mode twin (`logo`, `logoDark`). Below 400px its favicon stands in for
+        it; below 360px the logo goes. */}
+    <img
+      class:list={['size-7 min-[400px]:hidden', { 'max-[359px]:hidden': hasDrawer }]}
+      src={site.favicon}
+      alt={site.name}
+      width="28"
+      height="28"
+    />
+    <img class="light-only h-7 w-auto max-[399px]:hidden!" src={site.logo} alt={site.name} width="122" height="28" />
+    <img class="dark-only h-7 w-auto max-[399px]:hidden!" src={site.logoDark} alt={site.name} width="122" height="28" />
+  </a>
+  {/* Search; ⌘K opens it too. */}
+  <button type="button" class={icon} aria-label="Search" data-palette-open>
+    <MagnifyingGlass class="size-5" aria-hidden="true" />
+  </button>
+  {/* The header navigation: the last link is the call to action; the others show from xl, and in the drawer below
+      it. */}
+  <nav class="ml-auto flex items-center gap-1" aria-label="Header">
+    {links.map((link, i) => (
+      <a
+        href={link.url}
+        aria-current={link.isCurrent ? 'page' : undefined}
+        class:list={[
+          'text-sm whitespace-nowrap no-underline',
+          i !== last &&
+            'text-muted hover:bg-bg-elev hover:text-fg aria-[current=page]:text-fg hidden rounded-lg px-3 py-2.5 font-medium xl:inline-block',
+          i === last &&
+            'rounded-site bg-button-bg text-button-fg ml-1 inline-block px-3 py-1.5 font-semibold transition hover:brightness-95 pointer-coarse:py-2.5',
+        ]}
+      >
+        {link.title}
+      </a>
+    ))}
+  </nav>
+  {/* The theme toggle shows the scheme in effect (CSS picks the icon); the script flips it. */}
+  <button class={icon} type="button" aria-label="Switch colour scheme" data-theme-toggle>
+    <Sun class="light-only size-5" aria-hidden="true" />
+    <Moon class="dark-only size-5" aria-hidden="true" />
+  </button>
+  {/* The menu, last as on most phones: it opens the drawer, with the header's links above the Explorer.
+      From lg the Explorer is a column and from xl the links are in the header, so it goes. */}
+  {hasDrawer && (
+    <button
+      class:list={[icon, { 'lg:hidden': !room, 'xl:hidden': room && !hasExplorer }]}
+      type="button"
+      aria-label="Menu"
+      popovertarget="explorer"
+    >
+      <Bars class="size-5" aria-hidden="true" />
+    </button>
+  )}
+</header>
+
+<script>
+  import { initTheme } from '../scripts/theme.ts';
+  initTheme();
+</script>

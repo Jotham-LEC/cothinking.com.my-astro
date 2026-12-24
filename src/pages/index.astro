@@ -2,31 +2,31 @@
 // cothinking.com.my's home page, a room. Its copy is written here.
 import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
-import { urlOf } from '@garden/lib/load.ts';
-import Layout from '@garden/layouts/Layout.astro';
-import Button from '@garden/components/Button.astro';
-import Prose from '@garden/components/Prose.astro';
-import SectionHeading from '@garden/components/SectionHeading.astro';
-import ComputerDesktop from '@site/assets/icons/computer-desktop.svg';
-import Sparkles from '@site/assets/icons/sparkles.svg';
-import WrenchScrewdriver from '@site/assets/icons/wrench-screwdriver.svg';
-import studio from '@site/assets/jotham-studio.webp';
-import { campaignEnds, campaignOn, refreshCampaign } from '@site/lib/campaign.ts';
-import { price } from '@site/lib/contact.ts';
-import { problemsInOrder } from '@site/lib/problems.ts';
-import { testimonialOf, workEntries } from '@site/lib/work.ts';
-import { prices } from '@site/site.config.ts';
-import AboutMe from '@site/components/AboutMe.astro';
-import EnquiryButton from '@site/components/EnquiryButton.astro';
-import Enquiry from '@site/components/Enquiry.astro';
-import ProblemList from '@site/components/ProblemList.astro';
-import QuoteBy from '@site/components/QuoteBy.astro';
-import WorkTiles from '@site/components/WorkTiles.astro';
+import { urlOf } from '../lib/load.ts';
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import Prose from '../components/Prose.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ComputerDesktop from '../assets/icons/computer-desktop.svg';
+import Sparkles from '../assets/icons/sparkles.svg';
+import WrenchScrewdriver from '../assets/icons/wrench-screwdriver.svg';
+import studio from '../assets/jotham-studio.webp';
+import { campaignEnds, campaignOn, refreshCampaign } from '../lib/campaign.ts';
+import { inOrder } from '../lib/listing.ts';
+import { isClientWork, testimonialOf } from '../lib/work.ts';
+import { ringgit } from '../lib/cost.ts';
+import { prices } from '../site.config.ts';
+import AboutMe from '../components/AboutMe.astro';
+import EnquiryButton from '../components/EnquiryButton.astro';
+import Enquiry from '../components/Enquiry.astro';
+import ProblemList from '../components/ProblemList.astro';
+import QuoteBy from '../components/QuoteBy.astro';
+import WorkTiles from '../components/WorkTiles.astro';
 const home = (await getEntry('pages', 'home'))!;
-const problems = (await problemsInOrder()).slice(0, 5);
-const work = await workEntries();
+const problems = (await inOrder('problems')).slice(0, 5);
+const work = await inOrder('work');
 // Client work first: the in-house sites are on /work.
-const clientWork = work.filter((w) => w.data.kind?.startsWith('CoThinking client'));
+const clientWork = work.filter(isClientWork);
 const testimonial = testimonialOf(work);
 // While the refresh campaign is on, the hero is its offer (lib/campaign.ts); after it, the general one.
 const campaign = campaignOn();
@@ -34,7 +34,7 @@ const rungs = [
   {
     icon: Sparkles,
     title: 'Website refresh',
-    price: campaign ? `RM${refreshCampaign.price}` : 'A fixed quote',
+    price: campaign ? ringgit(refreshCampaign.price) : 'A fixed quote',
     text: campaign
       ? `Your dated site redesigned, with a blog and a year of hosting. For ${refreshCampaign.places} businesses that book by ${campaignEnds()}.`
       : 'Your dated site redesigned, with a blog and a year of hosting.',
@@ -44,7 +44,7 @@ const rungs = [
   {
     icon: ComputerDesktop,
     title: 'A new website',
-    price: `From RM${price(prices.starter)}`,
+    price: `From ${ringgit(prices.starter)}`,
     text: 'A site your staff update themselves: products, articles and case studies.',
     href: '/websites',
     link: 'Website packages',
@@ -52,7 +52,7 @@ const rungs = [
   {
     icon: WrenchScrewdriver,
     title: 'Care and IT jobs',
-    price: `From RM${price(prices.carePlanCore)} a month`,
+    price: `From ${ringgit(prices.carePlanCore)} a month`,
     text: 'A Care Plan for a site I built, and email and IT jobs at a fixed price each, billed monthly.',
     href: '/how-i-work',
     link: 'How I work and prices',
@@ -62,7 +62,7 @@ const rungs = [
 
 <Layout entry={home} path={urlOf(home)} room>
   <div class="font-prose mx-auto max-w-6xl">
-    <header class="lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-12" data-popover>
+    <header class="lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-12">
       {/* My photo and title: a row above the heading on a phone, a column beside the text from lg.
           The photo is cropped to head and shoulders: the circle shows just over half its width, so the
           image is drawn at 1.85 times the circle (`sizes`). `priority` loads it first. */}
@@ -90,7 +90,7 @@ const rungs = [
         )}
         <h1 class="after:bg-accent motion-safe:after:animate-blink text-heading font-heading text-3xl font-extrabold tracking-tight text-balance after:ml-[0.2em] after:inline-block after:h-[0.85em] after:w-[0.5em] after:align-[-0.05em] after:content-[''] sm:text-5xl print:after:hidden">
           {campaign
-            ? `Your website, redesigned for RM${refreshCampaign.price}`
+            ? `Your website, redesigned for ${ringgit(refreshCampaign.price)}`
             : 'Websites for Malaysian small businesses, at a fixed price'}
         </h1>
         <Prose class="mt-6">

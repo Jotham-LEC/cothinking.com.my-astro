@@ -8,73 +8,25 @@
 // - The reference: every market rate, feature price and platform's layers as tables, built from the same data, so
 //   readers without JavaScript and search engines get the numbers too; then the tools I build with, and questions.
 import { getEntry } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
-import Layout from '@garden/layouts/Layout.astro';
-import Button from '@garden/components/Button.astro';
-import Prose from '@garden/components/Prose.astro';
-import SectionHeading from '@garden/components/SectionHeading.astro';
-import { estimate, LEFT_OUT, PAGES_INCLUDED, RATES, range, SEO } from '@site/lib/cost.ts';
-import { QUESTION, SECTIONS, STACKS, TOOLS, toolNames, type Tool } from '@site/lib/stack.ts';
-import { site } from '@site/site.config.ts';
-import Enquiry from '@site/components/Enquiry.astro';
-import Related from '@site/components/Related.astro';
-import Icon from '@site/components/calculator/Icon.astro';
-import Question from '@site/components/calculator/Question.astro';
+import { urlOf } from '../lib/load.ts';
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import Prose from '../components/Prose.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { ADDITIONS, estimate, LEFT_OUT, PAGES_INCLUDED, range, SEO } from '../lib/cost.ts';
+import { PITCH, QUESTION, SECTIONS, STACKS, TOOL_GROUPS, TOOLS, toolNames } from '../lib/stack.ts';
+import { publisherId } from '../lib/seo.ts';
+import { site } from '../site.config.ts';
+import Enquiry from '../components/Enquiry.astro';
+import Related from '../components/Related.astro';
+import Icon from '../components/calculator/Icon.astro';
+import LineRows from '../components/calculator/LineRows.astro';
+import Question from '../components/calculator/Question.astro';
 const entry = (await getEntry('pages', 'website-cost-calculator'))!;
 const path = urlOf(entry);
 
-/** The tools I build with, grouped, each group with when I use it and where to see it. */
-const groups: { title: string; tools: Tool[]; text: string; links: { href: string; text: string }[] }[] = [
-  {
-    title: 'Statamic and Laravel',
-    tools: ['statamic', 'laravel', 'blade', 'inertia'],
-    text: 'What I build most client sites on: BLaST (Blade, Laravel, Statamic and Tailwind), so staff edit pages, products and articles in a control panel. When the site is really an app, with logins and bookings, Laravel with Inertia.',
-    links: [
-      { href: '/wiki/blast-stack', text: 'Why I build on BLaST' },
-      { href: '/work/ultimate-circle', text: 'Ultimate Circle: a catalogue of about 400 products' },
-    ],
-  },
-  {
-    title: 'JavaScript frameworks',
-    tools: ['vue', 'nuxt', 'react', 'next'],
-    text: 'When your site already runs on one of them, or a part of the site has to behave like an app. Vue with Nuxt, or React with Next.js, never mixed.',
-    links: [],
-  },
-  {
-    title: 'Static sites',
-    tools: ['astro', 'pagescms'],
-    text: 'Fast pages built ahead of time and hosted almost free; Pages CMS edits their text from a browser. This website is built with Astro, and so is the website refresh.',
-    links: [],
-  },
-  {
-    title: 'Newsletters',
-    tools: ['substack'],
-    text: 'When writing is the business: Substack on your own domain, with a small Astro home page that leads readers to it.',
-    links: [],
-  },
-];
-
 /** Every platform at its simplest (a new site of up to ten pages), for the reference table. */
 const platforms = Object.values(STACKS).map((s) => ({ stack: s, market: estimate(s.id, {}) }));
-/** What each answer adds, for the reference table. */
-const additions = [
-  RATES.copy,
-  RATES.page,
-  RATES.staffContent,
-  RATES.roles,
-  RATES.languages,
-  RATES.bookings,
-  RATES.logins,
-  RATES.integrations,
-  RATES.blog,
-  RATES.signups,
-  RATES.catalogue,
-  RATES.checkout,
-  RATES.largeShop,
-  RATES.takeover,
-  RATES.ownServers,
-];
-
 /** The calculator as an app, for search engines (schema.org WebApplication). */
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -84,10 +36,10 @@ const jsonLd = {
   description: entry.data.description,
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Any (a web browser)',
-  inLanguage: 'en-MY',
+  inLanguage: site.locale.replace('_', '-'),
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'MYR' },
-  provider: { '@id': `${site.url}/#publisher` },
+  provider: { '@id': publisherId(site) },
 };
 
 const th = 'text-heading py-2 pr-4 font-semibold';
@@ -306,12 +258,7 @@ const money = 'py-2 text-right tabular-nums sm:whitespace-nowrap';
         <p class="text-muted mt-2">Each is often an extra, at about this price, when a quote doesn’t include it.</p>
         <table class="mt-2 w-full border-collapse text-left">
           <tbody>
-            {LEFT_OUT.map((l) => (
-              <tr class="border-rule border-b">
-                <td class={td}>{l.item}</td>
-                <td class={money}>{range(l)}</td>
-              </tr>
-            ))}
+            <LineRows lines={LEFT_OUT} />
           </tbody>
         </table>
       </details>
@@ -331,7 +278,7 @@ const money = 'py-2 text-right tabular-nums sm:whitespace-nowrap';
       <div class="rounded-site bg-accent-soft mt-8 p-5 sm:p-8">
         <p class="text-accent font-sans text-sm font-semibold tracking-wide uppercase">CoThinking</p>
         <h3 class="text-heading font-heading mt-2 text-xl font-extrabold sm:text-2xl" data-r="pitch">
-          CoThinking builds this for less than the market rate.
+          {PITCH.builds}
         </h3>
         <p class="text-heading mt-4 font-sans font-semibold" data-r="offer-title"></p>
         <p class="mt-1" data-r="offer-text"></p>
@@ -427,16 +374,8 @@ const money = 'py-2 text-right tabular-nums sm:whitespace-nowrap';
             </tr>
           </thead>
           <tbody>
-            {additions.map((l) => (
-              <tr class="border-rule border-b">
-                <td class={td}>{l.item}</td>
-                <td class={money}>{range(l)}</td>
-              </tr>
-            ))}
-            <tr class="border-rule border-b">
-              <td class={td}>{SEO.item}</td>
-              <td class={money}>{range(SEO)}</td>
-            </tr>
+            <LineRows lines={ADDITIONS} />
+            <LineRows lines={[SEO]} />
           </tbody>
         </table>
       </div>
@@ -458,12 +397,7 @@ const money = 'py-2 text-right tabular-nums sm:whitespace-nowrap';
             </tr>
           </thead>
           <tbody>
-            {LEFT_OUT.map((l) => (
-              <tr class="border-rule border-b">
-                <td class={td}>{l.item}</td>
-                <td class={money}>{range(l)}</td>
-              </tr>
-            ))}
+            <LineRows lines={LEFT_OUT} />
           </tbody>
         </table>
       </div>
@@ -528,7 +462,7 @@ const money = 'py-2 text-right tabular-nums sm:whitespace-nowrap';
         </p>
       </Prose>
       <div class="mt-8 grid gap-6 sm:grid-cols-2">
-        {groups.map((g) => (
+        {TOOL_GROUPS.map((g) => (
           <article class="rounded-site border-rule bg-bg-elev border p-6">
             <h3 class="text-heading font-heading text-lg font-extrabold">{g.title}</h3>
             <p class="mt-2 flex flex-wrap gap-2 font-sans text-xs">
@@ -624,6 +558,6 @@ const money = 'py-2 text-right tabular-nums sm:whitespace-nowrap';
 </Layout>
 
 <script>
-  import { initCalculator } from '@site/scripts/calculator.ts';
+  import { initCalculator } from '../scripts/calculator.ts';
   initCalculator();
 </script>

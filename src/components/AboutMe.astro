@@ -2,9 +2,9 @@
 // My photo and bio (home and How I work), the page's slot, then a link to my
 // career on jothamlim.com.
 import { Image } from 'astro:assets';
-import Prose from '@garden/components/Prose.astro';
-import portrait from '@site/assets/jotham-portrait.webp';
-import { site } from '@site/site.config.ts';
+import Prose from './Prose.astro';
+import portrait from '../assets/jotham-portrait.webp';
+import { site } from '../site.config.ts';
 type Props = { heading: string; id: string; class?: string };
 const { heading, id, class: className } = Astro.props;
 const jothamlim = site.otherSite.url;

@@ -1,0 +1,298 @@
+// The head model: title, description, canonical, robots, Open Graph, Twitter card
+// and the JSON-LD graph (WebSite, the publisher, WebPage,
+// BreadcrumbList, Article). A piece first published elsewhere sends search
+// engines there (`seo.canonical`).
+import { breadcrumbs } from './breadcrumbs.ts';
+import { indexByUrl, descriptionOf, type SiteEntry } from './entry.ts';
+import { absolute, cardUrl, type SiteConfig } from './site.ts';
+
+const TITLE_MAX = 60;
+const DESCRIPTION_MAX = 160;
+const TITLE_SEPARATOR = ' | ';
+const ROBOTS_DEFAULT = 'max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+const IMAGE_WIDTH = 1200;
+const IMAGE_HEIGHT = 630;
+
+type HeadInput = {
+  page: SiteEntry | null;
+  /** The page's path (never Astro.url: build.format 'file' makes that `/x.html`). */
+  path: string;
+  site: SiteConfig;
+  /** The published entries, for the breadcrumbs and the home page's card. */
+  live: SiteEntry[];
+  overrides?: { title?: string | null; description?: string | null };
+  status?: number;
+};
+
+type ShareImage = { url: string; width: number; height: number; alt: string | null };
+export type Head = {
+  title: string;
+  description: string | null;
+  canonical: string | null;
+  robots: string;
+  ogType: string;
+  ogTitle: string;
+  url: string;
+  siteName: string;
+  locale: string;
+  image: ShareImage | null;
+  published: string | null;
+  modified: string | null;
+  graph: Record<string, unknown>[];
+};
+
+/** JSON-LD's habit: one value bare, several as a list, none left out. */
+const oneOrMany = (values: string[] = []) => (values.length > 1 ? values : values[0]);
+const clean = (node: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.entries(node).filter(([, v]) => v !== null && v !== undefined && !(Array.isArray(v) && v.length === 0)),
+  );
+
+/** At most `length` characters, cut at a word, with an ellipsis. */
+export function limit(text: string, length: number): string {
+  if ([...text].length <= length) return text;
+  const cut = [...text].slice(0, length - 1).join('');
+  const space = cut.lastIndexOf(' ');
+  return (space > 0 ? cut.slice(0, space) : cut).replace(/[ ,.;:–—-]+$/, '') + '…';
+}
+
+const home = (site: { url: string }) => `${site.url.replace(/\/$/, '')}/`;
+const websiteId = (site: SiteConfig) => `${home(site)}#website`;
+/** The publisher's node id in the JSON-LD, for a view's own node to name it. */
+export const publisherId = (site: { url: string }) => `${home(site)}#publisher`;
+const isHome = ({ path }: HeadInput) => path === '/';
+const isArticle = (page: SiteEntry | null, site: SiteConfig) =>
+  page !== null && (site.collections[page.collection]?.article ?? false);
+
+/** The page's title with the site's name after it, unless that runs long. */
+function title(input: HeadInput): string {
+  const { page, site, overrides } = input;
+  if (page?.seo.title && !overrides?.title) return page.seo.title;
+  if (isHome(input) && !overrides?.title) return site.name;
+  const own = overrides?.title ?? page?.title ?? null;
+  if (own === null) return site.name;
+  const full = `${own}${TITLE_SEPARATOR}${site.name}`;
+  return [...full].length <= TITLE_MAX ? full : own;
+}
+
+export function ogTitle({ page, site, overrides }: HeadInput): string {
+  return overrides?.title ?? page?.seo.title ?? page?.title ?? site.name;
+}
+
+export function description(input: HeadInput): string | null {
+  const { page, site, overrides } = input;
+  const text = overrides?.description ?? (page ? descriptionOf(page) : null) ?? site.seo.defaultDescription;
+  return limit(squish(text), DESCRIPTION_MAX);
+}
+
+/** One line: whitespace collapsed. */
+export const squish = (text: string): string => text.replace(/\s+/g, ' ').trim();
+
+const url = ({ site, path }: HeadInput): string => absolute(site.url, path);
+
+function canonical(input: HeadInput): string | null {
+  if ((input.status ?? 200) >= 400) return null;
+  return input.page?.seo.canonical ?? url(input);
+}
+
+function robots({ page, status }: HeadInput): string {
+  return page?.seo.noindex || (status ?? 200) >= 400 ? 'noindex, follow' : ROBOTS_DEFAULT;
+}
+
+/** `article` for a section's articles, else `website`. */
+function ogType(input: HeadInput): string {
+  return !isHome(input) && isArticle(input.page, input.site) ? 'article' : 'website';
+}
+
+/** The share image: the entry's `image`, else the generated card; a listing without an entry shares the home page's. */
+function image(input: HeadInput): ShareImage | null {
+  const { page, site, live, status } = input;
+  if ((status ?? 200) >= 400) return null;
+  if (page?.image)
+    return { url: absolute(site.url, page.image.src), width: page.image.width, height: page.image.height, alt: null };
+  const subject = page ?? indexByUrl(live).get('/') ?? null;
+  if (!subject) return null;
+  return {
+    url: absolute(site.url, cardUrl(subject.url)),
+    width: IMAGE_WIDTH,
+    height: IMAGE_HEIGHT,
+    alt: subject.title,
+  };
+}
+
+function websiteNode(site: SiteConfig) {
+  return {
+    '@type': 'WebSite',
+    '@id': websiteId(site),
+    url: home(site),
+    name: site.name,
+    publisher: { '@id': publisherId(site) },
+  };
+}
+
+/** Who is behind the site: an Organization, founded by the other site's Person. */
+function publisherNode(site: SiteConfig) {
+  const p = site.seo.publisher;
+  const address = clean({
+    addressLocality: p.address?.locality,
+    addressRegion: p.address?.region,
+    addressCountry: p.address?.country,
+  });
+  return clean({
+    '@type': p.type,
+    '@id': publisherId(site),
+    name: p.name ?? site.name,
+    legalName: p.legalName,
+    description: p.description,
+    url: home(site),
+    logo: absolute(site.url, site.logo),
+    telephone: p.telephone,
+    email: p.email,
+    address: Object.keys(address).length ? { '@type': 'PostalAddress', ...address } : null,
+    areaServed: oneOrMany(p.areaServed),
+    contactPoint: (p.contactPoints ?? []).map((c) =>
+      clean({ '@type': 'ContactPoint', contactType: c.contactType, telephone: c.telephone, email: c.email }),
+    ),
+    founder: personRef(site.otherSite, site.otherSite.name),
+  });
+}
+
+/**
+ * The other site's Person, by its `@id`, with the type and name a reader of this page alone needs (its full node,
+ * `url` and all, is on that site).
+ */
+const personRef = (other: { url: string }, name: string) => ({ '@id': publisherId(other), '@type': 'Person', name });
+
+/** Who wrote an article: the site's `author`, the owner, whom the other site describes (its publisher), else this site's publisher. */
+function authorNode(site: SiteConfig): Record<string, unknown> {
+  return site.author ? personRef(site.otherSite, site.author.name) : { '@id': publisherId(site) };
+}
+
+function webPageNode(
+  input: HeadInput,
+  head: { description: string | null; image: ShareImage | null; ogTitle: string },
+) {
+  const { page, site } = input;
+  if (!page) return null;
+  return clean({
+    '@type': 'WebPage',
+    '@id': `${url(input)}#webpage`,
+    url: url(input),
+    name: head.ogTitle,
+    description: head.description,
+    isPartOf: { '@id': websiteId(site) },
+    inLanguage: site.lang,
+    primaryImageOfPage: head.image
+      ? { '@type': 'ImageObject', url: head.image.url, width: head.image.width, height: head.image.height }
+      : null,
+  });
+}
+
+function breadcrumbNode(input: HeadInput) {
+  const { page, site, live } = input;
+  if (!page || isHome(input)) return null;
+  const trail = breadcrumbs(page.url, live).map((c, i) => ({
+    name: i === 0 ? site.name : c.title,
+    item: i === 0 ? home(site) : absolute(site.url, c.url),
+  }));
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${url(input)}#breadcrumb`,
+    itemListElement: trail.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
+  };
+}
+
+function articleNode(
+  input: HeadInput,
+  head: { description: string | null; image: ShareImage | null; canonical: string | null },
+) {
+  const { page, site } = input;
+  if (!page || !isArticle(page, site)) return null;
+  return clean({
+    '@type': 'Article',
+    '@id': `${url(input)}#article`,
+    headline: page.title,
+    description: head.description,
+    image: head.image ? [head.image.url] : null,
+    datePublished: page.date?.toISOString() ?? null,
+    dateModified: page.updated?.toISOString() ?? null,
+    author: authorNode(site),
+    publisher: { '@id': publisherId(site) },
+    mainEntityOfPage: { '@id': head.canonical ?? url(input) },
+  });
+}
+
+export function head(input: HeadInput): Head {
+  const { site, page } = input;
+  const status = input.status ?? 200;
+  const desc = description(input);
+  const img = image(input);
+  const type = ogType(input);
+  const ogT = ogTitle(input);
+  const can = canonical(input);
+  const article = isArticle(page, site);
+  const graph =
+    status >= 400
+      ? []
+      : [
+          websiteNode(site),
+          publisherNode(site),
+          webPageNode(input, { description: desc, image: img, ogTitle: ogT }),
+          breadcrumbNode(input),
+          articleNode(input, { description: desc, image: img, canonical: can }),
+        ].filter((n): n is Record<string, unknown> => n !== null);
+  return {
+    title: title(input),
+    description: desc,
+    canonical: can,
+    robots: robots(input),
+    ogType: type,
+    ogTitle: ogT,
+    // A piece first published elsewhere: Open Graph points where rel=canonical does.
+    url: can ?? url(input),
+    siteName: site.name,
+    locale: site.locale,
+    image: img,
+    published: article && page?.date ? page.date.toISOString() : null,
+    modified: article && page?.updated ? page.updated.toISOString() : null,
+    graph,
+  };
+}
+
+/** The head for a page of the site (layouts/Layout.astro): an entry's, or a listing's by title and description. */
+export function seoFor(
+  site: SiteConfig,
+  live: SiteEntry[],
+  o: {
+    page?: SiteEntry | null;
+    path: string;
+    status?: number;
+    title?: string | null;
+    description?: string | null;
+  },
+): Head {
+  return head({
+    page: o.page ?? null,
+    path: o.path,
+    site,
+    live,
+    status: o.status,
+    overrides: { title: o.title, description: o.description },
+  });
+}
+
+/** The JSON-LD with `<`, `>` and `&` as \u escapes, so it is safe inside a <script>. */
+export function jsonLd(graph: Record<string, unknown>[]): string | null {
+  if (graph.length === 0) return null;
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
+    .replace(/</g, '\\u003C')
+    .replace(/>/g, '\\u003E')
+    .replace(/&/g, '\\u0026');
+}
+
+/** Whether a page is listed in the sitemap and llms.txt: published, indexable, and its own canonical address. */
+export function inSitemap(page: SiteEntry, site: SiteConfig): boolean {
+  if (page.draft || page.seo.noindex) return false;
+  const canonical = page.seo.canonical?.replace(/\/$/, '');
+  return !canonical || canonical === absolute(site.url, page.url).replace(/\/$/, '');
+}

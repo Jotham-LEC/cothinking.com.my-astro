@@ -1,0 +1,75 @@
+---
+// An entry's page inside the site shell: breadcrumbs, title, outline, body, pager and the rail.
+// Slots: default (the rendered body), `before-body` and `after-body` (inside the text), `after-title` and
+// `after-article`.
+import { garden, type AstroEntry } from '../lib/load.ts';
+import { site } from '../site.config.ts';
+import { pageInfo } from '../lib/pageInfo.ts';
+import { backlinks } from '../lib/graph.ts';
+import { pager } from '../lib/pager.ts';
+import { toc, type Heading, type TocEntry } from '../lib/toc.ts';
+import { day } from '../lib/dates.ts';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Outline from './Outline.astro';
+import Pager from './Pager.astro';
+import PageHeader from './PageHeader.astro';
+import Prose from './Prose.astro';
+import Rail from './Rail.astro';
+
+type Props = {
+  /** One of Astro's entries, from any collection: lib finds its SiteEntry. */
+  entry: AstroEntry;
+  /** `render(entry).headings`, for the outline. */
+  headings?: Heading[];
+  /** Outline headings the body lacks (a view's own h2s). */
+  extraHeadings?: TocEntry[];
+};
+const { headings = [], extraHeadings = [] } = Astro.props;
+const { siteEntryOf, live, graph } = await garden();
+const page = siteEntryOf(Astro.props.entry);
+const info = pageInfo(page, site);
+const entries = toc(headings, extraHeadings);
+const neighbours = pager(page, live, site);
+const linked = backlinks(graph, page);
+const updated = page.updated ?? page.date;
+---
+
+<Layout entry={Astro.props.entry} path={page.url} statusline={info.readTime ? `${info.readTime} min read` : null}>
+  {!info.isHome && <Breadcrumbs url={page.url} />}
+
+  <div data-pagefind-body data-pagefind-meta={info.sectionTitle ? `section:${info.sectionTitle}` : undefined}>
+    <PageHeader
+      title={page.title}
+      eyebrow={info.eyebrow}
+      source={info.source}
+      sourceDate={info.sourceDate}
+      markdownUrl={info.markdownUrl}
+    />
+    <slot name="after-title" />
+    <Outline entries={entries} variant="details" />
+
+    <Prose as="article">
+      <slot name="before-body" />
+      <slot />
+      <slot name="after-body" />
+    </Prose>
+  </div>
+
+  <Pager previous={neighbours.previous} next={neighbours.next} />
+
+  <slot name="after-article" />
+
+  {(updated || info.editUrl) && (
+    <p class="border-rule text-muted mt-10 flex flex-wrap justify-between gap-x-4 border-t pt-5 text-sm">
+      {updated && <span>Last updated {day(updated)}</span>}
+      {info.editUrl && (
+        <a class="text-muted hover:text-accent ml-auto" href={info.editUrl}>
+          Edit this page on GitHub
+        </a>
+      )}
+    </p>
+  )}
+
+  <Rail slot="rail" page={page} toc={entries} graphSection={info.graphSection} backlinks={linked} />
+</Layout>

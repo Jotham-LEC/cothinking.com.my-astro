@@ -2,10 +2,11 @@
 // A plain page (privacy), as a room: its text in a reading column, then the
 // way to get in touch.
 import { render, type CollectionEntry } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
-import Layout from '@garden/layouts/Layout.astro';
-import PageHeader from '@garden/components/PageHeader.astro';
-import Prose from '@garden/components/Prose.astro';
+import { enquiryHref } from '../lib/contact.ts';
+import { urlOf } from '../lib/load.ts';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from './PageHeader.astro';
+import Prose from './Prose.astro';
 type Props = { entry: CollectionEntry<'pages'> };
 const { entry } = Astro.props;
 const { Content } = await render(entry);
@@ -14,11 +15,11 @@ const { Content } = await render(entry);
 <Layout entry={entry} path={urlOf(entry)} room>
   <article class="mx-auto max-w-[72ch]">
     <PageHeader title={entry.data.title} />
-    <Prose data-popover>
+    <Prose>
       <Content />
     </Prose>
     <p class="border-rule text-muted mt-10 border-t pt-5 font-sans text-sm">
-      <a class="text-accent" href={`/contact?about=${encodeURIComponent(entry.data.title)}`}>
+      <a class="text-accent" href={enquiryHref(entry.data.title)}>
         Work with me →
       </a>
     </p>

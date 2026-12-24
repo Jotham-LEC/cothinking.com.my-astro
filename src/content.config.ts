@@ -1,11 +1,36 @@
-// cothinking.com.my's collections: the shared pieces (the base fields, the seo
-// block, the loader) from garden/content.ts; the enums from site.config.ts.
+// cothinking.com.my's collections: the base fields every page has, the seo
+// block and the loader, then each collection; the enums from site.config.ts.
 // A reference names another entry as `collection/id` (the tests' content
 // check says when it names no page).
-import { defineCollection } from 'astro:content';
+import { defineCollection, type SchemaContext } from 'astro:content';
+import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { base, dated, loader } from '@garden/content.ts';
 import { site } from './site.config.ts';
+
+/** The SEO group: a title and description of its own, where it was first published, and whether to index it. */
+const seo = z
+  .object({
+    title: z.string(),
+    description: z.string(),
+    canonical: z.url(),
+    noindex: z.boolean(),
+  })
+  .partial()
+  .strict();
+
+const dated = { date: z.coerce.date() };
+
+/** Every page's fields: title, description, a picture (a file under src/assets, optimised by Astro), dates, draft, seo. */
+const base = (image: SchemaContext['image']) => ({
+  title: z.string().min(1),
+  description: z.string().optional(),
+  image: image().optional(),
+  updated: z.coerce.date().optional(),
+  draft: z.boolean().default(false),
+  seo: seo.default({}),
+});
+
+const loader = (name: string) => glob({ pattern: '**/*.md', base: `./src/content/${name}` });
 
 const reference = z.string().regex(/^[a-z_]+\/[\w-]+$/);
 const ordered = { order: z.number().int() };

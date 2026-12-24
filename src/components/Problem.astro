@@ -4,13 +4,13 @@
 // `case_study_line`), the Markdown how-to, then the contact block, both naming
 // the page.
 import { render, type CollectionEntry } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
-import Entry from '@garden/components/Entry.astro';
-import LightBulb from '@site/assets/icons/light-bulb.svg';
-import EnquiryButton from '@site/components/EnquiryButton.astro';
-import Enquiry from '@site/components/Enquiry.astro';
-import Whatsapp from '@site/components/Whatsapp.astro';
-import { resolveReference } from '@site/lib/related.ts';
+import { urlOf } from '../lib/load.ts';
+import Entry from './Entry.astro';
+import LightBulb from '../assets/icons/light-bulb.svg';
+import EnquiryButton from './EnquiryButton.astro';
+import Enquiry from './Enquiry.astro';
+import Whatsapp from './Whatsapp.astro';
+import { resolveReference } from '../lib/related.ts';
 type Props = { entry: CollectionEntry<'problems'> };
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);

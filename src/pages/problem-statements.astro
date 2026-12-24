@@ -2,13 +2,13 @@
 // /problem-statements: the landing page's text, then every problem in the
 // tree's order with its `what_i_do`.
 import { getEntry, render } from 'astro:content';
-import Entry from '@garden/components/Entry.astro';
-import NextStep from '@site/components/NextStep.astro';
-import ProblemList from '@site/components/ProblemList.astro';
-import { problemsInOrder } from '@site/lib/problems.ts';
+import Entry from '../components/Entry.astro';
+import NextStep from '../components/NextStep.astro';
+import ProblemList from '../components/ProblemList.astro';
+import { inOrder } from '../lib/listing.ts';
 const entry = (await getEntry('pages', 'problem-statements'))!;
 const { Content, headings } = await render(entry);
-const problems = await problemsInOrder();
+const problems = await inOrder('problems');
 ---
 
 <Entry entry={entry} headings={headings}>

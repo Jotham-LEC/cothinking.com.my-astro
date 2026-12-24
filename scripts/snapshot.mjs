@@ -9,15 +9,13 @@
 // the sitemap's addresses; the graph's nodes and links.
 import fs from 'node:fs';
 import path from 'node:path';
-import { builtDir } from './dist.mjs';
 
-const site = 'cothinking';
 const [out] = process.argv.slice(2);
 if (!out) {
   console.error('Usage: node scripts/snapshot.mjs <out.json>');
   process.exit(2);
 }
-const dist = builtDir(path.resolve('.'));
+const dist = path.resolve('dist/client');
 if (!fs.existsSync(path.join(dist, 'index.html'))) {
   console.error(`${dist} has no build: run \`npm run build\` first.`);
   process.exit(2);
@@ -120,7 +118,6 @@ const sitemap = fs.existsSync(path.join(dist, 'sitemap-0.xml'))
 const graph = fs.existsSync(path.join(dist, 'graph.json')) ? JSON.parse(read('graph.json')) : null;
 
 const snapshot = {
-  site,
   pages,
   feeds,
   sitemap,

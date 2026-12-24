@@ -2,7 +2,7 @@
 // The problems I fix, one linked row each; `withLine` adds `what_i_do`. Titles
 // look like headings but are not, or the outline would repeat the list.
 import type { CollectionEntry } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
+import { urlOf } from '../lib/load.ts';
 type Props = { problems: CollectionEntry<'problems'>[]; withLine?: boolean };
 const { problems, withLine = false } = Astro.props;
 ---

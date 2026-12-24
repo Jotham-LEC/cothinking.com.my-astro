@@ -1,10 +1,9 @@
 ---
 // The "Get in touch" block (#get-in-touch, where an <EnquiryButton onPage> leads): a heading, a line, the
 // enquiry form, then WhatsApp and the email address for anyone who would rather use those.
-import SectionHeading from '@garden/components/SectionHeading.astro';
-import { contact } from '@site/lib/contact.ts';
+import SectionHeading from './SectionHeading.astro';
+import ContactAlternatives from './ContactAlternatives.astro';
 import QuoteForm from './QuoteForm.astro';
-import Whatsapp from './Whatsapp.astro';
 type Props = { title?: string; intro?: string; about?: string | null; question?: string; path: string };
 const {
   title = 'Get in touch',
@@ -24,14 +23,5 @@ const {
   <p class="text-muted mt-3 max-w-3xl">{intro}</p>
   <p class="text-muted mt-3 max-w-3xl">I reply within 3 business days.</p>
   <QuoteForm about={about} question={question} path={path} />
-  <div class="border-rule mt-8 flex max-w-3xl flex-col gap-3 border-t pt-6 font-sans sm:flex-row sm:items-center">
-    <p class="text-muted text-sm">Rather message me?</p>
-    <Whatsapp about={about} />
-    <p class="text-muted text-sm">
-      WhatsApp {contact.phone}, or email{' '}
-      <a class="text-accent underline" href={`mailto:${contact.email}`}>
-        {contact.email}
-      </a>
-    </p>
-  </div>
+  <ContactAlternatives about={about} class="mt-8 max-w-3xl" />
 </section>

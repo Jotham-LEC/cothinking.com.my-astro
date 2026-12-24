@@ -4,8 +4,9 @@
 // the panels starting open, the wiki's categories and its section-wide graph, the
 // series and wiki pager, Copy as Markdown, the Pagefind palette and the 404's suggestions, with
 // screenshots of rooms and garden pages in light and dark.
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { smoke } from '../garden/tests/smoke.mjs';
+import { chromium } from 'playwright';
 
 // The 404 page's own status, and the enquiry action's answers when the smoke test sends the form wrong on purpose
 // (Chromium logs a 4xx/5xx fetch as a console error).
@@ -30,14 +31,12 @@ async function run({ page, BASE, check, shots }) {
   await page.goto(`${BASE}/website-refresh`, { waitUntil: 'networkidle' });
   check('website refresh page', (await page.locator('main h1').textContent())?.includes('Your website, redesigned'));
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  // The header: one call to action, the cost calculator; no WhatsApp, reader mode or search box (an icon instead).
+  // The header: one call to action, the cost calculator, and search as an icon.
   const header = page.locator('header nav[aria-label="Header"]');
   check(
     'header CTA is the cost calculator',
     (await header.locator('a').last().getAttribute('href')) === '/website-cost-calculator',
   );
-  check('header has no WhatsApp', (await header.locator('a[href^="https://wa.me/"]').count()) === 0);
-  check('header has no reader mode', (await page.locator('[data-reader-toggle]').count()) === 0);
   check('header search is an icon', await page.locator('header button[aria-label="Search"]').isVisible());
   check(
     'home is a room',
@@ -69,7 +68,7 @@ async function run({ page, BASE, check, shots }) {
   );
   await both(page, shots, 'case-study');
 
-  // A garden page: the panels start open, even for a visitor who put them away in reader mode before this site
+  // A wiki page: the panels start open, even for a visitor who put them away in reader mode before this site
   // dropped it (with no button to bring them back, a kept choice must not apply).
   await page.goto(`${BASE}/wiki`, { waitUntil: 'networkidle' });
   check(
@@ -342,21 +341,14 @@ async function run({ page, BASE, check, shots }) {
   check('404 suggestions', (await page.locator('[data-not-found-suggestions] li').count()) > 0);
   await page.screenshot({ path: `${shots}/404.png` });
 
-  // The drawer on a garden page below lg; the keys card over it.
+  // The drawer on a garden page below lg.
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(`${BASE}/wiki/speed-to-lead`, { waitUntil: 'networkidle' });
   await page.click('button[popovertarget="explorer"]');
   check('drawer opens on mobile', await page.locator('#explorer').evaluate((el) => el.matches(':popover-open')));
   await page.screenshot({ path: `${shots}/mobile-drawer.png` });
   await page.keyboard.press('Escape');
-  await page.keyboard.type('?');
-  await page.waitForTimeout(200);
-  check('keys card opens after the drawer', await page.locator('#keys').evaluate((d) => d.open));
-  check(
-    'keys card over the drawer leaves it closed',
-    !(await page.locator('#explorer').evaluate((el) => el.matches(':popover-open'))),
-  );
-  await page.keyboard.press('Escape');
+  check('escape closes the drawer', !(await page.locator('#explorer').evaluate((el) => el.matches(':popover-open'))));
 
   // Without JavaScript the room's drawer still opens (declarative popover).
   const noJs = await page
@@ -372,6 +364,33 @@ async function run({ page, BASE, check, shots }) {
   );
   check('menu links reachable without JavaScript', (await plain.locator('[data-drawer-menu] a').count()) >= 3);
   await noJs.close();
+}
+
+// The runner: a browser against the preview. Any console error fails the run. Needs Playwright's browsers:
+// `npx playwright install chromium` once.
+/**
+ * @param {{ base: string, shots: string, run: Function, ignoreError?: (url: string, text: string) => boolean }} options
+ */
+async function smoke({ base, shots, run, ignoreError = () => false }) {
+  fs.mkdirSync(shots, { recursive: true });
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !ignoreError(page.url(), m.text())) errors.push(`${page.url()}: ${m.text()}`);
+  });
+  page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
+  const results = [];
+  const check = (name, ok, detail = '') => {
+    results.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`);
+  };
+
+  await run({ page, BASE: base, check, shots });
+
+  await browser.close();
+  console.log(results.join('\n'));
+  console.log(errors.length ? `\nConsole errors:\n${errors.join('\n')}` : '\nNo console errors.');
+  process.exit(results.some((r) => r.startsWith('FAIL')) || errors.length ? 1 : 0);
 }
 
 await smoke({

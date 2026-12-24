@@ -6,7 +6,7 @@
 //   box that leaves it out (scripts/calculator.ts keeps the value and the slider's spoken value in step).
 // Every one is a fieldset with a legend, so a screen reader hears the question with each answer; the cards' native
 // inputs stay visible, so a checkbox reads as "any" and a radio as "one".
-import type { Question } from '@site/lib/stack.ts';
+import type { Question } from '../../lib/stack.ts';
 import Icon from './Icon.astro';
 type Props = { question: Question };
 const { question: q } = Astro.props;

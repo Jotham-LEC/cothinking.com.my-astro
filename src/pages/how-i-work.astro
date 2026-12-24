@@ -2,23 +2,24 @@
 // /how-i-work, a room: its copy is this file; the landing entry gives the title and the head. A longer summary is
 // /terms (content/pages/terms.md), with the fine print.
 import { getEntry } from 'astro:content';
-import Layout from '@garden/layouts/Layout.astro';
-import PageHeader from '@garden/components/PageHeader.astro';
-import { urlOf } from '@garden/lib/load.ts';
-import Prose from '@garden/components/Prose.astro';
-import SectionHeading from '@garden/components/SectionHeading.astro';
-import { price } from '@site/lib/contact.ts';
-import { testimonialOf, workEntries } from '@site/lib/work.ts';
-import { prices } from '@site/site.config.ts';
-import AboutMe from '@site/components/AboutMe.astro';
-import EnquiryButton from '@site/components/EnquiryButton.astro';
-import Enquiry from '@site/components/Enquiry.astro';
-import Prices from '@site/components/Prices.astro';
-import QuoteBy from '@site/components/QuoteBy.astro';
-import Related from '@site/components/Related.astro';
-import Timeline from '@site/components/Timeline.astro';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { urlOf } from '../lib/load.ts';
+import Prose from '../components/Prose.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { inOrder } from '../lib/listing.ts';
+import { testimonialOf } from '../lib/work.ts';
+import { ringgit } from '../lib/cost.ts';
+import { prices } from '../site.config.ts';
+import AboutMe from '../components/AboutMe.astro';
+import EnquiryButton from '../components/EnquiryButton.astro';
+import Enquiry from '../components/Enquiry.astro';
+import Prices from '../components/Prices.astro';
+import QuoteBy from '../components/QuoteBy.astro';
+import Related from '../components/Related.astro';
+import Timeline from '../components/Timeline.astro';
 const entry = (await getEntry('pages', 'how-i-work'))!;
-const testimonial = testimonialOf(await workEntries());
+const testimonial = testimonialOf(await inOrder('work'));
 const jobs: [string, string | null][] = [
   ['Emails going to spam', '/emails-going-to-spam'],
   ['A website form that stopped sending enquiries', '/website-form-not-sending-emails'],
@@ -113,7 +114,7 @@ const jobs: [string, string | null][] = [
         <article class="rounded-site border-rule bg-bg-elev border p-6">
           <h3 class="text-heading font-heading text-lg font-extrabold">Care Plan Core</h3>
           <p class="mt-2 font-sans">
-            <span class="text-heading text-3xl font-extrabold">RM{price(prices.carePlanCore)}</span>
+            <span class="text-heading text-3xl font-extrabold">{ringgit(prices.carePlanCore)}</span>
             <span class="text-muted">a month, for a Starter Website</span>
           </p>
           <p class="text-muted mt-3 text-sm">
@@ -123,7 +124,7 @@ const jobs: [string, string | null][] = [
         <article class="rounded-site border-accent bg-bg-elev border-2 p-6">
           <h3 class="text-heading font-heading text-lg font-extrabold">Care Plan Complete</h3>
           <p class="mt-2 font-sans">
-            <span class="text-heading text-3xl font-extrabold">RM{price(prices.carePlanComplete)}</span>
+            <span class="text-heading text-3xl font-extrabold">{ringgit(prices.carePlanComplete)}</span>
             <span class="text-muted">a month, for a Complete Website</span>
           </p>
           <p class="text-muted mt-3 text-sm">

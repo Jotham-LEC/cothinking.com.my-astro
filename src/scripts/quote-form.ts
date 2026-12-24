@@ -9,7 +9,7 @@
 //   its token.
 // Only types come from lib/enquiry.ts: the schema itself stays on the server.
 import { actions, isInputError } from 'astro:actions';
-import type { Field, FieldErrors } from '@site/lib/enquiry.ts';
+import type { Field, FieldErrors } from '../lib/enquiry.ts';
 import { renderWidget, resetWidget, tokenOf } from './turnstile.ts';
 
 const UTM_KEY = 'cothinking:utm';

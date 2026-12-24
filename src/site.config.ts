@@ -1,8 +1,8 @@
-// cothinking.com.my: what the garden needs to know about the site (the shape is
-// garden/lib/site.ts), and the site's own settings: the prices and the terms.
+// cothinking.com.my: what lib needs to know about the site (the shape is
+// lib/site.ts), and the site's own settings: the prices and the terms.
 // How to get in touch is lib/contact.ts, which the navigation, the footer and
 // the JSON-LD below build on.
-import type { SiteConfig } from '@garden/lib/site.ts';
+import type { SiteConfig } from './lib/site.ts';
 // Relative: astro.config.mjs loads this file before the @site alias exists.
 import { campaignOn } from './lib/campaign.ts';
 import { businessLine, contact, telephone, whatsappHref } from './lib/contact.ts';
@@ -61,7 +61,7 @@ export const site = {
       { entry: 'pages/wiki' },
       { entry: 'pages/contact' },
     ],
-    // What a buyer needs, and one button: the last link is the header's call to action (garden/components/Header.astro),
+    // What a buyer needs, and one button: the last link is the header's call to action (components/Header.astro),
     // the cost calculator. Problems, the wiki and the contact page are in the footer and the menu; WhatsApp is beside
     // every enquiry form and in the footer. While the refresh campaign is on (lib/campaign.ts), its page follows Websites; the build after it ends drops it.
     header: [
@@ -103,8 +103,6 @@ export const site = {
       },
     ],
   },
-  // A business site: no reader mode, and search as an icon (⌘K still opens it).
-  headerTools: { reader: false, searchBox: false },
   // Old addresses and where they go (the Cloudflare adapter writes each as a 301 in _redirects; the
   // content check confirms each target exists).
   redirects: {

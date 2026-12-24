@@ -50,10 +50,6 @@ components:
       - { name: title, type: string, description: The title for search results, if not the page's. }
       - { name: description, type: text }
       - { name: canonical, type: string, pattern: '^https://', description: Where the page was first published. }
-      - name: og_type
-        type: select
-        description: "`profile` on a person's home page only."
-        options: { values: [profile] }
       - { name: noindex, type: boolean, description: Keep the page out of search engines, the sitemap and llms.txt. }
   reference:
     type: string
