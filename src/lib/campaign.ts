@@ -2,6 +2,7 @@
 // header link and the calculator's refresh result read it. Pure (no Astro imports), because the calculator's script
 // bundles it and checks the date in the browser, so its result changes the day the campaign ends; the pages are
 // built ahead of time and change at the first deploy after `until`.
+import { longDate } from './dates.ts';
 
 /** What a refresh includes: the baseline a small company needs. */
 export const REFRESH_PAGES = ['Home', 'About', 'Contact', 'Up to three pages for your services or products'];
@@ -14,17 +15,14 @@ export const refreshCampaign = {
   places: 5,
 };
 
-/** Whether the campaign is on, on `today` (Malaysian time: UTC+8). */
+/** Malaysia's offset from UTC: the campaign's days are Malaysian days. */
+const MALAYSIA = '+08:00';
+
+/** Whether the campaign is on, on `today`. */
 export function campaignOn(today: Date = new Date()): boolean {
-  const end = new Date(`${refreshCampaign.until}T23:59:59+08:00`);
+  const end = new Date(`${refreshCampaign.until}T23:59:59${MALAYSIA}`);
   return today.getTime() <= end.getTime();
 }
 
 /** `15 January 2027`. */
-export const campaignEnds = (): string =>
-  new Date(`${refreshCampaign.until}T12:00:00+08:00`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Asia/Kuala_Lumpur',
-  });
+export const campaignEnds = (): string => longDate(new Date(`${refreshCampaign.until}T12:00:00${MALAYSIA}`));

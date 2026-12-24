@@ -188,8 +188,8 @@ export async function verifyTurnstile(
 /** An email as Resend's API takes it. */
 export type Email = { from: string; to: string[]; subject: string; text: string; reply_to: string };
 
-/** The email to me: subject, Reply-To (the visitor), and a plain-text body with every field. */
-export function composeEmail(e: Enquiry, site = 'https://cothinking.com.my'): Email {
+/** The email to me: subject, Reply-To (the visitor), and a plain-text body with every field. `origin` is the site the form was sent from. */
+export function composeEmail(e: Enquiry, origin: string): Email {
   const host = e.website ? new URL(e.website).hostname : '';
   const rows: [string, string][] = [
     ['Name', e.name],
@@ -198,7 +198,7 @@ export function composeEmail(e: Enquiry, site = 'https://cothinking.com.my'): Em
     ['Website', e.website],
     ['About', e.about],
     ['Stack', e.stack],
-    ['Sent from', e.page ? `${site}${e.page}` : ''],
+    ['Sent from', e.page ? `${origin}${e.page}` : ''],
     ...Object.entries(e.utm),
   ];
   const text = [

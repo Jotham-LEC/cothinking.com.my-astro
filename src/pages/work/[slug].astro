@@ -3,7 +3,8 @@
 // wide at most) and numbers, the write-up, the live site and the closing panel.
 import type { InferGetStaticPropsType } from 'astro';
 import { Image } from 'astro:assets';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { published } from '../../lib/listing.ts';
 import { urlOf } from '../../lib/load.ts';
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
@@ -12,7 +13,7 @@ import NextStep from '../../components/NextStep.astro';
 import WorkStats from '../../components/WorkStats.astro';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('work', (e) => !e.data.draft);
+  const entries = await published('work');
   return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;

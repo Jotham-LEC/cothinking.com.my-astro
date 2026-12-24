@@ -10,9 +10,21 @@
 // - the enquiry form below gets the answers, the stack, the market rate and the site's address in its hidden
 //   fields, so the lead arrives qualified;
 // - each step and the result go to the dataLayer (calculator_start, calculator_step, calculator_result) for GTM.
-import { estimate, range, total, type Line } from '../lib/cost.ts';
+import { estimate, range, total, type Estimate, type Line } from '../lib/cost.ts';
 import type { Field } from '../lib/enquiry.ts';
-import { type Answers, asks, QUESTION, QUESTIONS, recommend, SECTIONS, summarise } from '../lib/stack.ts';
+import {
+  type Answers,
+  asks,
+  isQuestionId,
+  PITCH,
+  QUESTION,
+  QUESTIONS,
+  recommend,
+  type Result,
+  SECTIONS,
+  type Stack,
+  summarise,
+} from '../lib/stack.ts';
 
 type Calculator = {
   form: HTMLFormElement;
@@ -54,7 +66,7 @@ function answersOf(form: HTMLFormElement): Answers {
 /** A slider's written value, its spoken value, and whether it counts (the budget's "Not sure yet"). */
 function syncRange(box: HTMLElement): void {
   const input = $<HTMLInputElement>(box, '[data-range-input]')!;
-  const q = QUESTION[input.name as keyof typeof QUESTION];
+  const q = isQuestionId(input.name) ? QUESTION[input.name] : undefined;
   if (q?.kind !== 'range') return;
   const unsure = $<HTMLInputElement>(box, '[data-range-unsure]')?.checked ?? false;
   const text = unsure ? 'Not sure yet' : q.format(Number(input.value));
@@ -66,8 +78,10 @@ function syncRange(box: HTMLElement): void {
 /** The follow-up about an existing site, shown only when there is one. */
 function syncQuestions(): void {
   const answers = answersOf(calc!.form);
-  for (const fieldset of calc!.form.querySelectorAll<HTMLElement>('[data-question]'))
-    fieldset.hidden = !asks(fieldset.dataset.question as keyof typeof QUESTION, answers);
+  for (const fieldset of calc!.form.querySelectorAll<HTMLElement>('[data-question]')) {
+    const id = fieldset.dataset.question;
+    if (isQuestionId(id)) fieldset.hidden = !asks(id, answers);
+  }
 }
 
 /** Shows one step (or none, for the result), and marks the step list, the bar, the count and the buttons. */
@@ -139,26 +153,17 @@ function groupRow(title: string, lines: Line[]): HTMLTableRowElement {
 const lineRow = (line: Line): HTMLTableRowElement =>
   el('tr', 'border-rule border-b', [el('td', cell, line.item), el('td', money, range(line))]);
 
-function finish(): void {
-  const c = calc!;
-  const answers = answersOf(c.form);
-  const result = recommend(answers);
-  const market = result.market;
-  show(-1);
-  const r = c.result;
-  const set = (key: string, text: string) => {
-    const node = $(r, `[data-r="${key}"]`);
-    if (node) node.textContent = text;
-  };
+/** A result field's text (`data-r="<key>"`). */
+function setText(r: HTMLElement, key: string, text: string): void {
+  const node = $(r, `[data-r="${key}"]`);
+  if (node) node.textContent = text;
+}
 
-  set('name', result.best.name);
-  set('summary', result.best.summary);
-  $(r, '[data-r="why"]')!.replaceChildren(...result.why.map((reason) => el('li', '', reason)));
-  $(r, '[data-r="why-block"]')!.hidden = result.why.length === 0;
-
-  set('market-build', range(market.buildTotal));
-  set('market-yearly', range(market.yearlyTotal));
-  set('market-five', range(market.fiveYear));
+/** What the market charges: the totals, the cost line by line, and the agencies' SEO. */
+function renderMarket(r: HTMLElement, market: Estimate): void {
+  setText(r, 'market-build', range(market.buildTotal));
+  setText(r, 'market-yearly', range(market.yearlyTotal));
+  setText(r, 'market-five', range(market.fiveYear));
   $(r, '[data-r="market-lines"]')!.replaceChildren(
     groupRow('To build', market.build),
     ...market.build.map(lineRow),
@@ -171,14 +176,17 @@ function finish(): void {
       el('td', `${money} text-heading py-3 font-extrabold`, range(market.fiveYear)),
     ]),
   );
-  set(
+  setText(
+    r,
     'market-seo',
     market.seo ? `Many agencies also sell SEO, at ${range(market.seo)} a month, often for 12 months at least.` : '',
   );
+}
 
-  // On a phone, what a layer does goes under its tool, and its own column hides.
+/** The platform layer by layer. On a phone, what a layer does goes under its tool, and its own column hides. */
+function renderLayers(r: HTMLElement, best: Stack): void {
   $(r, '[data-r="layers"]')!.replaceChildren(
-    ...result.best.layers.map((l) =>
+    ...best.layers.map((l) =>
       el('tr', 'border-rule border-b align-top', [
         el('td', cell, l.layer),
         el('td', cell, [
@@ -189,9 +197,12 @@ function finish(): void {
       ]),
     ),
   );
+}
 
+/** The best three platforms at the market rate, the best fit marked. */
+function renderOptions(r: HTMLElement, options: Stack[], answers: Answers): void {
   $(r, '[data-r="options"]')!.replaceChildren(
-    ...result.options.map((stack, i) => {
+    ...options.map((stack, i) => {
       const m = estimate(stack.id, answers);
       const name = el('th', 'text-heading py-2 pr-4 text-left font-semibold', stack.name);
       name.scope = 'row';
@@ -204,27 +215,27 @@ function finish(): void {
       ]);
     }),
   );
+}
 
-  $(r, '[data-r="below-market"]')!.hidden = !market.belowMarket;
-  set(
-    'pitch',
-    result.offer.builds
-      ? 'CoThinking builds this for less than the market rate.'
-      : 'CoThinking’s alternative, for less than the market rate.',
-  );
-  set('offer-title', result.offer.title);
-  set('offer-text', result.offer.text);
-  set('cta', result.offer.cta);
+/** CoThinking's offer: the pitch, what it is, the button and the page that says more. */
+function renderOffer(r: HTMLElement, result: Result): void {
+  $(r, '[data-r="below-market"]')!.hidden = !result.market.belowMarket;
+  setText(r, 'pitch', result.offer.builds ? PITCH.builds : PITCH.alternative);
+  setText(r, 'offer-title', result.offer.title);
+  setText(r, 'offer-text', result.offer.text);
+  setText(r, 'cta', result.offer.cta);
   const more = $(r, '[data-r="more"]')!;
   more.hidden = !result.offer.more;
   if (result.offer.more) more.querySelector('a')!.href = result.offer.more;
+}
 
-  // The enquiry form below: what the calculator learned, so the email arrives with it.
-  const site = String(new FormData(c.form).get('site') ?? '').trim();
+/** The enquiry forms below: what the calculator learned, so the email arrives with it. */
+function fillForms(form: HTMLFormElement, answers: Answers, result: Result): void {
+  const site = String(new FormData(form).get('site') ?? '').trim();
   const text = summarise(answers, result);
-  for (const form of document.querySelectorAll<HTMLFormElement>('[data-quote-form]')) {
+  for (const quote of document.querySelectorAll<HTMLFormElement>('[data-quote-form]')) {
     const fill = (name: Field, value: string, onlyIfEmpty = false) => {
-      const input = form.elements.namedItem(name);
+      const input = quote.elements.namedItem(name);
       if ((input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) && !(onlyIfEmpty && input.value))
         input.value = value;
     };
@@ -233,6 +244,25 @@ function finish(): void {
     fill('about', `Website cost calculator: ${result.offer.title}`);
     if (site) fill('website', site, true);
   }
+}
+
+/** The last step: score the answers and show the result. */
+function finish(): void {
+  const c = calc!;
+  const answers = answersOf(c.form);
+  const result = recommend(answers);
+  show(-1);
+  const r = c.result;
+
+  setText(r, 'name', result.best.name);
+  setText(r, 'summary', result.best.summary);
+  $(r, '[data-r="why"]')!.replaceChildren(...result.why.map((reason) => el('li', '', reason)));
+  $(r, '[data-r="why-block"]')!.hidden = result.why.length === 0;
+  renderMarket(r, result.market);
+  renderLayers(r, result.best);
+  renderOptions(r, result.options, answers);
+  renderOffer(r, result);
+  fillForms(c.form, answers, result);
 
   r.hidden = false;
   r.scrollIntoView({ behavior: motion(), block: 'start' });
@@ -242,7 +272,7 @@ function finish(): void {
     offer: result.offer.title,
     budget: answers.budget ?? '',
     fit: result.fit,
-    below_market: market.belowMarket,
+    below_market: result.market.belowMarket,
   });
 }
 

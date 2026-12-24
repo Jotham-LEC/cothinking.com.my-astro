@@ -4,7 +4,7 @@
 // index.astro, problem-statements.astro… Listing one here too would build two
 // files for one address, which fails the build (prerenderConflictBehavior).
 import type { InferGetStaticPropsType } from 'astro';
-import { getCollection } from 'astro:content';
+import { published } from '../lib/listing.ts';
 import Page from '../components/Page.astro';
 import Problem from '../components/Problem.astro';
 
@@ -20,8 +20,8 @@ export async function getStaticPaths() {
     'website-cost-calculator',
     'website-refresh',
   ];
-  const pages = await getCollection('pages', (p) => !p.data.draft && !OWN.includes(p.id));
-  const problems = await getCollection('problems', (p) => !p.data.draft);
+  const pages = (await published('pages')).filter((p) => !OWN.includes(p.id));
+  const problems = await published('problems');
   return [...pages, ...problems].map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;

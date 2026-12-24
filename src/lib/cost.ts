@@ -88,6 +88,25 @@ export const DOMAIN = r('Domain name', 85, 130);
 export const LICENCES = r('Premium theme and plugin licences', 300, 1500);
 export const SEO = r('SEO from an agency, a month, often 12 months minimum', 2500, 5000);
 
+/** What each answer adds, in the order the reference table lists them. */
+export const ADDITIONS: Line[] = [
+  RATES.copy,
+  RATES.page,
+  RATES.staffContent,
+  RATES.roles,
+  RATES.languages,
+  RATES.bookings,
+  RATES.logins,
+  RATES.integrations,
+  RATES.blog,
+  RATES.signups,
+  RATES.catalogue,
+  RATES.checkout,
+  RATES.largeShop,
+  RATES.takeover,
+  RATES.ownServers,
+];
+
 /** Parts of a site that quotes often leave out, and what each costs when it is bought on its own. */
 export const LEFT_OUT: Line[] = [
   r('Set-up for Google: Search Console, sitemap, titles and descriptions', 500, 1500),
@@ -156,5 +175,5 @@ export const ringgit = (amount: number): string => `RM${amount.toLocaleString('e
 export function range({ low, high }: Range): string {
   if (low === high) return ringgit(low);
   if (low === 0) return `Up to ${ringgit(high)}`;
-  return `${ringgit(low)}–${high.toLocaleString('en-US')}`;
+  return `${ringgit(low)}–${ringgit(high).slice(2)}`;
 }

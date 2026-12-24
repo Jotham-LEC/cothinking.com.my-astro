@@ -9,12 +9,12 @@ import Prose from '../../components/Prose.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import NextStep from '../../components/NextStep.astro';
 import WorkTiles from '../../components/WorkTiles.astro';
-import { workEntries } from '../../lib/work.ts';
+import { inOrder } from '../../lib/listing.ts';
+import { isClientWork } from '../../lib/work.ts';
 const entry = (await getEntry('pages', 'work'))!;
-const work = await workEntries();
-const isClient = (w: (typeof work)[number]) => w.data.kind?.startsWith('CoThinking client') ?? false;
-const clients = work.filter(isClient);
-const inHouse = work.filter((w) => !isClient(w));
+const work = await inOrder('work');
+const clients = work.filter(isClientWork);
+const inHouse = work.filter((w) => !isClientWork(w));
 ---
 
 <Layout entry={entry} path={urlOf(entry)} room>

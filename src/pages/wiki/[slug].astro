@@ -2,15 +2,15 @@
 // A wiki entry: the byline (the site's `author`) under the title; after the
 // text, the `related_pages`, the author box and the closing panel.
 import type { InferGetStaticPropsType } from 'astro';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import Entry from '../../components/Entry.astro';
 import NextStep from '../../components/NextStep.astro';
 import Related from '../../components/Related.astro';
-import { problemsInOrder } from '../../lib/problems.ts';
+import { inOrder, published } from '../../lib/listing.ts';
 import { site } from '../../site.config.ts';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('wiki', (e) => !e.data.draft);
+  const entries = await published('wiki');
   return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
@@ -19,7 +19,7 @@ const { Content, headings } = await render(entry);
 const { author } = site;
 // The closing panel names the first related problem (in the tree's order), else this entry.
 const related = new Set(entry.data.related_pages ?? []);
-const problem = (await problemsInOrder()).find((p) => related.has(`problems/${p.id}`));
+const problem = (await inOrder('problems')).find((p) => related.has(`problems/${p.id}`));
 ---
 
 <Entry entry={entry} headings={headings}>

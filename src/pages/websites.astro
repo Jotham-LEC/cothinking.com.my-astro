@@ -7,8 +7,9 @@ import { urlOf } from '../lib/load.ts';
 import Button from '../components/Button.astro';
 import Prose from '../components/Prose.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import { price } from '../lib/contact.ts';
-import { workEntries } from '../lib/work.ts';
+import { inOrder } from '../lib/listing.ts';
+import { isClientWork } from '../lib/work.ts';
+import { ringgit } from '../lib/cost.ts';
 import { prices } from '../site.config.ts';
 import EnquiryButton from '../components/EnquiryButton.astro';
 import Enquiry from '../components/Enquiry.astro';
@@ -16,7 +17,7 @@ import Related from '../components/Related.astro';
 import Timeline from '../components/Timeline.astro';
 import WorkTiles from '../components/WorkTiles.astro';
 const entry = (await getEntry('pages', 'websites'))!;
-const clients = (await workEntries()).filter((w) => w.data.kind?.startsWith('CoThinking client')).slice(0, 3);
+const clients = (await inOrder('work')).filter(isClientWork).slice(0, 3);
 ---
 
 <Layout entry={entry} path={urlOf(entry)} room>
@@ -59,7 +60,7 @@ const clients = (await workEntries()).filter((w) => w.data.kind?.startsWith('CoT
         >
           <h3 class="text-heading font-heading text-xl font-extrabold">Starter Website</h3>
           <p class="mt-3 font-sans">
-            <span class="text-heading text-4xl font-extrabold">RM{price(prices.starter)}</span>
+            <span class="text-heading text-4xl font-extrabold">{ringgit(prices.starter)}</span>
           </p>
           <p class="text-muted mt-2 text-sm">Built from your text and photos.</p>
           <Prose class="mt-4">
@@ -85,7 +86,7 @@ const clients = (await workEntries()).filter((w) => w.data.kind?.startsWith('CoT
         >
           <h3 class="text-heading font-heading text-xl font-extrabold">Complete Website</h3>
           <p class="mt-3 font-sans">
-            <span class="text-heading text-4xl font-extrabold">RM{price(prices.complete)}</span>
+            <span class="text-heading text-4xl font-extrabold">{ringgit(prices.complete)}</span>
           </p>
           <p class="text-muted mt-2 text-sm">I write the copy and design the site.</p>
           <Prose class="mt-4">
@@ -150,8 +151,9 @@ const clients = (await workEntries()).filter((w) => w.data.kind?.startsWith('CoT
         </h2>
         <p class="mt-3">
           Every website comes with 3 months of the Care Plan free, and in that time I fix, at no charge, anything that
-          doesn't work as we agreed. After that, a Care Plan keeps the site hosted, backed up and looked after: RM
-          {price(prices.carePlanCore)} a month for the Starter, or RM{price(prices.carePlanComplete)} for the Complete.
+          doesn't work as we agreed. After that, a Care Plan keeps the site hosted, backed up and looked after:{' '}
+          {ringgit(prices.carePlanCore)} a month for the Starter, or {ringgit(prices.carePlanComplete)} for the
+          Complete.
           <a class="text-accent underline underline-offset-2" href="/how-i-work#care-plan">
             More on Care Plans
           </a>

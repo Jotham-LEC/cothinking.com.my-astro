@@ -24,13 +24,23 @@ describe('the site', () => {
   const dist = path.join(root, 'dist/client');
 
   it('passes the content check', () => {
-    expect(check({ root: root, site: site, raws })).toEqual([]);
+    expect(check({ root, site, raws })).toEqual([]);
   });
   it('has a home page and a landing page for every section', () => {
     const urls = indexByUrl(live);
     expect(urls.get('/')?.collection).toBe('pages');
     for (const [collection, c] of Object.entries(site.collections))
       if (c.landing) expect(urls.get(makeUrlOf(site)('pages', c.landing))?.id, collection).toBe(c.landing);
+  });
+  it('lists in [slug].astro OWN exactly the pages with a view of their own', () => {
+    const slug = fs.readFileSync(path.join(root, 'src/pages/[slug].astro'), 'utf8');
+    const own = [...(/const OWN = \[([^\]]*)\]/.exec(slug)?.[1] ?? '').matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);
+    const hasView = (id: string) =>
+      ['index.astro', `${id}.astro`, `${id}/index.astro`]
+        .slice(id === 'home' ? 0 : 1)
+        .some((file) => fs.existsSync(path.join(root, 'src/pages', file)));
+    const pages = live.filter((e) => e.collection === 'pages').map((e) => e.id);
+    expect(own.sort()).toEqual(pages.filter(hasView).sort());
   });
   it('gives every address to one entry', () => {
     const seen = new Map<string, string>();

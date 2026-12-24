@@ -16,6 +16,10 @@ export const telephone = `+60 ${contact.phone.slice(1)}`;
 export const whatsappMessageHref = (message: string): string =>
   `https://wa.me/${telephone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
 
+/** The contact page's form, told what the enquiry is `about` (a package, the page), if anything. */
+export const enquiryHref = (about: string | null = null): string =>
+  about ? `/contact?about=${encodeURIComponent(about)}` : '/contact';
+
 /** A wa.me link whose message names the page (`about`), else the site. */
 export function whatsappHref(about: string | null = null): string {
   return whatsappMessageHref(
@@ -24,6 +28,3 @@ export function whatsappHref(about: string | null = null): string {
       : 'Hi Jotham, I found you on cothinking.com.my.',
   );
 }
-
-/** A price as `3,900`. */
-export const price = (amount: number): string => amount.toLocaleString('en-US');

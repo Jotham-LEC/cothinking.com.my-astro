@@ -58,7 +58,8 @@ export function limit(text: string, length: number): string {
 
 const home = (site: { url: string }) => `${site.url.replace(/\/$/, '')}/`;
 const websiteId = (site: SiteConfig) => `${home(site)}#website`;
-const publisherId = (site: { url: string }) => `${home(site)}#publisher`;
+/** The publisher's node id in the JSON-LD, for a view's own node to name it. */
+export const publisherId = (site: { url: string }) => `${home(site)}#publisher`;
 const isHome = ({ path }: HeadInput) => path === '/';
 const isArticle = (page: SiteEntry | null, site: SiteConfig) =>
   page !== null && (site.collections[page.collection]?.article ?? false);

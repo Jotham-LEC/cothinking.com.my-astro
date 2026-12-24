@@ -37,13 +37,19 @@ export type Garden = {
   htmlOf: (entry: SiteEntry) => Promise<string>;
 };
 
+/** A collection the config lists, as Astro's key for it: the config and content.config.ts name the same ones. */
+export function collectionKey(name: string): CollectionKey {
+  if (!(name in site.collections)) throw new Error(`No ${name} collection in site.config.ts.`);
+  return name as CollectionKey;
+}
+
 let cache: Promise<Garden> | null = null;
 
 export function garden(): Promise<Garden> {
   cache ??= (async () => {
     // A–Z by name, so the graph's order does not follow the config's.
     const names = Object.keys(site.collections).sort();
-    const collections = await Promise.all(names.map((c) => getCollection(c as CollectionKey)));
+    const collections = await Promise.all(names.map((c) => getCollection(collectionKey(c))));
     const entries = collections.flat().map((e) => toSiteEntry(e, site));
     const live = published(entries);
     const byId = new Map(entries.map((e) => [keyOf(e), e]));
@@ -66,7 +72,7 @@ export function garden(): Promise<Garden> {
           html.set(
             key,
             (async () => {
-              const { Content } = await render((await getEntry(entry.collection as CollectionKey, entry.id))!);
+              const { Content } = await render((await getEntry(collectionKey(entry.collection), entry.id))!);
               container ??= AstroContainer.create();
               return (await container).renderToString(Content);
             })(),

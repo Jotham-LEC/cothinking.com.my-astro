@@ -135,10 +135,13 @@ describe('verifyTurnstile', () => {
   });
 });
 
+const ORIGIN = 'https://cothinking.com.my';
+
 describe('composeEmail', () => {
   it('names the visitor and their site, replies to them, and lists every field', () => {
     const email = composeEmail(
       enquiryOf({ ...valid, whatsapp: '012-345 6789', utm_campaign: '2026-12-website-refresh' }),
+      ORIGIN,
     );
     expect(email).toMatchObject({ to: ['jotham@cothinking.com.my'], reply_to: 'aisyah@example.com' });
     expect(email.subject).toBe('Enquiry from Aisyah (kedai.my)');
@@ -150,7 +153,10 @@ describe('composeEmail', () => {
 
   it('carries the website calculator’s answers and stack', () => {
     const answers = 'What should the website do for your business? Bring in enquiries\r\nResult: BLaST';
-    const email = composeEmail(enquiryOf({ ...valid, answers, stack: 'BLaST: Statamic on Laravel, with Blade' }));
+    const email = composeEmail(
+      enquiryOf({ ...valid, answers, stack: 'BLaST: Statamic on Laravel, with Blade' }),
+      ORIGIN,
+    );
     expect(email.subject).toBe('Enquiry from Aisyah (kedai.my) · BLaST: Statamic on Laravel, with Blade');
     expect(email.text).toContain('Stack: BLaST: Statamic on Laravel, with Blade');
     expect(email.text).toContain(

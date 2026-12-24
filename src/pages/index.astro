@@ -12,9 +12,9 @@ import Sparkles from '../assets/icons/sparkles.svg';
 import WrenchScrewdriver from '../assets/icons/wrench-screwdriver.svg';
 import studio from '../assets/jotham-studio.webp';
 import { campaignEnds, campaignOn, refreshCampaign } from '../lib/campaign.ts';
-import { price } from '../lib/contact.ts';
-import { problemsInOrder } from '../lib/problems.ts';
-import { testimonialOf, workEntries } from '../lib/work.ts';
+import { inOrder } from '../lib/listing.ts';
+import { isClientWork, testimonialOf } from '../lib/work.ts';
+import { ringgit } from '../lib/cost.ts';
 import { prices } from '../site.config.ts';
 import AboutMe from '../components/AboutMe.astro';
 import EnquiryButton from '../components/EnquiryButton.astro';
@@ -23,10 +23,10 @@ import ProblemList from '../components/ProblemList.astro';
 import QuoteBy from '../components/QuoteBy.astro';
 import WorkTiles from '../components/WorkTiles.astro';
 const home = (await getEntry('pages', 'home'))!;
-const problems = (await problemsInOrder()).slice(0, 5);
-const work = await workEntries();
+const problems = (await inOrder('problems')).slice(0, 5);
+const work = await inOrder('work');
 // Client work first: the in-house sites are on /work.
-const clientWork = work.filter((w) => w.data.kind?.startsWith('CoThinking client'));
+const clientWork = work.filter(isClientWork);
 const testimonial = testimonialOf(work);
 // While the refresh campaign is on, the hero is its offer (lib/campaign.ts); after it, the general one.
 const campaign = campaignOn();
@@ -34,7 +34,7 @@ const rungs = [
   {
     icon: Sparkles,
     title: 'Website refresh',
-    price: campaign ? `RM${refreshCampaign.price}` : 'A fixed quote',
+    price: campaign ? ringgit(refreshCampaign.price) : 'A fixed quote',
     text: campaign
       ? `Your dated site redesigned, with a blog and a year of hosting. For ${refreshCampaign.places} businesses that book by ${campaignEnds()}.`
       : 'Your dated site redesigned, with a blog and a year of hosting.',
@@ -44,7 +44,7 @@ const rungs = [
   {
     icon: ComputerDesktop,
     title: 'A new website',
-    price: `From RM${price(prices.starter)}`,
+    price: `From ${ringgit(prices.starter)}`,
     text: 'A site your staff update themselves: products, articles and case studies.',
     href: '/websites',
     link: 'Website packages',
@@ -52,7 +52,7 @@ const rungs = [
   {
     icon: WrenchScrewdriver,
     title: 'Care and IT jobs',
-    price: `From RM${price(prices.carePlanCore)} a month`,
+    price: `From ${ringgit(prices.carePlanCore)} a month`,
     text: 'A Care Plan for a site I built, and email and IT jobs at a fixed price each, billed monthly.',
     href: '/how-i-work',
     link: 'How I work and prices',
@@ -90,7 +90,7 @@ const rungs = [
         )}
         <h1 class="after:bg-accent motion-safe:after:animate-blink text-heading font-heading text-3xl font-extrabold tracking-tight text-balance after:ml-[0.2em] after:inline-block after:h-[0.85em] after:w-[0.5em] after:align-[-0.05em] after:content-[''] sm:text-5xl print:after:hidden">
           {campaign
-            ? `Your website, redesigned for RM${refreshCampaign.price}`
+            ? `Your website, redesigned for ${ringgit(refreshCampaign.price)}`
             : 'Websites for Malaysian small businesses, at a fixed price'}
         </h1>
         <Prose class="mt-6">

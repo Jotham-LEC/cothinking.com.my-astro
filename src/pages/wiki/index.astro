@@ -3,7 +3,8 @@
 // per category with its count and first entries, then every wiki entry under
 // its category, by `order`, then A to Z (the Explorer's grouping,
 // `explorer: 'by-category'`).
-import { getCollection, getEntry, render } from 'astro:content';
+import { getEntry, render } from 'astro:content';
+import { published } from '../../lib/listing.ts';
 import { describeEntry, urlOf } from '../../lib/load.ts';
 import { groupByCategory } from '../../lib/explorer.ts';
 import Entry from '../../components/Entry.astro';
@@ -14,7 +15,7 @@ import { site } from '../../site.config.ts';
 const entry = (await getEntry('pages', 'wiki'))!;
 const { Content, headings } = await render(entry);
 const wiki = await Promise.all(
-  (await getCollection('wiki', (e) => !e.data.draft)).map(async (page) => ({
+  (await published('wiki')).map(async (page) => ({
     page,
     description: await describeEntry(page),
   })),

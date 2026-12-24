@@ -9,8 +9,9 @@ import Button from '../components/Button.astro';
 import Prose from '../components/Prose.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { campaignEnds, campaignOn, REFRESH_PAGES, refreshCampaign } from '../lib/campaign.ts';
-import { BUILD, range } from '../lib/cost.ts';
-import { workEntries } from '../lib/work.ts';
+import { BUILD, range, ringgit } from '../lib/cost.ts';
+import { inOrder } from '../lib/listing.ts';
+import { isClientWork } from '../lib/work.ts';
 import EnquiryButton from '../components/EnquiryButton.astro';
 import Enquiry from '../components/Enquiry.astro';
 import Related from '../components/Related.astro';
@@ -22,10 +23,10 @@ const on = campaignOn();
 const ends = campaignEnds();
 const { price, places } = refreshCampaign;
 // Sites built for clients, not the in-house ones.
-const clients = (await workEntries()).filter((w) => w.data.kind?.startsWith('CoThinking client')).slice(0, 3);
+const clients = (await inOrder('work')).filter(isClientWork).slice(0, 3);
 const market = range(BUILD.static);
 const description = on
-  ? `A redesign of your existing website as a fast static site, with a blog your team updates and a year of hosting. RM${price} for ${places} businesses that book by ${ends}.`
+  ? `A redesign of your existing website as a fast static site, with a blog your team updates and a year of hosting. ${ringgit(price)} for ${places} businesses that book by ${ends}.`
   : undefined;
 const included = [
   ...REFRESH_PAGES,
@@ -47,7 +48,7 @@ const included = [
         </p>
       )}
       <h1 class="text-heading font-heading mt-2 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
-        {on ? `Your website, redesigned for RM${price}` : 'Your website, redesigned'}
+        {on ? `Your website, redesigned for ${ringgit(price)}` : 'Your website, redesigned'}
       </h1>
       <Prose class="mt-6">
         <p>
@@ -74,7 +75,7 @@ const included = [
         {on ? (
           <>
             <p class="mt-6 font-sans">
-              <span class="text-heading text-5xl font-extrabold">RM{price}</span>
+              <span class="text-heading text-5xl font-extrabold">{ringgit(price)}</span>
             </p>
             <p class="text-muted mt-2 font-sans text-sm">
               With a year of hosting. A fixed price, agreed before I start.

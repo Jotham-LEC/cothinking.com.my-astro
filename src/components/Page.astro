@@ -2,6 +2,7 @@
 // A plain page (privacy), as a room: its text in a reading column, then the
 // way to get in touch.
 import { render, type CollectionEntry } from 'astro:content';
+import { enquiryHref } from '../lib/contact.ts';
 import { urlOf } from '../lib/load.ts';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from './PageHeader.astro';
@@ -18,7 +19,7 @@ const { Content } = await render(entry);
       <Content />
     </Prose>
     <p class="border-rule text-muted mt-10 border-t pt-5 font-sans text-sm">
-      <a class="text-accent" href={`/contact?about=${encodeURIComponent(entry.data.title)}`}>
+      <a class="text-accent" href={enquiryHref(entry.data.title)}>
         Work with me →
       </a>
     </p>

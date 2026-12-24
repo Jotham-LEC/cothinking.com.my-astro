@@ -5,7 +5,7 @@
 // It is a lead-qualifying tool, not an oracle: it only has to point a business owner at a sensible stack, and never
 // at tools that don't work together. Every stack is a fixed set of tools (`variants`), checked against `RULES`.
 import { campaignEnds, campaignOn, refreshCampaign } from './campaign.ts';
-import { estimate, range, type Estimate } from './cost.ts';
+import { estimate, range, ringgit, type Estimate } from './cost.ts';
 
 // --- The tools ---------------------------------------------------------------------------------------------------
 
@@ -29,6 +29,37 @@ export const TOOLS = {
   wix: 'Wix',
 } as const;
 export type Tool = keyof typeof TOOLS;
+
+/** The tools I build with, grouped, each group with when I use it and where to see it (the calculator's reference). */
+export const TOOL_GROUPS: { title: string; tools: Tool[]; text: string; links: { href: string; text: string }[] }[] = [
+  {
+    title: 'Statamic and Laravel',
+    tools: ['statamic', 'laravel', 'blade', 'inertia'],
+    text: 'What I build most client sites on: BLaST (Blade, Laravel, Statamic and Tailwind), so staff edit pages, products and articles in a control panel. When the site is really an app, with logins and bookings, Laravel with Inertia.',
+    links: [
+      { href: '/wiki/blast-stack', text: 'Why I build on BLaST' },
+      { href: '/work/ultimate-circle', text: 'Ultimate Circle: a catalogue of about 400 products' },
+    ],
+  },
+  {
+    title: 'JavaScript frameworks',
+    tools: ['vue', 'nuxt', 'react', 'next'],
+    text: 'When your site already runs on one of them, or a part of the site has to behave like an app. Vue with Nuxt, or React with Next.js, never mixed.',
+    links: [],
+  },
+  {
+    title: 'Static sites',
+    tools: ['astro', 'pagescms'],
+    text: 'Fast pages built ahead of time and hosted almost free; Pages CMS edits their text from a browser. This website is built with Astro, and so is the website refresh.',
+    links: [],
+  },
+  {
+    title: 'Newsletters',
+    tools: ['substack'],
+    text: 'When writing is the business: Substack on your own domain, with a small Astro home page that leads readers to it.',
+    links: [],
+  },
+];
 
 /** What each tool needs beside it: every one of `all`, and at least one of `any`. */
 export const RULES: Partial<Record<Tool, { all?: Tool[]; any?: Tool[] }>> = {
@@ -284,8 +315,6 @@ const UNSURE: Choice = {
   icon: 'question-mark-circle',
 };
 
-const ringgit = (n: number) => `RM${n.toLocaleString('en-US')}`;
-
 export const QUESTIONS: Question[] = [
   {
     id: 'goal',
@@ -431,7 +460,10 @@ export const QUESTIONS: Question[] = [
     step: 1,
     start: 8,
     ticks: [1, 10, 20, 30, 40, 50, 60],
-    format: (n) => (n >= 60 ? '60 pages or more' : n === 1 ? '1 page' : `${n} pages`),
+    format: (n) => {
+      if (n >= 60) return '60 pages or more';
+      return n === 1 ? '1 page' : `${n} pages`;
+    },
     tick: (n) => (n >= 60 ? '60+' : String(n)),
     unsure: false,
   },
@@ -678,6 +710,9 @@ export const SECTIONS: { id: string; title: string; summary: string; icon: Icon;
 
 export const QUESTION = Object.fromEntries(QUESTIONS.map((q) => [q.id, q])) as Record<QuestionId, Question>;
 
+/** Whether a form field's name (or a fieldset's `data-question`) is one of the questions. */
+export const isQuestionId = (name: string | undefined): name is QuestionId => name !== undefined && name in QUESTION;
+
 /** Whether a question applies, given the answers so far: what to do with a site only when there is one. */
 export const asks = (id: QuestionId, answers: Answers): boolean =>
   id !== 'keep' || (answers.existing !== undefined && answers.existing !== 'none');
@@ -754,10 +789,13 @@ export function answerText(q: Question, answers: Answers): string | null {
     const value = answers[q.id];
     return value === undefined ? null : q.format(value);
   }
-  const picked = q.kind === 'multi' ? (answers[q.id] ?? []) : answers[q.id] ? [answers[q.id]!] : [];
-  const labels = picked.map((v) => q.choices.find((c) => c.value === v)?.label).filter(Boolean);
-  if (q.kind === 'multi') return labels.length ? labels.join(', ') : 'None';
-  return labels[0] ?? null;
+  const label = (value: string) => q.choices.find((c) => c.value === value)?.label;
+  if (q.kind === 'multi') {
+    const labels = (answers[q.id] ?? []).map(label).filter(Boolean);
+    return labels.length ? labels.join(', ') : 'None';
+  }
+  const value = answers[q.id];
+  return (value && label(value)) || null;
 }
 
 // --- The scoring -------------------------------------------------------------------------------------------------
@@ -777,6 +815,12 @@ const PLATFORM: Partial<Record<string, StackId>> = {
  * market rate the result shows. `more` is a page about the offer, linked beside the button (the refresh's).
  */
 export type Offer = { title: string; text: string; cta: string; builds: boolean; more?: string };
+
+/** The offer's heading: CoThinking builds the platform that fits, or offers its alternative (`Offer.builds`). */
+export const PITCH = {
+  builds: 'CoThinking builds this for less than the market rate.',
+  alternative: 'CoThinking’s alternative, for less than the market rate.',
+};
 export type Result = {
   best: Stack;
   runnerUp: Stack;
@@ -835,7 +879,7 @@ export function recommend(answers: Answers): Result {
 /** The refresh's price while the campaign is on (its places and last day), else nothing: it is quoted. */
 const refreshPrice = (today: Date): string =>
   campaignOn(today)
-    ? ` RM${refreshCampaign.price} for ${refreshCampaign.places} businesses that book by ${campaignEnds()}.`
+    ? ` ${ringgit(refreshCampaign.price)} for ${refreshCampaign.places} businesses that book by ${campaignEnds()}.`
     : '';
 
 /** What I would do for this stack and these answers. */
