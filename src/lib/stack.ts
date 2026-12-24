@@ -832,13 +832,13 @@ export function recommend(answers: Answers): Result {
   };
 }
 
-/** What I would do for this stack and these answers. */
 /** The refresh's price while the campaign is on (its places and last day), else nothing: it is quoted. */
 const refreshPrice = (today: Date): string =>
   campaignOn(today)
     ? ` RM${refreshCampaign.price} for ${refreshCampaign.places} businesses that book by ${campaignEnds()}.`
     : '';
 
+/** What I would do for this stack and these answers. */
 export function offerFor(id: StackId, answers: Answers, today: Date = new Date()): Offer {
   const hasSite = answers.existing !== undefined && answers.existing !== 'none';
   const quote = 'Get a fixed quote for this';

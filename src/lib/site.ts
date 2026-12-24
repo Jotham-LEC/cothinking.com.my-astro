@@ -1,5 +1,5 @@
-// What a site tells the garden about itself: `src/site.config.ts`
-// exports one of these (`satisfies SiteConfig`). Nothing here names a site.
+// The shape of src/site.config.ts (`satisfies SiteConfig`). lib's functions take
+// it as a parameter, so the tests can hand them a made-up site.
 
 export type NavItem = {
   title?: string;

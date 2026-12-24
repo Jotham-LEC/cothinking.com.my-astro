@@ -25,7 +25,8 @@ function onKeydown(state: Tabs, e: KeyboardEvent) {
   const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: last }[e.key];
   if (i < 0 || to === undefined) return;
   e.preventDefault();
-  select(state, to > last ? 0 : to < 0 ? last : to, true);
+  // Past either end wraps round.
+  select(state, (to + last + 1) % (last + 1), true);
 }
 
 export function initTabs() {

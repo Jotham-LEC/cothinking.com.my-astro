@@ -3,11 +3,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { builtDir } from '../scripts/dist.mjs';
 import { estimate, LEFT_OUT, RATES, range } from '../src/lib/cost.ts';
 import { QUESTIONS, SECTIONS, STACKS } from '../src/lib/stack.ts';
 
-const dist = builtDir(path.resolve(__dirname, '..'));
+// The static files; the Worker is in dist/server.
+const dist = path.resolve(__dirname, '../dist/client');
 const built = fs.existsSync(path.join(dist, 'index.html'));
 if (!built) console.warn('dist is missing: run `npm run build`; its build tests are skipped.');
 const read = (file: string) => fs.readFileSync(path.join(dist, file), 'utf8');

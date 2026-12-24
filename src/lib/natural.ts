@@ -30,5 +30,5 @@ export function naturalCompare(a: string, b: string): number {
     i++;
     j++;
   }
-  return A.length - i === B.length - j ? 0 : A.length - i < B.length - j ? -1 : 1;
+  return Math.sign(A.length - i - (B.length - j));
 }

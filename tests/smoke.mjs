@@ -68,7 +68,7 @@ async function run({ page, BASE, check, shots }) {
   );
   await both(page, shots, 'case-study');
 
-  // A garden page: the panels start open, even for a visitor who put them away in reader mode before this site
+  // A wiki page: the panels start open, even for a visitor who put them away in reader mode before this site
   // dropped it (with no button to bring them back, a kept choice must not apply).
   await page.goto(`${BASE}/wiki`, { waitUntil: 'networkidle' });
   check(

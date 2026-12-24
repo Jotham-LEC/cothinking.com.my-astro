@@ -1,5 +1,4 @@
 // The content rules a schema cannot see, one function each (run by tests/site.test.ts).
-// DEV_FILES/wiki/01-content-and-sites.md, "The content check", lists them.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,8 +25,6 @@ type Context = CheckInput & {
   /** A site path a link may name: a page, a known route, or a file in public/; else what is wrong with it. */
   pathProblem: (path: string) => string | null;
 };
-
-const where = (p: SiteEntry) => p.url;
 
 /** Every collection folder is in the config, every landing page exists, every file name is an id. */
 function checkIds({ site, raws, entries }: Context): string[] {
@@ -70,18 +67,18 @@ function checkLinks({ live, index, pathProblem }: Context): string[] {
   for (const page of live) {
     const body = page.body;
     for (const title of wikiLinksIn(body))
-      if (!resolveTitle(index, title)) problems.push(`${where(page)}: [[${title}]] names no published page.`);
+      if (!resolveTitle(index, title)) problems.push(`${page.url}: [[${title}]] names no published page.`);
     for (const link of fileLinksIn(page.body))
       if (!resolveFile(index, fileTarget(fileOf(page), link)))
-        problems.push(`${where(page)}: (${link}) names no published page.`);
+        problems.push(`${page.url}: (${link}) names no published page.`);
     for (const target of localTargets(body)) {
       const problem = pathProblem(decodeURIComponent(target.split(/[?#]/)[0]!));
-      if (problem) problems.push(`${where(page)}: ${problem}`);
+      if (problem) problems.push(`${page.url}: ${problem}`);
     }
     const depth = firstHeadingDepth(page.body);
     if (depth !== null && depth !== 2)
-      problems.push(`${where(page)}: its first heading is ${'#'.repeat(depth)}; start at ## (the title is the h1).`);
-    if (page.title.startsWith('Sample:')) problems.push(`${where(page)}: a sample page is still here.`);
+      problems.push(`${page.url}: its first heading is ${'#'.repeat(depth)}; start at ## (the title is the h1).`);
+    if (page.title.startsWith('Sample:')) problems.push(`${page.url}: a sample page is still here.`);
   }
   return problems;
 }
@@ -92,14 +89,14 @@ function checkReferences({ site, raws, entries }: Context): string[] {
   for (const raw of raws) {
     const page = entries.find((e) => keyOf(e) === keyOf(raw))!;
     if (site.collections[page.collection]?.order === 'order' && page.order === null)
-      problems.push(`${where(page)}: no order, in an ordered collection.`);
+      problems.push(`${page.url}: no order, in an ordered collection.`);
     for (const [field, value] of Object.entries(raw.data)) {
       for (const key of [value].flat()) {
         if (typeof key !== 'string') continue;
         const m = REFERENCE.exec(key);
         if (!m || !site.collections[m[1]!]) continue;
-        if (key === keyOf(page)) problems.push(`${where(page)}: its ${field} names itself.`);
-        else if (!findByKey(entries, key)) problems.push(`${where(page)}: its ${field} ${key} names no page.`);
+        if (key === keyOf(page)) problems.push(`${page.url}: its ${field} names itself.`);
+        else if (!findByKey(entries, key)) problems.push(`${page.url}: its ${field} ${key} names no page.`);
       }
     }
   }
@@ -111,12 +108,12 @@ function checkTitles({ entries }: Context): string[] {
   const problems: string[] = [];
   for (const page of entries)
     if (/[[\]|]/.test(page.title))
-      problems.push(`${where(page)}: its title "${page.title}" has [, ] or |, so [[wiki links]] cannot name it.`);
+      problems.push(`${page.url}: its title "${page.title}" has [, ] or |, so [[wiki links]] cannot name it.`);
   const seen = new Map<string, string[]>();
   for (const page of entries) {
     const key = normaliseTitle(page.title);
     if (!key) continue;
-    seen.set(key, [...(seen.get(key) ?? []), where(page)]);
+    seen.set(key, [...(seen.get(key) ?? []), page.url]);
   }
   for (const [title, at] of seen)
     if (at.length > 1)
@@ -130,8 +127,8 @@ export function check(input: CheckInput): string[] {
   const entries = raws.map((raw) => toSiteEntry(raw, site));
   const live = published(entries);
   const urls = new Set(live.map((p) => p.url));
-  const inPublic = (file: string) =>
-    fs.existsSync(path.join(dir, 'public', decodeURIComponent(file.split(/[?#]/)[0]!)));
+  // `file` is already decoded and without its ?query or #fragment (pathProblem's callers see to that).
+  const inPublic = (file: string) => fs.existsSync(path.join(dir, 'public', file));
   // public/'s folders (/media/, /images/…): a link into one names a file, not a page.
   const publicDirs = fs.existsSync(path.join(dir, 'public'))
     ? fs

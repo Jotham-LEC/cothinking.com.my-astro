@@ -19,7 +19,7 @@ let render: (md: string) => Promise<string>;
 beforeAll(async () => {
   processor = await createMarkdownProcessor({
     remarkPlugins: wikiRemarkPlugins({ index: () => index, root }),
-    rehypePlugins: wikiRehypePlugins({ siteUrl: 'https://jothamlim.com' }),
+    rehypePlugins: wikiRehypePlugins({ siteUrl: 'https://garden.test' }),
     gfm: true,
     smartypants: false,
     syntaxHighlight: { type: 'shiki' },
@@ -130,7 +130,7 @@ describe('links, images and plain text', () => {
     expect(auto).toMatch(/<a [^>]*href="https:\/\/example\.com"[^>]*>https:\/\/example\.com<\/a>/);
     expect(auto).not.toContain('<br');
     const html = await render(
-      '[Out](https://example.com/post), [in](/essays/older-essay), [home](https://jothamlim.com/career), [mail](mailto:hi@jothamlim.com) and <a class="button" href="https://example.com/buy">Buy</a>.',
+      '[Out](https://example.com/post), [in](/essays/older-essay), [home](https://garden.test/career), [mail](mailto:hi@garden.test) and <a class="button" href="https://example.com/buy">Buy</a>.',
     );
     expect(html).toContain('<a href="https://example.com/post" class="external-link">Out</a>');
     expect(html.split('external-link').length - 1).toBe(1); // the raw-HTML button is left alone

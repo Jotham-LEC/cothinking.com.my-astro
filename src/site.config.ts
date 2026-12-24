@@ -1,4 +1,4 @@
-// cothinking.com.my: what the garden needs to know about the site (the shape is
+// cothinking.com.my: what lib needs to know about the site (the shape is
 // lib/site.ts), and the site's own settings: the prices and the terms.
 // How to get in touch is lib/contact.ts, which the navigation, the footer and
 // the JSON-LD below build on.

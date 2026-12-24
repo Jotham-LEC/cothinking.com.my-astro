@@ -15,14 +15,13 @@ export type LinkIndex = {
 
 export const normaliseTitle = (title: string): string => title.replace(/\\$/, '').trim().toLowerCase();
 
-/** The site's published pages. */
-export function linkIndex(entries: SiteEntry[]): LinkIndex {
+/** The index of the pages given: always the published ones. */
+export function linkIndex(live: SiteEntry[]): LinkIndex {
   const index: LinkIndex = { titles: {}, files: {} };
-  for (const e of entries)
-    if (!e.draft) {
-      index.titles[normaliseTitle(e.title)] = e.url;
-      index.files[keyOf(e)] = e.url;
-    }
+  for (const e of live) {
+    index.titles[normaliseTitle(e.title)] = e.url;
+    index.files[keyOf(e)] = e.url;
+  }
   return index;
 }
 

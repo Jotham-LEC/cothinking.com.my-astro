@@ -90,7 +90,9 @@ export function markdownCopy(
       }
       case 'image': {
         const img = node as Node & { url: string; alt?: string | null };
-        const url = isSitePath(img.url) ? img.url : isRelative(img.url) ? images[image++] : null;
+        let url: string | null = null;
+        if (isSitePath(img.url)) url = img.url;
+        else if (isRelative(img.url)) url = images[image++] ?? null;
         if (url) replace(node, `![${img.alt ?? ''}](${full(url)})`);
         break;
       }

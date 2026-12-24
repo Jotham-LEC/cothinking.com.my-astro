@@ -16,6 +16,16 @@ export const robotsTxt = (site: SiteConfig): string =>
 
 /** The most pages llms.txt lists per collection. */
 const PER_COLLECTION = 100;
+/** How long a page's line in llms.txt may describe it. */
+const DESCRIPTION_LENGTH = 200;
+
+/** A page's line: its title (brackets made round, so the link holds), its address (the Markdown copy where it has one) and what it is about. */
+function linkLine(page: SiteEntry, site: SiteConfig): string {
+  const title = page.title.replace(/\[/g, '(').replace(/\]/g, ')');
+  const url = absolute(site.url, markdownUrlOf(page, site) ?? page.url);
+  const text = descriptionOf(page);
+  return `- [${title}](${url})${text ? `: ${limit(squish(text), DESCRIPTION_LENGTH)}` : ''}`;
+}
 
 export function llmsTxt(live: SiteEntry[], site: SiteConfig): string {
   const lines = [`# ${site.name}`, ''];
@@ -31,13 +41,7 @@ export function llmsTxt(live: SiteEntry[], site: SiteConfig): string {
       .slice(0, PER_COLLECTION);
     if (entries.length === 0) continue;
     lines.push(`## ${site.collections[handle]!.title}`, '');
-    for (const page of entries) {
-      const text = descriptionOf(page);
-      const description = text ? limit(squish(text), 200) : null;
-      lines.push(
-        `- [${page.title.replace(/\[/g, '(').replace(/\]/g, ')')}](${absolute(site.url, markdownUrlOf(page, site) ?? page.url)})${description ? `: ${description}` : ''}`,
-      );
-    }
+    for (const page of entries) lines.push(linkLine(page, site));
     lines.push('');
   }
   return lines.join('\n');

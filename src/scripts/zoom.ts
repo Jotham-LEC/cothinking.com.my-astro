@@ -8,20 +8,28 @@ export function initZoom() {
     img.setAttribute('role', 'button');
     img.setAttribute('aria-pressed', 'false');
     img.setAttribute('aria-label', `Enlarge image${img.alt ? `: ${img.alt}` : ''}`);
-    const toggle = (zoomed: boolean) => {
-      img.classList.toggle('is-zoomed', zoomed);
-      img.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
-    };
-    img.addEventListener('click', () => toggle(!img.classList.contains('is-zoomed')));
-    img.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggle(!img.classList.contains('is-zoomed'));
-      }
-      if (e.key === 'Escape' && img.classList.contains('is-zoomed')) {
-        e.stopPropagation();
-        toggle(false);
-      }
-    });
+    img.addEventListener('click', onClick);
+    img.addEventListener('keydown', onKeydown);
+  }
+}
+
+function toggle(img: HTMLImageElement, zoomed = !img.classList.contains('is-zoomed')) {
+  img.classList.toggle('is-zoomed', zoomed);
+  img.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+}
+
+function onClick(e: MouseEvent) {
+  toggle(e.currentTarget as HTMLImageElement);
+}
+
+function onKeydown(e: KeyboardEvent) {
+  const img = e.currentTarget as HTMLImageElement;
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    toggle(img);
+  }
+  if (e.key === 'Escape' && img.classList.contains('is-zoomed')) {
+    e.stopPropagation();
+    toggle(img, false);
   }
 }

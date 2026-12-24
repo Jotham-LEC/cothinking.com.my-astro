@@ -41,8 +41,8 @@ export type Head = {
   graph: Record<string, unknown>[];
 };
 
-const oneOrMany = (values: string[] = []) =>
-  values.length === 0 ? undefined : values.length === 1 ? values[0] : values;
+/** JSON-LD's habit: one value bare, several as a list, none left out. */
+const oneOrMany = (values: string[] = []) => (values.length > 1 ? values : values[0]);
 const clean = (node: Record<string, unknown>) =>
   Object.fromEntries(
     Object.entries(node).filter(([, v]) => v !== null && v !== undefined && !(Array.isArray(v) && v.length === 0)),
@@ -229,7 +229,7 @@ export function head(input: HeadInput): Head {
   const type = ogType(input);
   const ogT = ogTitle(input);
   const can = canonical(input);
-  const article = isArticle(page, site) || type === 'article';
+  const article = isArticle(page, site);
   const graph =
     status >= 400
       ? []

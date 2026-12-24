@@ -415,7 +415,7 @@ function mountGraph(mount: HTMLElement, data: Data) {
   let rail = createView(railCanvas, graph, colourOf);
   railFrame.querySelector('[data-graph-zoom-in]')!.addEventListener('click', () => rail.zoomBy(1.25));
   railFrame.querySelector('[data-graph-zoom-out]')!.addEventListener('click', () => rail.zoomBy(0.8));
-  // The rail's width changes with the layout (reader mode, the window): lay the graph out again at the new size.
+  // The rail's width changes with the window: lay the graph out again at the new size.
   let width = railCanvas.clientWidth;
   new ResizeObserver(() => {
     if (railCanvas.clientWidth === width || railCanvas.clientWidth === 0) return;

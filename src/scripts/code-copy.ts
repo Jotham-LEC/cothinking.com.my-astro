@@ -7,20 +7,20 @@ export function initCodeCopy() {
     for (const button of document.querySelectorAll<HTMLElement>('.code-block-copy')) button.hidden = true;
     return;
   }
-  if (document.body.hasAttribute('data-code-copy')) return;
-  document.body.setAttribute('data-code-copy', '');
-  document.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('.code-block-copy');
-    const pre = button?.closest('.code-block')?.querySelector('pre');
-    if (!button || !pre) return;
-    navigator.clipboard.writeText(pre.innerText).then(() => {
-      button.textContent = 'Copied';
-      setTimeout(() => {
-        button.textContent = 'Copy';
-      }, 1500);
-    });
-  });
+  document.addEventListener('click', copyCode);
   // A block wider than the page scrolls; let the keyboard reach it.
   for (const pre of document.querySelectorAll<HTMLElement>('.code-block pre'))
     if (pre.scrollWidth > pre.clientWidth) pre.setAttribute('tabindex', '0');
+}
+
+function copyCode(e: MouseEvent) {
+  const button = (e.target as Element).closest<HTMLButtonElement>('.code-block-copy');
+  const pre = button?.closest('.code-block')?.querySelector('pre');
+  if (!button || !pre) return;
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    button.textContent = 'Copied';
+    setTimeout(() => {
+      button.textContent = 'Copy';
+    }, 1500);
+  });
 }
