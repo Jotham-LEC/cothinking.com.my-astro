@@ -2,7 +2,8 @@
 // The site shell: the head, the header, the Explorer (a drawer below lg, a column from there), the page, the `rail`
 // slot, the palette, the status line and the footer. Slots: default (the page), `rail`, `head`.
 import { Font } from 'astro:assets';
-import { garden, site, type AstroEntry } from '../lib/load.ts';
+import { garden, type AstroEntry } from '../lib/load.ts';
+import { site } from '../site.config.ts';
 import { headerLinks, markCurrent, menu, panels, footerColumns } from '../lib/explorer.ts';
 import { seoFor } from '../lib/seo.ts';
 import Drawer from '../components/Drawer.astro';

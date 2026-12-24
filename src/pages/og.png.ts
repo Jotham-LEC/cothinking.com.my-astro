@@ -1,6 +1,7 @@
 // /og.png: the home page's share card, which listings without an entry share too.
 import type { APIRoute } from 'astro';
-import { garden, site } from '../lib/load.ts';
+import { garden } from '../lib/load.ts';
+import { site } from '../site.config.ts';
 import { home } from '../lib/entry.ts';
 import { cardFor } from '../lib/share.ts';
 import { renderCard } from '../lib/ogCard.ts';

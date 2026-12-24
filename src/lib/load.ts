@@ -1,9 +1,8 @@
 // The site at build time: every collection site.config.ts lists, as SiteEntries, with the Explorer and the graph,
 // worked out once per build (`garden()`). Also the bridge from Astro's entries to them: `AstroEntry`, `urlOf`,
-// `describeEntry`, `siteEntryOf`. DEV_FILES/wiki/01-content-and-sites.md, "Two shapes of one page".
+// `describeEntry`, `siteEntryOf`.
 import { getCollection, getEntry, render, type CollectionEntry, type CollectionKey } from 'astro:content';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-// `@site/*` is the site being built: tsconfig.json maps it to src/ (AGENTS.md, "Aliases").
 import { site as siteConfig } from '../site.config.ts';
 import { descriptionOf, keyOf, published, toSiteEntry, makeUrlOf, type SiteEntry } from './entry.ts';
 import { explorerRows, type Row } from './explorer.ts';
@@ -11,8 +10,8 @@ import { buildGraph, type Graph } from './graph.ts';
 import type { SiteConfig } from './site.ts';
 import { linkIndex } from './linkIndex.ts';
 
-/** The site being built, as the garden sees any site (its own views import site.config.ts for its literal types). */
-export const site: SiteConfig = siteConfig;
+/** The site, typed as lib sees any site. */
+const site: SiteConfig = siteConfig;
 
 /** An entry as Astro's `getCollection`/`getEntry` return it, from any collection of the site being built. */
 export type AstroEntry = CollectionEntry<CollectionKey>;

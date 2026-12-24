@@ -11,6 +11,8 @@ import type { SiteConfig } from './site.ts';
 
 export type PageInfo = {
   section: string | null;
+  /** The section's title, for the search index's filter. */
+  sectionTitle: string | null;
   isHome: boolean;
   source: string | null;
   sourceDate: string;
@@ -36,6 +38,7 @@ export function pageInfo(entry: SiteEntry, site: SiteConfig): PageInfo {
   const minutes = text !== '' ? readTime(text) : null;
   return {
     section,
+    sectionTitle: section ? (site.collections[section]?.title ?? section) : null,
     isHome: entry.url === '/',
     source,
     sourceDate: source && dayText ? `, ${dayText}` : '',

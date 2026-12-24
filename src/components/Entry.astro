@@ -2,7 +2,8 @@
 // An entry's page inside the site shell: breadcrumbs, title, outline, body, pager and the rail.
 // Slots: default (the rendered body), `before-body` and `after-body` (inside the text), `after-title` and
 // `after-article`.
-import { garden, site, type AstroEntry } from '../lib/load.ts';
+import { garden, type AstroEntry } from '../lib/load.ts';
+import { site } from '../site.config.ts';
 import { pageInfo } from '../lib/pageInfo.ts';
 import { backlinks } from '../lib/graph.ts';
 import { pager } from '../lib/pager.ts';
@@ -32,13 +33,12 @@ const entries = toc(headings, extraHeadings);
 const neighbours = pager(page, live, site);
 const linked = backlinks(graph, page);
 const updated = page.updated ?? page.date;
-const section = info.section ? (site.collections[info.section]?.title ?? info.section) : null;
 ---
 
 <Layout entry={Astro.props.entry} path={page.url} statusline={info.readTime ? `${info.readTime} min read` : null}>
   {!info.isHome && <Breadcrumbs url={page.url} />}
 
-  <div data-pagefind-body data-pagefind-meta={section ? `section:${section}` : undefined}>
+  <div data-pagefind-body data-pagefind-meta={info.sectionTitle ? `section:${info.sectionTitle}` : undefined}>
     <PageHeader
       title={page.title}
       eyebrow={info.eyebrow}

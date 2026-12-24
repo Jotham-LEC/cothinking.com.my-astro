@@ -2,7 +2,8 @@
 // drawn at build time for pages without an image of their own, and for the
 // rest too, so a page that drops its image keeps a card.
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { garden, site } from '../../lib/load.ts';
+import { garden } from '../../lib/load.ts';
+import { site } from '../../site.config.ts';
 import { cardFor } from '../../lib/share.ts';
 import { renderCard } from '../../lib/ogCard.ts';
 

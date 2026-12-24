@@ -4,13 +4,15 @@
 // index (virtual:link-index, from astro.config.mjs).
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { linkIndex } from 'virtual:link-index';
-import { garden, site } from '../lib/load.ts';
+import { garden } from '../lib/load.ts';
+import { site } from '../site.config.ts';
 import { markdownCopy } from '../lib/markdownCopy.ts';
+import { markdownUrlOf } from '../lib/pageInfo.ts';
 
 export const getStaticPaths = (async () => {
   const { live } = await garden();
   return live
-    .filter((p) => site.collections[p.collection]?.markdown && p.url !== '/')
+    .filter((p) => markdownUrlOf(p, site))
     .map((p) => ({ params: { uri: p.url.slice(1) }, props: { page: p } }));
 }) satisfies GetStaticPaths;
 
