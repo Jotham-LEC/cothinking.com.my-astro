@@ -1,10 +1,9 @@
 # cothinking.com.my
 
 The source of [cothinking.com.my](https://cothinking.com.my): an
-[Astro](https://astro.build) site, the business site of CoThinking. `garden/`
-is the layer under it (Explorer, wiki links, backlinks, graph, search);
-`src/` is the site: its pages, the website cost calculator and the enquiry
-form.
+[Astro](https://astro.build) site, the business site of CoThinking: its
+pages and wiki (with an Explorer, wiki links, backlinks, a graph and search),
+the website cost calculator and the enquiry form, all under `src/`.
 
 ## Quick start
 
@@ -56,6 +55,6 @@ deploys the site to Cloudflare (`.github/workflows/deploy.yml`).
 
 ## Where to go next
 
-`AGENTS.md` is the map: how a page is built, what the garden is, the
+`AGENTS.md` is the map: how a page is built, what is custom, the
 recipes for a new page, collection, behaviour or form, and how to verify a
 change.
