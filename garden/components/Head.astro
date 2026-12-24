@@ -1,10 +1,12 @@
 ---
 // Title, meta tags and JSON-LD for a page (`head`: lib/seo.ts), the favicon
-// and the feeds.
+// and the feed.
 import { site } from '../lib/load.ts';
+import { FEED_URL } from '../lib/feed.ts';
+import { absolute } from '../lib/site.ts';
 import { jsonLd, type Head } from '../lib/seo.ts';
-type Props = { head: Head; feed: { title: string; url: string } | null };
-const { head: h, feed } = Astro.props;
+type Props = { head: Head };
+const { head: h } = Astro.props;
 const ld = jsonLd(h.graph);
 ---
 
@@ -40,5 +42,4 @@ const ld = jsonLd(h.graph);
 {ld && <script type="application/ld+json" set:html={ld} />}
 <meta name="author" content={site.author?.name ?? site.name} />
 <link href={site.favicon} rel="icon" type="image/svg+xml" />
-<link rel="alternate" type="application/rss+xml" title={site.name} href={`${site.url}/feed.xml`} />
-{feed && <link rel="alternate" type="application/rss+xml" title={feed.title} href={`${site.url}${feed.url}`} />}
+<link rel="alternate" type="application/rss+xml" title={site.name} href={absolute(site.url, FEED_URL)} />

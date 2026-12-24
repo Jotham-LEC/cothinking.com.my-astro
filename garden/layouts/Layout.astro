@@ -1,9 +1,8 @@
 ---
 // The site shell: the head, the header, the Explorer (a drawer below lg, a column from there), the page, the `rail`
-// slot, the palette, the keys card, the status line and the footer. Slots: default (the page), `rail`, `head`.
+// slot, the palette, the status line and the footer. Slots: default (the page), `rail`, `head`.
 import { Font } from 'astro:assets';
 import { garden, site, type AstroEntry } from '../lib/load.ts';
-import type { PageInfo } from '../lib/pageInfo.ts';
 import { headerLinks, markCurrent, menu, panels, footerColumns } from '../lib/explorer.ts';
 import { seoFor } from '../lib/seo.ts';
 import Drawer from '../components/Drawer.astro';
@@ -11,7 +10,6 @@ import Footer from '../components/Footer.astro';
 import Gtm from '../components/Gtm.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
-import Keys from '../components/Keys.astro';
 import Palette from '../components/Palette.astro';
 import Statusline from '../components/Statusline.astro';
 import '@site/styles/site.css';
@@ -19,18 +17,16 @@ import '@site/styles/site.css';
 type Props = {
   /** One of Astro's entries, for an entry's page; omit it for a page without one (the 404). */
   entry?: AstroEntry | null;
-  /** `pageInfo()` of the entry (Entry passes it): the section's feed. */
-  info?: PageInfo | null;
   /** The page's address. Never `Astro.url`: `build.format: 'file'` makes that `/x.html`. */
   path: string;
   /** Full width, no Explorer column and no rail; its whole <main> goes into the search index. */
   room?: boolean;
-  /** Head overrides: a title (also renames an entry's later pages), a description, noindex, the HTTP status. */
-  seo?: { title?: string; description?: string; noindex?: boolean; status?: number };
+  /** Head overrides: a title, a description, the HTTP status. */
+  seo?: { title?: string; description?: string; status?: number };
   /** The status line's text. */
   statusline?: string | null;
 };
-const { entry = null, info = null, path, room = false, seo = {}, statusline = null } = Astro.props;
+const { entry = null, path, room = false, seo = {}, statusline = null } = Astro.props;
 const { siteEntryOf, live, explorer } = await garden();
 const page = entry ? siteEntryOf(entry) : null;
 const head = seoFor(site, live, {
@@ -39,10 +35,9 @@ const head = seoFor(site, live, {
   status: seo.status ?? 200,
   title: seo.title,
   description: seo.description,
-  noindex: seo.noindex,
 });
 const { hasExplorer, hasDrawer } = panels(live, site, room);
-const rows = hasExplorer ? markCurrent(explorer, page, path) : [];
+const rows = hasExplorer ? markCurrent(explorer, page) : [];
 const links = headerLinks(live, site, path);
 const hasRail = Astro.slots.has('rail') && !room;
 // Google Tag Manager, in production builds only.
@@ -55,20 +50,14 @@ const gtmId = import.meta.env.PROD ? (site.marketing.gtmId ?? null) : null;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {gtmId && <Gtm id={gtmId} part="head" />}
-    <Head head={head} feed={info?.feedUrl ? { title: info.feedTitle!, url: info.feedUrl } : null} />
+    <Head head={head} />
     <slot name="head" />
-    {/* Before first paint: the chosen theme, and the panels put away last time (reader mode, when the site has it:
-        without its button, a kept choice would hide them for good). */}
-    <script is:inline define:vars={{ readerMode: site.headerTools?.reader !== false }}>
+    {/* Before first paint: the chosen theme. */}
+    <script is:inline>
       (function () {
         try {
           var t = localStorage.getItem('theme');
           if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-          if (readerMode)
-            ['explorer', 'rail'].forEach(function (panel) {
-              if (localStorage.getItem('hide-' + panel) === 'on')
-                document.documentElement.setAttribute('data-hide-' + panel, '');
-            });
         } catch (e) {}
       })();
     </script>
@@ -111,7 +100,6 @@ const gtmId = import.meta.env.PROD ? (site.marketing.gtmId ?? null) : null;
     </div>
 
     <Palette live={live} />
-    <Keys />
     <Statusline path={path} statusline={statusline} room={room} />
     <Footer columns={footerColumns(live, site)} text={site.footerText} room={room} />
   </body>

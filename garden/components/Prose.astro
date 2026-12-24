@@ -1,7 +1,7 @@
 ---
 // Rendered Markdown: the typography plugin with this site's element
 // modifiers (`as` is the wrapping tag), and the behaviours of the text:
-// hover previews of its links, images that enlarge, headings that copy their
+// images that enlarge, headings that copy their
 // address, code blocks that copy, tabs (`:::tabs`) that switch.
 import type { Polymorphic } from 'astro/types';
 type Props<Tag extends 'div' | 'article' | 'section' = 'div'> = Polymorphic<{ as: Tag }>;
@@ -27,12 +27,10 @@ const { as: Tag = 'div', class: className, ...rest } = Astro.props;
 <script>
   import { initCodeCopy } from '../scripts/code-copy.ts';
   import { initHeadingLinks } from '../scripts/heading-links.ts';
-  import { initPopovers } from '../scripts/popovers.ts';
   import { initTabs } from '../scripts/tabs.ts';
   import { initZoom } from '../scripts/zoom.ts';
   initCodeCopy();
   initHeadingLinks();
-  initPopovers();
   initTabs();
   initZoom();
 </script>

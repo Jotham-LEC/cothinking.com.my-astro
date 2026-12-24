@@ -30,14 +30,12 @@ async function run({ page, BASE, check, shots }) {
   await page.goto(`${BASE}/website-refresh`, { waitUntil: 'networkidle' });
   check('website refresh page', (await page.locator('main h1').textContent())?.includes('Your website, redesigned'));
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  // The header: one call to action, the cost calculator; no WhatsApp, reader mode or search box (an icon instead).
+  // The header: one call to action, the cost calculator, and search as an icon.
   const header = page.locator('header nav[aria-label="Header"]');
   check(
     'header CTA is the cost calculator',
     (await header.locator('a').last().getAttribute('href')) === '/website-cost-calculator',
   );
-  check('header has no WhatsApp', (await header.locator('a[href^="https://wa.me/"]').count()) === 0);
-  check('header has no reader mode', (await page.locator('[data-reader-toggle]').count()) === 0);
   check('header search is an icon', await page.locator('header button[aria-label="Search"]').isVisible());
   check(
     'home is a room',
@@ -342,21 +340,14 @@ async function run({ page, BASE, check, shots }) {
   check('404 suggestions', (await page.locator('[data-not-found-suggestions] li').count()) > 0);
   await page.screenshot({ path: `${shots}/404.png` });
 
-  // The drawer on a garden page below lg; the keys card over it.
+  // The drawer on a garden page below lg.
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(`${BASE}/wiki/speed-to-lead`, { waitUntil: 'networkidle' });
   await page.click('button[popovertarget="explorer"]');
   check('drawer opens on mobile', await page.locator('#explorer').evaluate((el) => el.matches(':popover-open')));
   await page.screenshot({ path: `${shots}/mobile-drawer.png` });
   await page.keyboard.press('Escape');
-  await page.keyboard.type('?');
-  await page.waitForTimeout(200);
-  check('keys card opens after the drawer', await page.locator('#keys').evaluate((d) => d.open));
-  check(
-    'keys card over the drawer leaves it closed',
-    !(await page.locator('#explorer').evaluate((el) => el.matches(':popover-open'))),
-  );
-  await page.keyboard.press('Escape');
+  check('escape closes the drawer', !(await page.locator('#explorer').evaluate((el) => el.matches(':popover-open'))));
 
   // Without JavaScript the room's drawer still opens (declarative popover).
   const noJs = await page

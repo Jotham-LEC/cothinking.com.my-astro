@@ -1,7 +1,7 @@
 // Every printed date goes through here, in the display timezone
 // (Asia/Kuala_Lumpur, where the old site printed its UTC dates), with the
-// platform's Intl.DateTimeFormat: the archive rows, eyebrows, note badges,
-// year groups and the terms' date.
+// platform's Intl.DateTimeFormat: eyebrows, "last updated" and the campaign's
+// closing date.
 const DISPLAY_TIMEZONE = 'Asia/Kuala_Lumpur';
 
 const parts = (date: Date, locale: string, options: Intl.DateTimeFormatOptions): Record<string, string> =>
@@ -17,9 +17,6 @@ export function day(date: Date): string {
   return `${p.year}-${p.month}-${p.day}`;
 }
 
-/** `2026`: the publications archive's groups. */
-export const year = (date: Date): string => parts(date, 'en-GB', { year: 'numeric' }).year!;
-
 /** `8 October 2026`. */
 export const longDate = (date: Date): string =>
   new Intl.DateTimeFormat('en-GB', {
@@ -28,9 +25,3 @@ export const longDate = (date: Date): string =>
     month: 'long',
     year: 'numeric',
   }).format(date);
-
-/** A note's badge: `{ month: 'Oct', day: '8' }` (en-US, whose short September is `Sep`, not en-GB's `Sept`). */
-export function badge(date: Date): { month: string; day: string } {
-  const p = parts(date, 'en-US', { month: 'short', day: 'numeric' });
-  return { month: p.month!, day: p.day! };
-}

@@ -1,10 +1,9 @@
 // The pages either side of one: a series (same collection, same `series`, by
-// `part`), a post in a collection with `types`, such as a note (every post by
-// date, older first), or a page of a collection the Explorer groups by
+// `part`), or a page of a collection the Explorer groups by
 // category (its order: category by category, by `order`, then A–Z; past
 // either end of a series there, the walk goes on). Published pages of the
 // same collection only; any other page has neither.
-import { sortOldestFirst, type SiteEntry } from './entry.ts';
+import type { SiteEntry } from './entry.ts';
 import { groupByCategory } from './explorer.ts';
 import type { SiteConfig } from './site.ts';
 
@@ -32,7 +31,6 @@ export function pager(page: SiteEntry, live: SiteEntry[], site: SiteConfig): Nei
       next: inSeries.next ?? around(walk, parts.at(-1)).next,
     };
   }
-  if (config?.types) return around(sortOldestFirst(own), page);
   if (walk) return around(walk, page);
   return { previous: null, next: null };
 }

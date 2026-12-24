@@ -1,14 +1,13 @@
 ---
 // An entry's page inside the site shell: breadcrumbs, title, outline, body, pager and the rail.
-// Slots: default (the rendered body), `body` (markup in place of it), `before-body` and `after-body` (inside the
-// text), `after-title`, `after-article`, and `head` (into the <head>).
+// Slots: default (the rendered body), `before-body` and `after-body` (inside the text), `after-title` and
+// `after-article`.
 import { garden, site, type AstroEntry } from '../lib/load.ts';
 import { pageInfo } from '../lib/pageInfo.ts';
 import { backlinks } from '../lib/graph.ts';
 import { pager } from '../lib/pager.ts';
 import { toc, type Heading, type TocEntry } from '../lib/toc.ts';
 import { day } from '../lib/dates.ts';
-import type { ComponentProps } from 'astro/types';
 import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import Outline from './Outline.astro';
@@ -20,21 +19,14 @@ import Rail from './Rail.astro';
 type Props = {
   /** One of Astro's entries, from any collection: the garden finds its SiteEntry. */
   entry: AstroEntry;
-  /** The page's address when it is not the entry's own (/notes/2). */
-  path?: string;
   /** `render(entry).headings`, for the outline. */
   headings?: Heading[];
   /** Outline headings the body lacks (a view's own h2s). */
   extraHeadings?: TocEntry[];
-  /** Head overrides, such as a later page's own title (Layout's `seo`). */
-  seo?: ComponentProps<typeof Layout>['seo'];
-  /** false on a page at another address, so the search index holds the entry's text once. */
-  searchable?: boolean;
 };
-const { headings = [], extraHeadings = [], seo, searchable = true } = Astro.props;
+const { headings = [], extraHeadings = [] } = Astro.props;
 const { siteEntryOf, live, graph } = await garden();
 const page = siteEntryOf(Astro.props.entry);
-const path = Astro.props.path ?? page.url;
 const info = pageInfo(page, site);
 const entries = toc(headings, extraHeadings);
 const neighbours = pager(page, live, site);
@@ -43,52 +35,34 @@ const updated = page.updated ?? page.date;
 const section = info.section ? (site.collections[info.section]?.title ?? info.section) : null;
 ---
 
-<Layout
-  entry={Astro.props.entry}
-  info={info}
-  path={path}
-  seo={seo}
-  statusline={info.readTime ? `${info.readTime} min read` : null}
->
-  <slot name="head" slot="head" />
-  {!info.isHome && <Breadcrumbs url={path} />}
+<Layout entry={Astro.props.entry} path={page.url} statusline={info.readTime ? `${info.readTime} min read` : null}>
+  {!info.isHome && <Breadcrumbs url={page.url} />}
 
-  <div
-    data-pagefind-body={searchable ? '' : undefined}
-    data-pagefind-meta={searchable && section ? `section:${section}` : undefined}
-  >
+  <div data-pagefind-body data-pagefind-meta={section ? `section:${section}` : undefined}>
     <PageHeader
       title={page.title}
       eyebrow={info.eyebrow}
       source={info.source}
       sourceDate={info.sourceDate}
       markdownUrl={info.markdownUrl}
-      popover
     />
     <slot name="after-title" />
     <Outline entries={entries} variant="details" />
 
-    {Astro.slots.has('body') ? (
-      <article>
-        <slot name="body" />
-      </article>
-    ) : (
-      <Prose as="article" data-popover>
-        <slot name="before-body" />
-        <slot />
-        <slot name="after-body" />
-      </Prose>
-    )}
+    <Prose as="article">
+      <slot name="before-body" />
+      <slot />
+      <slot name="after-body" />
+    </Prose>
   </div>
 
   <Pager previous={neighbours.previous} next={neighbours.next} />
 
   <slot name="after-article" />
 
-  {/* A note's date is in its eyebrow; a saved edit to it is not news. */}
-  {((!info.isNote && updated) || info.editUrl) && (
+  {(updated || info.editUrl) && (
     <p class="border-rule text-muted mt-10 flex flex-wrap justify-between gap-x-4 border-t pt-5 text-sm">
-      {!info.isNote && updated && <span>Last updated {day(updated)}</span>}
+      {updated && <span>Last updated {day(updated)}</span>}
       {info.editUrl && (
         <a class="text-muted hover:text-accent ml-auto" href={info.editUrl}>
           Edit this page on GitHub

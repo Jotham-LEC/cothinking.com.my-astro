@@ -4,7 +4,6 @@
 // site's config. `toSiteEntry` is
 // the one mapper, used by Astro's loader (load.ts) and the disk scan
 // (scan.ts); a site's views keep their own typed entry for the rest.
-import { year } from './dates.ts';
 import type { SiteConfig } from './site.ts';
 
 type Seo = {
@@ -12,8 +11,6 @@ type Seo = {
   description?: string;
   /** Where the piece was first published: search engines are sent there. */
   canonical?: string;
-  /** `profile` on the home page of a person's site (`og:type` and the ProfilePage). */
-  og_type?: 'profile';
   noindex?: boolean;
 };
 
@@ -34,14 +31,9 @@ export type SiteEntry = {
   paragraphs: string[];
   seo: Seo;
   order: number | null;
-  /** A post's type, in a collection with `types` (notes). */
-  type: string | null;
   category: string | null;
   series: string | null;
   part: number | null;
-  /** A quote note's quote and who said it. */
-  quote: string | null;
-  cite: string | null;
 };
 
 /** A site's rule for an entry's address: `urlOf(collection, id)`. */
@@ -92,7 +84,6 @@ const asImage = (value: unknown): SiteEntry['image'] => {
 
 export function toSiteEntry({ collection, id, data, body, rendered }: RawEntry, site: SiteConfig): SiteEntry {
   const paragraphs = (rendered?.metadata?.frontmatter as Record<string, unknown> | undefined)?.paragraphs;
-  const types = site.collections[collection]?.types;
   return {
     collection,
     id,
@@ -107,29 +98,15 @@ export function toSiteEntry({ collection, id, data, body, rendered }: RawEntry, 
     paragraphs: Array.isArray(paragraphs) ? paragraphs.map(String) : [],
     seo: data.seo && typeof data.seo === 'object' ? (data.seo as Seo) : {},
     order: asNumber(data.order),
-    type: types ? (asString(data.type) ?? Object.keys(types)[0] ?? null) : null,
     category: asString(data.category),
     series: asString(data.series),
     part: asNumber(data.part),
-    quote: asString(data.quote),
-    cite: asString(data.cite),
   };
 }
 
-/** How a republished column opens: its credit line, which describes the outlet, not the piece. */
-const CREDIT_LINE = 'This article first appeared';
-
-/**
- * What an entry is about, for the head, llms.txt and a listing's cards: its `seo.description`, its `description`, a
- * quote post's quote, else the body's first paragraph (past a column's credit line, unless `skipCreditLine` is false).
- */
-export function descriptionOf(entry: SiteEntry, { skipCreditLine = true } = {}): string | null {
-  const own = entry.seo.description ?? entry.description ?? entry.quote;
-  if (own) return own;
-  const first = entry.paragraphs[0] ?? null;
-  if (skipCreditLine && first !== null && first.startsWith(CREDIT_LINE))
-    return entry.paragraphs.find((p) => !p.startsWith(CREDIT_LINE)) ?? null;
-  return first;
+/** What an entry is about, for the head, llms.txt and a listing's cards: its `seo.description`, its `description`, else the body's first paragraph. */
+export function descriptionOf(entry: SiteEntry): string | null {
+  return entry.seo.description ?? entry.description ?? entry.paragraphs[0] ?? null;
 }
 
 export const keyOf = (entry: { collection: string; id: string }) => `${entry.collection}/${entry.id}`;
@@ -163,9 +140,6 @@ export function sortNewestFirst(entries: SiteEntry[]): SiteEntry[] {
   );
 }
 
-/** Oldest first (the notes pager): the newest-first order reversed, so two entries sharing a date keep their relative order. */
-export const sortOldestFirst = (entries: SiteEntry[]): SiteEntry[] => sortNewestFirst(entries).reverse();
-
 /** A collection's published entries in its listing order: by `order`, or newest first. */
 export function childrenOf(collection: string, entries: SiteEntry[], site: SiteConfig): SiteEntry[] {
   const own = published(entries).filter((e) => e.collection === collection);
@@ -175,13 +149,3 @@ export function childrenOf(collection: string, entries: SiteEntry[], site: SiteC
 }
 
 export const home = (entries: SiteEntry[]): SiteEntry | null => entries.find((e) => e.url === '/') ?? null;
-
-/** Entries grouped by the year of their date (display timezone), in the order given (newest first). */
-export function groupByYear(entries: SiteEntry[]): [string, SiteEntry[]][] {
-  const groups = new Map<string, SiteEntry[]>();
-  for (const e of entries) {
-    const y = e.date ? year(e.date) : '';
-    groups.set(y, [...(groups.get(y) ?? []), e]);
-  }
-  return [...groups.entries()];
-}

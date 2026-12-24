@@ -17,8 +17,6 @@ type CollectionConfig = {
   path?: string;
   /** The pages are articles: `og:type` article and a JSON-LD Article node. */
   article?: boolean;
-  /** The section has its own feed at /<collection>/feed.xml. */
-  feed?: boolean;
   /**
    * Each page has a Markdown copy at `<address>.md` (routes/[...uri].md.ts), which its Copy as Markdown button and
    * llms.txt link, and, with the site's `editUrl`, an edit link to its file.
@@ -27,13 +25,11 @@ type CollectionConfig = {
   /** How listings order the pages: newest first, or by their `order` field. */
   order: 'date' | 'order';
   /**
-   * What the section's Explorer folder holds: every page (`all`, the default), only those with a body, a group per
-   * year, a group per `category` (`categories`, in order), or a row per post type in use (`types`).
+   * What the section's Explorer folder holds: every page (`all`, the default), only those with a body, or a group per
+   * `category` (`categories`, in order).
    */
-  explorer?: 'all' | 'with-body' | 'by-year' | 'by-category' | 'by-type';
+  explorer?: 'all' | 'with-body' | 'by-category';
   categories?: Record<string, string>;
-  /** Post types (an entry's `type`), handle → title, the first the default. A collection with types is a stream of posts, like notes: its pages are paged by date and print no "last updated". */
-  types?: Record<string, string>;
   /** The landing page's graph holds the whole section, not only its neighbours. */
   graphSection?: boolean;
   /** The graph's colour for the pages: `--site-graph-<n>` (garden/styles/tokens.css); 5 otherwise, as the site's own pages. */
@@ -46,22 +42,13 @@ export type SiteConfig = {
   /** `en_MY`: Open Graph's locale. */
   locale: string;
   lang: string;
-  /**
-   * Public paths: the logo and the favicon. With `logoDark`, the logo is a wordmark the header draws; without, a
-   * portrait, which the header draws from the garden's assets/portrait.jpg instead. Either way the JSON-LD names it:
-   * an Organization's `logo`, a Person's `image`.
-   */
+  /** Public paths: the wordmark the header draws (the JSON-LD's `logo`), its dark-mode twin, and the favicon. */
   logo: string;
-  logoDark?: string;
+  logoDark: string;
   favicon: string;
   footerText: string;
   collections: Record<string, CollectionConfig>;
   navigation: { explorer: NavItem[]; header: NavItem[]; footer: NavItem[] };
-  /**
-   * The header's tools, each on unless set false: `reader`, reader mode (its button, the `z` key and the choice kept
-   * from a last visit); `searchBox`, the search box (else an icon; ⌘K opens search either way).
-   */
-  headerTools?: { reader?: boolean; searchBox?: boolean };
   /**
    * The repository's editor for the site's folder, ending in `/` (`https://github.com/<owner>/<repo>/edit/main/`):
    * a page of a collection with `markdown` links its file, `src/content/<collection>/<id>.md`, there.
@@ -75,22 +62,17 @@ export type SiteConfig = {
   otherSite: { name: string; url: string };
   seo: {
     defaultDescription: string;
-    /** Who is behind the site, for the JSON-LD: a Person or an Organization. */
+    /** Who is behind the site, for the JSON-LD: an Organization, founded by the other site's Person. */
     publisher: {
-      type: 'Person' | 'Organization';
+      type: 'Organization';
       name?: string;
-      alternateName?: string[];
       description?: string;
       legalName?: string;
-      jobTitle?: string;
-      /** A Person's employers, as Organizations; an Organization's founder is the other site's Person. */
-      worksFor?: { name: string; url: string }[];
       telephone?: string;
       email?: string;
       address?: { locality?: string; region?: string; country?: string };
       areaServed?: string[];
       contactPoints?: { contactType: string; telephone?: string; email?: string }[];
-      sameAs?: string[];
     };
   };
   marketing: { gtmId?: string };

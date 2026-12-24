@@ -1,5 +1,5 @@
 // The head model: title, description, canonical, robots, Open Graph, Twitter card
-// and the JSON-LD graph (WebSite, the publisher, WebPage or ProfilePage,
+// and the JSON-LD graph (WebSite, the publisher, WebPage,
 // BreadcrumbList, Article). A piece first published elsewhere sends search
 // engines there (`seo.canonical`).
 import { breadcrumbs } from './breadcrumbs.ts';
@@ -20,7 +20,7 @@ type HeadInput = {
   site: SiteConfig;
   /** The published entries, for the breadcrumbs and the home page's card. */
   live: SiteEntry[];
-  overrides?: { title?: string | null; description?: string | null; noindex?: boolean };
+  overrides?: { title?: string | null; description?: string | null };
   status?: number;
 };
 
@@ -94,16 +94,13 @@ function canonical(input: HeadInput): string | null {
   return input.page?.seo.canonical ?? url(input);
 }
 
-function robots({ page, overrides, status }: HeadInput): string {
-  const noindex = overrides?.noindex ?? page?.seo.noindex ?? false;
-  return noindex || (status ?? 200) >= 400 ? 'noindex, follow' : ROBOTS_DEFAULT;
+function robots({ page, status }: HeadInput): string {
+  return page?.seo.noindex || (status ?? 200) >= 400 ? 'noindex, follow' : ROBOTS_DEFAULT;
 }
 
-/** `profile` on a home page that says so, `article` for a section's articles, else `website`. */
+/** `article` for a section's articles, else `website`. */
 function ogType(input: HeadInput): string {
-  const { page, site } = input;
-  if (isHome(input)) return page?.seo.og_type === 'profile' ? 'profile' : 'website';
-  return isArticle(page, site) ? 'article' : 'website';
+  return !isHome(input) && isArticle(input.page, input.site) ? 'article' : 'website';
 }
 
 /** The share image: the entry's `image`, else the generated card; a listing without an entry shares the home page's. */
@@ -132,11 +129,9 @@ function websiteNode(site: SiteConfig) {
   };
 }
 
-/** Who is behind the site: a Person (with the employers its config names) or an Organization (founded by the other site's Person). */
+/** Who is behind the site: an Organization, founded by the other site's Person. */
 function publisherNode(site: SiteConfig) {
   const p = site.seo.publisher;
-  const person = p.type === 'Person';
-  const logo = absolute(site.url, site.logo);
   const address = clean({
     addressLocality: p.address?.locality,
     addressRegion: p.address?.region,
@@ -146,25 +141,18 @@ function publisherNode(site: SiteConfig) {
     '@type': p.type,
     '@id': publisherId(site),
     name: p.name ?? site.name,
-    alternateName: oneOrMany(p.alternateName),
-    legalName: person ? null : p.legalName,
+    legalName: p.legalName,
     description: p.description,
     url: home(site),
-    logo: person ? null : logo,
-    image: person ? logo : null,
-    jobTitle: person ? p.jobTitle : null,
+    logo: absolute(site.url, site.logo),
     telephone: p.telephone,
     email: p.email,
     address: Object.keys(address).length ? { '@type': 'PostalAddress', ...address } : null,
-    areaServed: person ? null : oneOrMany(p.areaServed),
-    contactPoint: person
-      ? null
-      : (p.contactPoints ?? []).map((c) =>
-          clean({ '@type': 'ContactPoint', contactType: c.contactType, telephone: c.telephone, email: c.email }),
-        ),
-    sameAs: p.sameAs,
-    worksFor: person ? (p.worksFor ?? []).map((o) => ({ '@type': 'Organization', name: o.name, url: o.url })) : null,
-    founder: person ? null : personRef(site.otherSite, site.otherSite.name),
+    areaServed: oneOrMany(p.areaServed),
+    contactPoint: (p.contactPoints ?? []).map((c) =>
+      clean({ '@type': 'ContactPoint', contactType: c.contactType, telephone: c.telephone, email: c.email }),
+    ),
+    founder: personRef(site.otherSite, site.otherSite.name),
   });
 }
 
@@ -181,13 +169,12 @@ function authorNode(site: SiteConfig): Record<string, unknown> {
 
 function webPageNode(
   input: HeadInput,
-  head: { description: string | null; image: ShareImage | null; ogTitle: string; ogType: string },
+  head: { description: string | null; image: ShareImage | null; ogTitle: string },
 ) {
   const { page, site } = input;
   if (!page) return null;
-  const profile = isHome(input) && head.ogType === 'profile';
   return clean({
-    '@type': profile ? 'ProfilePage' : 'WebPage',
+    '@type': 'WebPage',
     '@id': `${url(input)}#webpage`,
     url: url(input),
     name: head.ogTitle,
@@ -197,7 +184,6 @@ function webPageNode(
     primaryImageOfPage: head.image
       ? { '@type': 'ImageObject', url: head.image.url, width: head.image.width, height: head.image.height }
       : null,
-    mainEntity: profile ? { '@id': publisherId(site) } : null,
   });
 }
 
@@ -250,7 +236,7 @@ export function head(input: HeadInput): Head {
       : [
           websiteNode(site),
           publisherNode(site),
-          webPageNode(input, { description: desc, image: img, ogTitle: ogT, ogType: type }),
+          webPageNode(input, { description: desc, image: img, ogTitle: ogT }),
           breadcrumbNode(input),
           articleNode(input, { description: desc, image: img, canonical: can }),
         ].filter((n): n is Record<string, unknown> => n !== null);
@@ -282,7 +268,6 @@ export function seoFor(
     status?: number;
     title?: string | null;
     description?: string | null;
-    noindex?: boolean;
   },
 ): Head {
   return head({
@@ -291,7 +276,7 @@ export function seoFor(
     site,
     live,
     status: o.status,
-    overrides: { title: o.title, description: o.description, noindex: o.noindex },
+    overrides: { title: o.title, description: o.description },
   });
 }
 

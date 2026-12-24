@@ -14,7 +14,7 @@ const { Content } = await render(entry);
 <Layout entry={entry} path={urlOf(entry)} room>
   <article class="mx-auto max-w-[72ch]">
     <PageHeader title={entry.data.title} />
-    <Prose data-popover>
+    <Prose>
       <Content />
     </Prose>
     <p class="border-rule text-muted mt-10 border-t pt-5 font-sans text-sm">

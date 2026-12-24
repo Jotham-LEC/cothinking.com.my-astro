@@ -33,7 +33,6 @@ const values = (f: Field) => (f.options?.values ?? []).map((v) => (typeof v === 
 describe('.pages.yml', async () => {
   const mod = (await import(pathToFileURL(path.join(root, 'src/site.config.ts')).href)) as {
     site: SiteConfig;
-    outlets?: Record<string, string>;
   };
   const raws = scanRaw(root);
   const at = (collection: string) => collections.find((c) => c.path === `src/content/${collection}`);
@@ -75,8 +74,6 @@ describe('.pages.yml', async () => {
       const fields = (at(collection)?.fields ?? []).map(resolve);
       const choices: Record<string, string[] | undefined> = {
         category: c.categories && Object.keys(c.categories),
-        type: c.types && Object.keys(c.types),
-        outlet: mod.outlets && Object.keys(mod.outlets),
       };
       for (const f of fields.filter((f) => f.type === 'select')) {
         const expected = choices[f.name];

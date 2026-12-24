@@ -68,7 +68,7 @@ function checkRedirects({ site, urls, pathProblem }: Context): string[] {
 function checkLinks({ live, index, pathProblem }: Context): string[] {
   const problems: string[] = [];
   for (const page of live) {
-    const body = page.body + '\n\n' + (page.quote ?? '');
+    const body = page.body;
     for (const title of wikiLinksIn(body))
       if (!resolveTitle(index, title)) problems.push(`${where(page)}: [[${title}]] names no published page.`);
     for (const link of fileLinksIn(page.body))
@@ -140,16 +140,7 @@ export function check(input: CheckInput): string[] {
         .map((d) => `/${d.name}/`)
     : [];
   const routes = new RegExp(
-    `^/(${[
-      ...Object.entries(site.collections).flatMap(([c, config]) =>
-        Object.keys(config.types ?? {}).map((t) => `${c}/type/${t}`),
-      ),
-      '([\\w-]+/)?feed\\.xml',
-      'sitemap-index\\.xml',
-      'robots\\.txt',
-      'graph\\.json',
-      'llms\\.txt',
-    ].join('|')})$`,
+    `^/(${['feed\\.xml', 'sitemap-index\\.xml', 'robots\\.txt', 'graph\\.json', 'llms\\.txt'].join('|')})$`,
   );
   const context: Context = {
     ...input,

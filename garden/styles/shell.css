@@ -1,9 +1,6 @@
 /* The page shell (layouts/Layout.astro): the Explorer, the page and the
-   rail as a grid from lg, and what reader mode does to it. Reader mode is
-   <html data-hide-explorer data-hide-rail> (scripts/reader.ts; the head
-   script sets them before first paint from the last choice). A room
-   (<div class="shell" data-room>) has no columns: it takes the full width.
-   Plain CSS, as the states are on <html>, which no utility can reach. */
+   rail as a grid from lg. A room (<div class="shell" data-room>) has no
+   columns: it takes the full width. */
 
 .shell {
   margin-inline: auto;
@@ -18,36 +15,18 @@
   }
 }
 
-/* Putting a column away shrinks its track to nothing, so the page eases
-   into the space; each track holds its column's 17rem plus the gap. */
+/* Each track holds its column's 17rem plus the gap. */
 @media (min-width: 64rem) {
   .shell:not([data-room]) {
     display: grid;
     grid-template-columns: 19.5rem minmax(0, 1fr);
     overflow-x: clip;
-    transition: grid-template-columns 150ms ease-out;
-  }
-
-  html[data-hide-explorer] .shell:not([data-room]) {
-    grid-template-columns: 0 minmax(0, 1fr);
   }
 }
 
 @media (min-width: 80rem) {
   .shell:not([data-room]) {
     grid-template-columns: 19.5rem minmax(0, 1fr) 19.5rem;
-  }
-
-  html[data-hide-explorer] .shell:not([data-room]) {
-    grid-template-columns: 0 minmax(0, 1fr) 19.5rem;
-  }
-
-  html[data-hide-rail] .shell:not([data-room]) {
-    grid-template-columns: 19.5rem minmax(0, 1fr) 0;
-  }
-
-  html[data-hide-explorer][data-hide-rail] .shell:not([data-room]) {
-    grid-template-columns: 0 minmax(0, 1fr) 0;
   }
 }
 
@@ -73,7 +52,7 @@
 }
 
 /* From lg, outside a room, it is the sticky left column instead, shown
-   whether or not the popover is open; reader mode slides it away. */
+   whether or not the popover is open. */
 @media (min-width: 64rem) {
   .shell:not([data-room]) #explorer {
     display: block;
@@ -85,21 +64,11 @@
     height: calc(100vh - 5rem);
     border-left: 0;
     border-right: 1px solid var(--site-rule);
-    transition:
-      translate 150ms ease-out,
-      opacity 150ms ease-out,
-      visibility 150ms;
-  }
-
-  html[data-hide-explorer] .shell:not([data-room]) #explorer {
-    visibility: hidden;
-    translate: -1rem 0;
-    opacity: 0;
   }
 }
 
 /* The rail (components/Rail.astro): under the page until xl, the third
-   column from there; reader mode slides it away. */
+   column from there. */
 #rail {
   margin-inline: auto;
   margin-bottom: 2.5rem;
@@ -129,16 +98,6 @@
     border-top: 0;
     border-left: 1px solid var(--site-rule);
     padding-top: 0;
-    transition:
-      translate 150ms ease-out,
-      opacity 150ms ease-out,
-      visibility 150ms;
-  }
-
-  html[data-hide-rail] #rail {
-    visibility: hidden;
-    translate: 1rem 0;
-    opacity: 0;
   }
 }
 
@@ -147,14 +106,10 @@ body:has(#explorer:popover-open) {
   overflow: hidden;
 }
 
-/* The status line's mode (components/Statusline.astro): READER while the
-   panels are away, SEARCH while the palette is open. */
+/* The status line's mode (components/Statusline.astro): SEARCH while the
+   palette is open. */
 [data-status-mode]::before {
   content: 'NORMAL';
-}
-
-html[data-hide-explorer] [data-status-mode]::before {
-  content: 'READER';
 }
 
 body:has(#palette[open]) [data-status-mode]::before {

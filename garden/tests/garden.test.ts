@@ -4,10 +4,9 @@
 import { describe, expect, it } from 'vitest';
 import { breadcrumbs, parents } from '../lib/breadcrumbs.ts';
 import { check } from '../lib/check.ts';
-import { badge, day, longDate, year } from '../lib/dates.ts';
+import { day, longDate } from '../lib/dates.ts';
 import {
   sortNewestFirst,
-  groupByYear,
   childrenOf,
   descriptionOf,
   sectionOfLanding,
@@ -36,12 +35,13 @@ const site: SiteConfig = {
   url: 'https://garden.test',
   locale: 'en_MY',
   lang: 'en',
-  logo: '/media/me.jpg',
+  logo: '/media/logo.svg',
+  logoDark: '/media/logo-dark.svg',
   favicon: '/favicon.svg',
   footerText: 'Footer',
   collections: {
     pages: { title: 'Pages', order: 'order' },
-    essays: { title: 'Essays', landing: 'essays', article: true, feed: true, order: 'date', graphColour: 1 },
+    essays: { title: 'Essays', landing: 'essays', article: true, order: 'date', graphColour: 1 },
     problems: { title: 'Problems', landing: 'problems', path: '', order: 'order', graphSection: true },
   },
   navigation: {
@@ -57,25 +57,10 @@ const site: SiteConfig = {
   },
   author: { name: 'Me', url: 'https://other.test/me', bio: 'Writes.' },
   otherSite: { name: 'Other', url: 'https://other.test' },
-  seo: { defaultDescription: 'A garden.', publisher: { type: 'Person' } },
+  seo: { defaultDescription: 'A garden.', publisher: { type: 'Organization' } },
   marketing: {},
 };
 const urlOf = makeUrlOf(site);
-// The site with a stream of posts (a collection with `types`), as jothamlim.com's notes.
-const posts: SiteConfig = {
-  ...site,
-  collections: {
-    ...site.collections,
-    notes: {
-      title: 'Notes',
-      landing: 'notes',
-      order: 'date',
-      explorer: 'by-type',
-      types: { text: 'Text', quote: 'Quote' },
-    },
-  },
-};
-
 const raws: RawEntry[] = [
   { collection: 'pages', id: 'home', data: { title: 'Home', order: 0 }, body: 'See [[About]] and [[Newer]].' },
   { collection: 'pages', id: 'about', data: { title: 'About', order: 1 }, body: 'Back [home](/).' },
@@ -116,7 +101,7 @@ const at = (url: string) => live.find((e) => e.url === url)!;
 describe('entries', () => {
   it('get their address from the site rule and their fields from the front matter', () => {
     expect(at('/').collection).toBe('pages');
-    expect(at('/essays/older')).toMatchObject({ title: 'Older Essay', series: 's', part: 1, type: null });
+    expect(at('/essays/older')).toMatchObject({ title: 'Older Essay', series: 's', part: 1 });
     expect(live.map((e) => e.id)).not.toContain('draft');
     expect([urlOf('pages', 'home'), urlOf('pages', 'about'), urlOf('essays', 'x'), urlOf('problems', 'spam')]).toEqual([
       '/',
@@ -125,28 +110,21 @@ describe('entries', () => {
       '/spam',
     ]);
     expect(() => urlOf('talks', 'x')).toThrow('No talks collection');
-    expect(
-      toSiteEntry({ collection: 'notes', id: 'n', data: { title: 'N', date: '2024-01-01' } }, posts),
-    ).toMatchObject({
-      type: 'text',
-      date: new Date('2024-01-01'),
-    });
   });
-  it('describe themselves: seo, description, quote, else the first paragraph past a credit line', () => {
-    const column = (data: Record<string, unknown>) =>
+  it('describe themselves: seo, description, else the first paragraph', () => {
+    const page = (data: Record<string, unknown>) =>
       toSiteEntry(
         {
           collection: 'essays',
           id: 'c',
           data: { title: 'C', ...data },
-          rendered: { metadata: { frontmatter: { paragraphs: ['This article first appeared in X.', 'The point.'] } } },
+          rendered: { metadata: { frontmatter: { paragraphs: ['The point.', 'More.'] } } },
         },
         site,
       );
-    expect(descriptionOf(column({}))).toBe('The point.');
-    expect(descriptionOf(column({}), { skipCreditLine: false })).toBe('This article first appeared in X.');
-    expect(descriptionOf(column({ description: 'Own.' }))).toBe('Own.');
-    expect(descriptionOf(column({ description: 'Own.', seo: { description: 'For search.' } }))).toBe('For search.');
+    expect(descriptionOf(page({}))).toBe('The point.');
+    expect(descriptionOf(page({ description: 'Own.' }))).toBe('Own.');
+    expect(descriptionOf(page({ description: 'Own.', seo: { description: 'For search.' } }))).toBe('For search.');
   });
   it('know sections, landing pages and listing order', () => {
     expect(sectionOfLanding(at('/essays'), site)).toBe('essays');
@@ -156,10 +134,6 @@ describe('entries', () => {
       'draft',
       'newer',
       'older',
-    ]);
-    expect(groupByYear(childrenOf('essays', entries, site)).map(([y, es]) => [y, es.length])).toEqual([
-      ['2024', 1],
-      ['2023', 1],
     ]);
   });
 });
@@ -178,15 +152,11 @@ describe('explorer and navigation', () => {
     expect(urlsIn(rows[2]!)).toEqual(['/essays', '/essays/newer', '/essays/older']);
   });
   it('opens the folders that hold the current page', () => {
-    const marked = markCurrent(rows, at('/essays/older'), '/essays/older');
+    const marked = markCurrent(rows, at('/essays/older'));
     expect(marked[2]!.isOpen).toBe(true);
     expect(marked[2]!.children.find((c) => c.isCurrent)?.url).toBe('/essays/older');
     expect(marked[1]!.isOpen).toBe(false);
-    // A later page of a landing (/essays/2) opens its folder, but is not the landing itself.
-    const later = markCurrent(rows, at('/essays'), '/essays/2');
-    expect(later[2]!.isOpen).toBe(true);
-    expect(later[2]!.isCurrent).toBe(false);
-    expect(markCurrent(rows, at('/essays'), '/essays')[2]!.isCurrent).toBe(true);
+    expect(markCurrent(rows, at('/essays'))[2]!.isCurrent).toBe(true);
   });
   it('groups by category, in the config order, by order then A–Z, the rest as Other, on either entry model', () => {
     // Astro's entries keep their fields in `data`, as a site's view holds them.
@@ -279,12 +249,6 @@ describe('pager, breadcrumbs, info, outline', () => {
     expect(pager(at('/essays/older'), live, site).next?.id).toBe('newer');
     expect(pager(at('/essays/newer'), live, site).previous?.id).toBe('older');
     expect(pager(at('/about'), live, site)).toEqual({ previous: null, next: null });
-    // A collection with `types` is a stream of posts, paged by date.
-    const notes = ['2024-01-01', '2024-02-01'].map((date, i) =>
-      toSiteEntry({ collection: 'notes', id: `n${i}`, data: { title: `N${i}`, date } }, posts),
-    );
-    expect(pager(notes[0]!, notes, posts).next?.id).toBe('n1');
-    expect(pager(notes[0]!, notes, site)).toEqual({ previous: null, next: null });
   });
   it('pages through a collection grouped by category in the Explorer order, across categories, a series by part', () => {
     const wiki: SiteConfig = {
@@ -330,17 +294,16 @@ describe('pager, breadcrumbs, info, outline', () => {
   });
   it('walks the address for breadcrumbs, and draws the parents only', () => {
     expect(breadcrumbs('/essays/older', live).map((c) => c.url)).toEqual(['/', '/essays', '/essays/older']);
-    expect(breadcrumbs('/essays/type/x', live).map((c) => c.url)).toEqual(['/', '/essays']);
+    expect(breadcrumbs('/essays/missing', live).map((c) => c.url)).toEqual(['/', '/essays']);
     expect(parents('/essays/older', live).map((c) => c.url)).toEqual(['/', '/essays']);
     expect(parents('/essays', live).map((c) => c.url)).toEqual(['/']);
     // A page with no entry at its address keeps its parent: a type listing, a later page of a landing.
-    expect(parents('/essays/type/x', live).map((c) => c.url)).toEqual(['/', '/essays']);
-    expect(parents('/essays/2', live).map((c) => c.url)).toEqual(['/', '/essays']);
+    expect(parents('/essays/missing', live).map((c) => c.url)).toEqual(['/', '/essays']);
   });
-  it('describes a page: eyebrow, feed, source, graph section', () => {
+  it('describes a page: eyebrow, source, graph section', () => {
     const info = pageInfo(at('/essays/older'), site);
-    expect(info).toMatchObject({ eyebrow: '2023-01-02 · 1 min read', feedUrl: '/essays/feed.xml', section: 'essays' });
-    expect(pageInfo(at('/'), site)).toMatchObject({ isHome: true, eyebrow: null, feedUrl: null });
+    expect(info).toMatchObject({ eyebrow: '2023-01-02 · 1 min read', section: 'essays' });
+    expect(pageInfo(at('/'), site)).toMatchObject({ isHome: true, eyebrow: null });
     expect(pageInfo(at('/essays/newer'), site).source).toBe('https://x.test/n');
     expect(pageInfo(at('/problems'), site).graphSection).toBe('problems');
     expect(pageInfo(at('/essays'), site).graphSection).toBeNull();
@@ -367,7 +330,13 @@ describe('head and generated files', () => {
     expect(essay.title).toBe('Older Essay | Garden');
     expect(essay.ogType).toBe('article');
     expect(essay.robots).toBe('max-snippet:-1, max-image-preview:large, max-video-preview:-1');
-    expect(essay.graph.map((n) => n['@type'])).toEqual(['WebSite', 'Person', 'WebPage', 'BreadcrumbList', 'Article']);
+    expect(essay.graph.map((n) => n['@type'])).toEqual([
+      'WebSite',
+      'Organization',
+      'WebPage',
+      'BreadcrumbList',
+      'Article',
+    ]);
     // The other site's Person by its id, typed and named for a reader of this page alone; no url to disagree.
     expect(essay.graph.find((n) => n['@type'] === 'Article')!.author).toEqual({
       '@id': 'https://other.test/#publisher',
@@ -385,47 +354,32 @@ describe('head and generated files', () => {
     expect(home.image?.url).toBe('https://garden.test/og.png');
     const listing = head({
       page: null,
-      path: '/essays/type/x',
+      path: '/essays/missing',
       site,
       live,
       overrides: { title: 'X', description: 'D' },
     });
     expect(listing.title).toBe('X | Garden');
-    expect(listing.graph.map((n) => n['@type'])).toEqual(['WebSite', 'Person']);
+    expect(listing.graph.map((n) => n['@type'])).toEqual(['WebSite', 'Organization']);
     expect(head({ page: null, path: '/404', site, live, status: 404 })).toMatchObject({
       canonical: null,
       robots: 'noindex, follow',
       graph: [],
     });
   });
-  it('names the publisher: a Person with the employers its config gives, an Organization founded by the other site', () => {
-    const person = (config: SiteConfig) =>
-      head(input(at('/'), { site: config })).graph.find((n) => n['@id'] === `${config.url}/#publisher`)!;
-    expect(person(site).worksFor).toBeUndefined();
-    const employed: SiteConfig = {
-      ...site,
-      seo: {
-        ...site.seo,
-        publisher: { type: 'Person', jobTitle: 'Head', worksFor: [{ name: 'Firm', url: 'https://firm.test' }] },
-      },
-    };
-    expect(person(employed)).toMatchObject({
-      jobTitle: 'Head',
-      worksFor: [{ '@type': 'Organization', name: 'Firm', url: 'https://firm.test' }],
-    });
-    const org: SiteConfig = { ...site, seo: { ...site.seo, publisher: { type: 'Organization' } } };
+  it('names the publisher: an Organization founded by the other site', () => {
+    const publisher = head(input(at('/'))).graph.find((n) => n['@id'] === `${site.url}/#publisher`)!;
+    expect(publisher).toMatchObject({ '@type': 'Organization', logo: 'https://garden.test/media/logo.svg' });
     // The other site's Person by its id, typed and named; that site's own graph describes the rest.
-    expect(person(org).founder).toEqual({ '@id': 'https://other.test/#publisher', '@type': 'Person', name: 'Other' });
-    expect(person(org).worksFor).toBeUndefined();
+    expect(publisher.founder).toEqual({ '@id': 'https://other.test/#publisher', '@type': 'Person', name: 'Other' });
   });
-  it('points og:url where rel=canonical points, and keeps a listing out of search when asked', () => {
+  it('points og:url where rel=canonical points', () => {
     const republished = head(input(at('/essays/newer')));
     expect(republished.url).toBe('https://x.test/n');
     expect(republished.graph.find((n) => n['@type'] === 'WebPage')!['@id']).toBe(
       'https://garden.test/essays/newer#webpage',
     );
     expect(head(input(at('/essays/older'))).url).toBe('https://garden.test/essays/older');
-    expect(head({ page: null, path: '/x', site, live, overrides: { noindex: true } }).robots).toBe('noindex, follow');
   });
   it('makes a feed body stand alone: absolute addresses, #links to the page, no page-only markup', () => {
     expect(
@@ -654,10 +608,7 @@ describe('dates and read time', () => {
   it('print in Kuala Lumpur, Atom dates in UTC', () => {
     const late = new Date('2026-10-07T17:30:00Z'); // 01:30 the next day in KL
     expect(day(late)).toBe('2026-10-08');
-    expect(year(new Date('2020-12-31T18:00:00Z'))).toBe('2021');
     expect(longDate(late)).toBe('8 October 2026');
-    expect(badge(late)).toEqual({ month: 'Oct', day: '8' });
-    expect(badge(new Date('2026-09-24T12:00:00Z'))).toEqual({ month: 'Sep', day: '24' });
     expect(longDate(new Date('2026-10-20'))).toBe('20 October 2026');
   });
   it('counts words as Statamic did', () => {

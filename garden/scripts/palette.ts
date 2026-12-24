@@ -225,7 +225,18 @@ function onKeydown(state: Palette, e: KeyboardEvent) {
   }
 }
 
+/** The search buttons' hint says Ctrl+K off a Mac. */
+function platformHint() {
+  const platform =
+    (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
+    navigator.platform ??
+    '';
+  if (!/mac/i.test(platform))
+    for (const kbd of document.querySelectorAll('[data-kbd-trigger]')) kbd.textContent = 'Ctrl+K';
+}
+
 export function initPalette() {
+  platformHint();
   const dialog = document.querySelector<HTMLDialogElement>('#palette');
   const input = dialog?.querySelector<HTMLInputElement>('[data-palette-input]');
   const list = dialog?.querySelector<HTMLElement>('[data-palette-results]');

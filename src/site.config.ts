@@ -103,8 +103,6 @@ export const site = {
       },
     ],
   },
-  // A business site: no reader mode, and search as an icon (⌘K still opens it).
-  headerTools: { reader: false, searchBox: false },
   // Old addresses and where they go (the Cloudflare adapter writes each as a 301 in _redirects; the
   // content check confirms each target exists).
   redirects: {

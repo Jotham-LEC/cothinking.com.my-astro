@@ -32,8 +32,7 @@ export function llmsTxt(live: SiteEntry[], site: SiteConfig): string {
     if (entries.length === 0) continue;
     lines.push(`## ${site.collections[handle]!.title}`, '');
     for (const page of entries) {
-      // A column's credit line says where it first appeared, which a reader of llms.txt wants.
-      const text = descriptionOf(page, { skipCreditLine: false });
+      const text = descriptionOf(page);
       const description = text ? limit(squish(text), 200) : null;
       lines.push(
         `- [${page.title.replace(/\[/g, '(').replace(/\]/g, ')')}](${absolute(site.url, markdownUrlOf(page, site) ?? page.url)})${description ? `: ${description}` : ''}`,
