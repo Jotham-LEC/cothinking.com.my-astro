@@ -5,8 +5,8 @@
 // didn't send (403: Turnstile, which needs JavaScript; 500/502: Resend). Not a page to visit: a GET goes to
 // /contact. Its canonical address is /contact (the head is the contact page's).
 import { actions, isInputError } from 'astro:actions';
-import ContactPage from '@site/components/ContactPage.astro';
-import type { FieldErrors, FieldValues } from '@site/lib/enquiry.ts';
+import ContactPage from '../../components/ContactPage.astro';
+import type { FieldErrors, FieldValues } from '../../lib/enquiry.ts';
 export const prerender = false;
 
 if (Astro.request.method !== 'POST') return Astro.redirect('/contact', 303);

@@ -2,14 +2,14 @@
 // /work, a room: its introduction, written here, then the work collection as tiles in its order: the sites built for
 // CoThinking clients first, then the ones I built in-house as a marketing manager.
 import { getEntry } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
-import Layout from '@garden/layouts/Layout.astro';
-import PageHeader from '@garden/components/PageHeader.astro';
-import Prose from '@garden/components/Prose.astro';
-import SectionHeading from '@garden/components/SectionHeading.astro';
-import NextStep from '@site/components/NextStep.astro';
-import WorkTiles from '@site/components/WorkTiles.astro';
-import { workEntries } from '@site/lib/work.ts';
+import { urlOf } from '../../lib/load.ts';
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Prose from '../../components/Prose.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import NextStep from '../../components/NextStep.astro';
+import WorkTiles from '../../components/WorkTiles.astro';
+import { workEntries } from '../../lib/work.ts';
 const entry = (await getEntry('pages', 'work'))!;
 const work = await workEntries();
 const isClient = (w: (typeof work)[number]) => w.data.kind?.startsWith('CoThinking client') ?? false;

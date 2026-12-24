@@ -1,4 +1,4 @@
-// The Markdown pipeline, for garden/config.mjs (and the tests): the remark
+// The Markdown pipeline, for astro.config.mjs (and the tests): the remark
 // and rehype plugins in the order the HTML depends on, around Astro's own
 // processor (GFM, Shiki, raw HTML, images, headings).
 import type { RehypePlugins, RemarkPlugin, RemarkPlugins } from '@astrojs/markdown-remark';

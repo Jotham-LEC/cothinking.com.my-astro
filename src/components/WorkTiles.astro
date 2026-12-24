@@ -4,7 +4,7 @@
 // screenshots are cropped from the top to 800 × 450.
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
+import { urlOf } from '../lib/load.ts';
 type Props = { clients: CollectionEntry<'work'>[]; narrow?: boolean };
 const { clients, narrow = false } = Astro.props;
 const tiles = clients.map((client) => {

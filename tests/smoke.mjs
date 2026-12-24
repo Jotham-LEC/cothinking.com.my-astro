@@ -4,8 +4,9 @@
 // the panels starting open, the wiki's categories and its section-wide graph, the
 // series and wiki pager, Copy as Markdown, the Pagefind palette and the 404's suggestions, with
 // screenshots of rooms and garden pages in light and dark.
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { smoke } from '../garden/tests/smoke.mjs';
+import { chromium } from 'playwright';
 
 // The 404 page's own status, and the enquiry action's answers when the smoke test sends the form wrong on purpose
 // (Chromium logs a 4xx/5xx fetch as a console error).
@@ -363,6 +364,33 @@ async function run({ page, BASE, check, shots }) {
   );
   check('menu links reachable without JavaScript', (await plain.locator('[data-drawer-menu] a').count()) >= 3);
   await noJs.close();
+}
+
+// The runner: a browser against the preview. Any console error fails the run. Needs Playwright's browsers:
+// `npx playwright install chromium` once.
+/**
+ * @param {{ base: string, shots: string, run: Function, ignoreError?: (url: string, text: string) => boolean }} options
+ */
+async function smoke({ base, shots, run, ignoreError = () => false }) {
+  fs.mkdirSync(shots, { recursive: true });
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !ignoreError(page.url(), m.text())) errors.push(`${page.url()}: ${m.text()}`);
+  });
+  page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
+  const results = [];
+  const check = (name, ok, detail = '') => {
+    results.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`);
+  };
+
+  await run({ page, BASE: base, check, shots });
+
+  await browser.close();
+  console.log(results.join('\n'));
+  console.log(errors.length ? `\nConsole errors:\n${errors.join('\n')}` : '\nNo console errors.');
+  process.exit(results.some((r) => r.startsWith('FAIL')) || errors.length ? 1 : 0);
 }
 
 await smoke({

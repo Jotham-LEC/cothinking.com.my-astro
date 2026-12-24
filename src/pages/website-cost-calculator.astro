@@ -8,18 +8,18 @@
 // - The reference: every market rate, feature price and platform's layers as tables, built from the same data, so
 //   readers without JavaScript and search engines get the numbers too; then the tools I build with, and questions.
 import { getEntry } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
-import Layout from '@garden/layouts/Layout.astro';
-import Button from '@garden/components/Button.astro';
-import Prose from '@garden/components/Prose.astro';
-import SectionHeading from '@garden/components/SectionHeading.astro';
-import { estimate, LEFT_OUT, PAGES_INCLUDED, RATES, range, SEO } from '@site/lib/cost.ts';
-import { QUESTION, SECTIONS, STACKS, TOOLS, toolNames, type Tool } from '@site/lib/stack.ts';
-import { site } from '@site/site.config.ts';
-import Enquiry from '@site/components/Enquiry.astro';
-import Related from '@site/components/Related.astro';
-import Icon from '@site/components/calculator/Icon.astro';
-import Question from '@site/components/calculator/Question.astro';
+import { urlOf } from '../lib/load.ts';
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import Prose from '../components/Prose.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { estimate, LEFT_OUT, PAGES_INCLUDED, RATES, range, SEO } from '../lib/cost.ts';
+import { QUESTION, SECTIONS, STACKS, TOOLS, toolNames, type Tool } from '../lib/stack.ts';
+import { site } from '../site.config.ts';
+import Enquiry from '../components/Enquiry.astro';
+import Related from '../components/Related.astro';
+import Icon from '../components/calculator/Icon.astro';
+import Question from '../components/calculator/Question.astro';
 const entry = (await getEntry('pages', 'website-cost-calculator'))!;
 const path = urlOf(entry);
 
@@ -624,6 +624,6 @@ const money = 'py-2 text-right tabular-nums sm:whitespace-nowrap';
 </Layout>
 
 <script>
-  import { initCalculator } from '@site/scripts/calculator.ts';
+  import { initCalculator } from '../scripts/calculator.ts';
   initCalculator();
 </script>

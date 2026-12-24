@@ -10,9 +10,9 @@
 // - the enquiry form below gets the answers, the stack, the market rate and the site's address in its hidden
 //   fields, so the lead arrives qualified;
 // - each step and the result go to the dataLayer (calculator_start, calculator_step, calculator_result) for GTM.
-import { estimate, range, total, type Line } from '@site/lib/cost.ts';
-import type { Field } from '@site/lib/enquiry.ts';
-import { type Answers, asks, QUESTION, QUESTIONS, recommend, SECTIONS, summarise } from '@site/lib/stack.ts';
+import { estimate, range, total, type Line } from '../lib/cost.ts';
+import type { Field } from '../lib/enquiry.ts';
+import { type Answers, asks, QUESTION, QUESTIONS, recommend, SECTIONS, summarise } from '../lib/stack.ts';
 
 type Calculator = {
   form: HTMLFormElement;

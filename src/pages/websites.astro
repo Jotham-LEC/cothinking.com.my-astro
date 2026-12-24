@@ -1,20 +1,20 @@
 ---
 // /websites, a room: its copy is this file; the prices come from site.config.ts.
 import { getEntry } from 'astro:content';
-import Layout from '@garden/layouts/Layout.astro';
-import PageHeader from '@garden/components/PageHeader.astro';
-import { urlOf } from '@garden/lib/load.ts';
-import Button from '@garden/components/Button.astro';
-import Prose from '@garden/components/Prose.astro';
-import SectionHeading from '@garden/components/SectionHeading.astro';
-import { price } from '@site/lib/contact.ts';
-import { workEntries } from '@site/lib/work.ts';
-import { prices } from '@site/site.config.ts';
-import EnquiryButton from '@site/components/EnquiryButton.astro';
-import Enquiry from '@site/components/Enquiry.astro';
-import Related from '@site/components/Related.astro';
-import Timeline from '@site/components/Timeline.astro';
-import WorkTiles from '@site/components/WorkTiles.astro';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { urlOf } from '../lib/load.ts';
+import Button from '../components/Button.astro';
+import Prose from '../components/Prose.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { price } from '../lib/contact.ts';
+import { workEntries } from '../lib/work.ts';
+import { prices } from '../site.config.ts';
+import EnquiryButton from '../components/EnquiryButton.astro';
+import Enquiry from '../components/Enquiry.astro';
+import Related from '../components/Related.astro';
+import Timeline from '../components/Timeline.astro';
+import WorkTiles from '../components/WorkTiles.astro';
 const entry = (await getEntry('pages', 'websites'))!;
 const clients = (await workEntries()).filter((w) => w.data.kind?.startsWith('CoThinking client')).slice(0, 3);
 ---

@@ -1,4 +1,4 @@
-// The site feed (garden/lib/feed.ts).
+// The site feed (lib/feed.ts).
 import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
 import { garden, site } from '../lib/load.ts';

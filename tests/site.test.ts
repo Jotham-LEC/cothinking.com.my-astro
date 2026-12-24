@@ -1,21 +1,21 @@
 // The site: its config and content, scanned off the disk, pass
-// the content check (garden/lib/check.ts) and hold together: a home page, a
+// the content check (src/lib/check.ts) and hold together: a home page, a
 // landing page per section, the Explorer's folders, a graph with a node per
 // page. When it is built, every published page has its file in dist/ (dist/client with an adapter).
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { check } from '../lib/check.ts';
-import { indexByUrl, published, toSiteEntry, makeUrlOf } from '../lib/entry.ts';
-import { explorerRows } from '../lib/explorer.ts';
-import { buildGraph } from '../lib/graph.ts';
-import { scanRaw } from '../lib/scan.ts';
-import type { SiteConfig } from '../lib/site.ts';
-import { linkIndex } from '../lib/linkIndex.ts';
-import { builtDir } from '../../scripts/dist.mjs';
+import { check } from '../src/lib/check.ts';
+import { indexByUrl, published, toSiteEntry, makeUrlOf } from '../src/lib/entry.ts';
+import { explorerRows } from '../src/lib/explorer.ts';
+import { buildGraph } from '../src/lib/graph.ts';
+import { scanRaw } from '../src/lib/scan.ts';
+import type { SiteConfig } from '../src/lib/site.ts';
+import { linkIndex } from '../src/lib/linkIndex.ts';
+import { builtDir } from '../scripts/dist.mjs';
 
-const root = path.resolve(__dirname, '../..');
+const root = path.resolve(__dirname, '..');
 const { site } = (await import(pathToFileURL(path.join(root, 'src/site.config.ts')).href)) as { site: SiteConfig };
 const s = { root, site };
 

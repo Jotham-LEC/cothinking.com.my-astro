@@ -3,19 +3,19 @@
 // limited-time campaign (lib/campaign.ts: the price, the places and the last day). While the campaign is on, the
 // page shows its price; after it, the refresh is quoted for each site. Its copy is written here.
 import { getEntry } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
-import Layout from '@garden/layouts/Layout.astro';
-import Button from '@garden/components/Button.astro';
-import Prose from '@garden/components/Prose.astro';
-import SectionHeading from '@garden/components/SectionHeading.astro';
-import { campaignEnds, campaignOn, REFRESH_PAGES, refreshCampaign } from '@site/lib/campaign.ts';
-import { BUILD, range } from '@site/lib/cost.ts';
-import { workEntries } from '@site/lib/work.ts';
-import EnquiryButton from '@site/components/EnquiryButton.astro';
-import Enquiry from '@site/components/Enquiry.astro';
-import Related from '@site/components/Related.astro';
-import Timeline from '@site/components/Timeline.astro';
-import WorkTiles from '@site/components/WorkTiles.astro';
+import { urlOf } from '../lib/load.ts';
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import Prose from '../components/Prose.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { campaignEnds, campaignOn, REFRESH_PAGES, refreshCampaign } from '../lib/campaign.ts';
+import { BUILD, range } from '../lib/cost.ts';
+import { workEntries } from '../lib/work.ts';
+import EnquiryButton from '../components/EnquiryButton.astro';
+import Enquiry from '../components/Enquiry.astro';
+import Related from '../components/Related.astro';
+import Timeline from '../components/Timeline.astro';
+import WorkTiles from '../components/WorkTiles.astro';
 const entry = (await getEntry('pages', 'website-refresh'))!;
 const path = urlOf(entry);
 const on = campaignOn();

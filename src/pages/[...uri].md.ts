@@ -1,9 +1,9 @@
 // /<path>.md: a page as Markdown (lib/markdownCopy.ts), for each published page
 // of a collection with `markdown` (site.config.ts); the Copy as Markdown button
 // and llms.txt link it. Links resolve against the Markdown pipeline's own link
-// index (virtual:garden/link-index, from garden/config.mjs).
+// index (virtual:link-index, from astro.config.mjs).
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { linkIndex } from 'virtual:garden/link-index';
+import { linkIndex } from 'virtual:link-index';
 import { garden, site } from '../lib/load.ts';
 import { markdownCopy } from '../lib/markdownCopy.ts';
 

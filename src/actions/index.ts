@@ -5,7 +5,7 @@
 // reaches the handler) and refuses a POST from another site (`security.checkOrigin`).
 import { ActionError, defineAction } from 'astro:actions';
 import { RESEND_API_KEY, TURNSTILE_SECRET_KEY } from 'astro:env/server';
-import { enquirySchema, isSpam, sendEnquiry, unsent, unverified, verifyTurnstile } from '@site/lib/enquiry.ts';
+import { enquirySchema, isSpam, sendEnquiry, unsent, unverified, verifyTurnstile } from '../lib/enquiry.ts';
 
 export const server = {
   enquiry: defineAction({

@@ -4,7 +4,7 @@
 import { getCollection, getEntry, render, type CollectionEntry, type CollectionKey } from 'astro:content';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 // `@site/*` is the site being built: tsconfig.json maps it to src/ (AGENTS.md, "Aliases").
-import { site as siteConfig } from '@site/site.config.ts';
+import { site as siteConfig } from '../site.config.ts';
 import { descriptionOf, keyOf, published, toSiteEntry, makeUrlOf, type SiteEntry } from './entry.ts';
 import { explorerRows, type Row } from './explorer.ts';
 import { buildGraph, type Graph } from './graph.ts';

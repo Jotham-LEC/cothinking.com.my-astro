@@ -2,9 +2,9 @@
 // helpers, the Explorer, the graph, the pager, breadcrumbs, the head model
 // and the generated text files.
 import { describe, expect, it } from 'vitest';
-import { breadcrumbs, parents } from '../lib/breadcrumbs.ts';
-import { check } from '../lib/check.ts';
-import { day, longDate } from '../lib/dates.ts';
+import { breadcrumbs, parents } from '../src/lib/breadcrumbs.ts';
+import { check } from '../src/lib/check.ts';
+import { day, longDate } from '../src/lib/dates.ts';
 import {
   sortNewestFirst,
   childrenOf,
@@ -14,21 +14,21 @@ import {
   toSiteEntry,
   makeUrlOf,
   type RawEntry,
-} from '../lib/entry.ts';
-import { fullUrls, pageOnly } from '../lib/feed.ts';
-import { groupByCategory, explorerRows, headerLinks, markCurrent, menu, panels, urlsIn } from '../lib/explorer.ts';
-import { backlinks, buildGraph } from '../lib/graph.ts';
-import { fileLinksIn, linkedPages, localTargets, wikiLinksIn } from '../lib/links.ts';
-import { pager } from '../lib/pager.ts';
-import { readTime, wordCount } from '../lib/readTime.ts';
-import { head, inSitemap } from '../lib/seo.ts';
-import { absolute, type SiteConfig } from '../lib/site.ts';
-import { sitemapOptions } from '../lib/sitemap.ts';
-import { llmsTxt, robotsTxt } from '../lib/textFiles.ts';
-import { markdownCopy } from '../lib/markdownCopy.ts';
-import { pageInfo } from '../lib/pageInfo.ts';
-import { fileTarget, linkIndex, resolveFile, resolveTitle } from '../lib/linkIndex.ts';
-import { toc } from '../lib/toc.ts';
+} from '../src/lib/entry.ts';
+import { fullUrls, pageOnly } from '../src/lib/feed.ts';
+import { groupByCategory, explorerRows, headerLinks, markCurrent, menu, panels, urlsIn } from '../src/lib/explorer.ts';
+import { backlinks, buildGraph } from '../src/lib/graph.ts';
+import { fileLinksIn, linkedPages, localTargets, wikiLinksIn } from '../src/lib/links.ts';
+import { pager } from '../src/lib/pager.ts';
+import { readTime, wordCount } from '../src/lib/readTime.ts';
+import { head, inSitemap } from '../src/lib/seo.ts';
+import { absolute, type SiteConfig } from '../src/lib/site.ts';
+import { sitemapOptions } from '../src/lib/sitemap.ts';
+import { llmsTxt, robotsTxt } from '../src/lib/textFiles.ts';
+import { markdownCopy } from '../src/lib/markdownCopy.ts';
+import { pageInfo } from '../src/lib/pageInfo.ts';
+import { fileTarget, linkIndex, resolveFile, resolveTitle } from '../src/lib/linkIndex.ts';
+import { toc } from '../src/lib/toc.ts';
 
 const site: SiteConfig = {
   name: 'Garden',

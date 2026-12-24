@@ -1,5 +1,5 @@
 // The entries read off the disk, for what runs outside Astro's collections:
-// garden/config.mjs (the link index, the sitemap), the Markdown copies
+// astro.config.mjs (the link index, the sitemap), the Markdown copies
 // (routes/[...uri].md.ts) and the tests. Each `src/content/<collection>/<id>.md` is parsed with Astro's own
 // front-matter reader, so the ids match the glob loader's. The index is
 // read once per `astro build`, and again on every render in `astro dev`, so

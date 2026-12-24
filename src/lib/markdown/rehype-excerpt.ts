@@ -2,7 +2,7 @@
 // three non-empty `<p>` in document order (a callout's text counts, as the
 // callouts are already rendered), written to the entry's rendered front
 // matter (`rendered.metadata.frontmatter.paragraphs`), where the loader
-// reads them (garden/lib/entry.ts).
+// reads them (lib/entry.ts).
 import type { Root } from 'hast';
 import { toString } from 'hast-util-to-string';
 import { visit } from 'unist-util-visit';

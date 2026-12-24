@@ -1,7 +1,7 @@
 ---
 // The closing panel: an offer to take care of it, then the enquiry form (/contact) and WhatsApp, both naming
 // `about` (the page, unless a view names another). It keeps the visitor's UTM tags for the form (rememberUtm).
-import LightBulb from '@site/assets/icons/light-bulb.svg';
+import LightBulb from '../assets/icons/light-bulb.svg';
 import EnquiryButton from './EnquiryButton.astro';
 import Whatsapp from './Whatsapp.astro';
 type Props = { about: string | null };
@@ -24,6 +24,6 @@ const { about } = Astro.props;
 </aside>
 
 <script>
-  import { rememberUtm } from '@site/scripts/quote-form.ts';
+  import { rememberUtm } from '../scripts/quote-form.ts';
   rememberUtm();
 </script>

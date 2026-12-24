@@ -4,12 +4,12 @@
 import type { InferGetStaticPropsType } from 'astro';
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
-import Layout from '@garden/layouts/Layout.astro';
-import PageHeader from '@garden/components/PageHeader.astro';
-import Prose from '@garden/components/Prose.astro';
-import NextStep from '@site/components/NextStep.astro';
-import WorkStats from '@site/components/WorkStats.astro';
+import { urlOf } from '../../lib/load.ts';
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Prose from '../../components/Prose.astro';
+import NextStep from '../../components/NextStep.astro';
+import WorkStats from '../../components/WorkStats.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('work', (e) => !e.data.draft);

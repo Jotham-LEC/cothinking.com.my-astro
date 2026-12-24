@@ -32,7 +32,7 @@ type CollectionConfig = {
   categories?: Record<string, string>;
   /** The landing page's graph holds the whole section, not only its neighbours. */
   graphSection?: boolean;
-  /** The graph's colour for the pages: `--site-graph-<n>` (garden/styles/tokens.css); 5 otherwise, as the site's own pages. */
+  /** The graph's colour for the pages: `--site-graph-<n>` (styles/tokens.css); 5 otherwise, as the site's own pages. */
   graphColour?: 1 | 2 | 3 | 4 | 5;
 };
 
@@ -54,7 +54,7 @@ export type SiteConfig = {
    * a page of a collection with `markdown` links its file, `src/content/<collection>/<id>.md`, there.
    */
   editUrl?: string;
-  /** Old addresses and where they go: Astro writes each as a meta-refresh page (garden/config.mjs). */
+  /** Old addresses and where they go: the Cloudflare adapter writes each as a 301 (astro.config.mjs). */
   redirects?: Record<string, string>;
   /** Who writes the articles, for the byline: the owner, named as on the other site, whose publisher (a Person) the JSON-LD names by `@id`. Absent when the publisher is the author. */
   author?: { name: string; url: string; bio: string };

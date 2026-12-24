@@ -7,8 +7,8 @@
 // `about` names what the enquiry is about (the page, a package…); the hidden fields carry the page and the
 // visitor's first UTM tags, `fax` is a honeypot no person sees, and Turnstile's token goes with it.
 import { TURNSTILE_SITE_KEY } from 'astro:env/client';
-import Button from '@garden/components/Button.astro';
-import { LIMITS, UTM_KEYS, type Field, type FieldErrors, type FieldValues } from '@site/lib/enquiry.ts';
+import Button from './Button.astro';
+import { LIMITS, UTM_KEYS, type Field, type FieldErrors, type FieldValues } from '../lib/enquiry.ts';
 type Props = {
   about?: string | null;
   /** The free-text field's label: an IT fault's by default, a website's on the website pages. */
@@ -173,6 +173,6 @@ const described = (name: Field) => ({
 </form>
 
 <script>
-  import { initQuoteForms } from '@site/scripts/quote-form.ts';
+  import { initQuoteForms } from '../scripts/quote-form.ts';
   initQuoteForms();
 </script>

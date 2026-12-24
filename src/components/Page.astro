@@ -2,10 +2,10 @@
 // A plain page (privacy), as a room: its text in a reading column, then the
 // way to get in touch.
 import { render, type CollectionEntry } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
-import Layout from '@garden/layouts/Layout.astro';
-import PageHeader from '@garden/components/PageHeader.astro';
-import Prose from '@garden/components/Prose.astro';
+import { urlOf } from '../lib/load.ts';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from './PageHeader.astro';
+import Prose from './Prose.astro';
 type Props = { entry: CollectionEntry<'pages'> };
 const { entry } = Astro.props;
 const { Content } = await render(entry);

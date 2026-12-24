@@ -6,8 +6,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { scanRaw } from '../lib/scan.ts';
-import type { SiteConfig } from '../lib/site.ts';
+import { scanRaw } from '../src/lib/scan.ts';
+import type { SiteConfig } from '../src/lib/site.ts';
 
 type Field = {
   name: string;
@@ -23,7 +23,7 @@ type Config = {
   media: { name: string; input: string }[];
 };
 
-const root = path.resolve(__dirname, '../..');
+const root = path.resolve(__dirname, '..');
 const config = parse(fs.readFileSync(path.join(root, '.pages.yml'), 'utf8')) as Config;
 const collections = config.content.flatMap((i) => (i.type === 'group' ? (i.items ?? []) : [i]));
 /** A field with its component's definition under it. */

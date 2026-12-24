@@ -12,7 +12,7 @@ import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import Palette from '../components/Palette.astro';
 import Statusline from '../components/Statusline.astro';
-import '@site/styles/site.css';
+import '../styles/site.css';
 
 type Props = {
   /** One of Astro's entries, for an entry's page; omit it for a page without one (the 404). */
@@ -61,7 +61,7 @@ const gtmId = import.meta.env.PROD ? (site.marketing.gtmId ?? null) : null;
         } catch (e) {}
       })();
     </script>
-    {/* The fonts (garden/config.mjs); the upright faces the first screen is set in are preloaded. */}
+    {/* The fonts (astro.config.mjs); the upright faces the first screen is set in are preloaded. */}
     <Font cssVariable="--font-aporetic-sans" preload={[{ style: 'normal' }]} />
     <Font cssVariable="--font-aporetic-mono" />
   </head>

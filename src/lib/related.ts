@@ -2,7 +2,7 @@
 // `related_wiki`, `case_study`), as Astro entries, published only: the Related
 // list, whether a view's outline has its heading, and a problem's case study.
 import { getEntry, type CollectionEntry, type CollectionKey } from 'astro:content';
-import { naturalCompare } from '@garden/lib/natural.ts';
+import { naturalCompare } from './natural.ts';
 
 type AnyEntry = CollectionEntry<CollectionKey>;
 

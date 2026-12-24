@@ -1,8 +1,8 @@
 ---
 // The "Get in touch" block (#get-in-touch, where an <EnquiryButton onPage> leads): a heading, a line, the
 // enquiry form, then WhatsApp and the email address for anyone who would rather use those.
-import SectionHeading from '@garden/components/SectionHeading.astro';
-import { contact } from '@site/lib/contact.ts';
+import SectionHeading from './SectionHeading.astro';
+import { contact } from '../lib/contact.ts';
 import QuoteForm from './QuoteForm.astro';
 import Whatsapp from './Whatsapp.astro';
 type Props = { title?: string; intro?: string; about?: string | null; question?: string; path: string };

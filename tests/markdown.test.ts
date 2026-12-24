@@ -2,9 +2,9 @@
 import { pathToFileURL } from 'node:url';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { wikiRehypePlugins, wikiRemarkPlugins } from '../lib/markdown/index.ts';
-import { codeBlock } from '../lib/markdown/shiki-code-block.ts';
-import type { LinkIndex } from '../lib/linkIndex.ts';
+import { wikiRehypePlugins, wikiRemarkPlugins } from '../src/lib/markdown/index.ts';
+import { codeBlock } from '../src/lib/markdown/shiki-code-block.ts';
+import type { LinkIndex } from '../src/lib/linkIndex.ts';
 
 const index: LinkIndex = {
   titles: { 'older essay': '/essays/older-essay' },

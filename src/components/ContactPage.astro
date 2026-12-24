@@ -3,14 +3,14 @@
 // /contact draws it as a static page; /contact/send draws it on request, when a form sent without JavaScript comes
 // back with errors, the form refilled (`values`, `errors`, `error`: see QuoteForm).
 import { getEntry, render } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
-import Layout from '@garden/layouts/Layout.astro';
-import PageHeader from '@garden/components/PageHeader.astro';
-import Prose from '@garden/components/Prose.astro';
-import { contact } from '@site/lib/contact.ts';
-import type { FieldErrors, FieldValues } from '@site/lib/enquiry.ts';
-import QuoteForm from '@site/components/QuoteForm.astro';
-import Whatsapp from '@site/components/Whatsapp.astro';
+import { urlOf } from '../lib/load.ts';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from './PageHeader.astro';
+import Prose from './Prose.astro';
+import { contact } from '../lib/contact.ts';
+import type { FieldErrors, FieldValues } from '../lib/enquiry.ts';
+import QuoteForm from './QuoteForm.astro';
+import Whatsapp from './Whatsapp.astro';
 type Props = { values?: FieldValues; errors?: FieldErrors; error?: string | null };
 const { values, errors, error } = Astro.props;
 const entry = (await getEntry('pages', 'contact'))!;
